@@ -26,6 +26,25 @@
     backup: 'poliglota2.lastBackup'
   };
   var EXTRA = window.POLIGLOTA_EXTRA || {};
+  // Libros (p. ej. book-verne-fr.js): cada parte se comporta como un tema.
+  var BOOKS = window.POLIGLOTA_BOOKS || {};
+  Object.keys(BOOKS).forEach(function (lang) {
+    (BOOKS[lang] || []).forEach(function (book) {
+      (book.parts || []).forEach(function (part) { part.bookId = book.id; });
+    });
+  });
+  function booksFor(lang) { return BOOKS[lang] || []; }
+  function bookById(lang, bookId) {
+    var found = null;
+    booksFor(lang).forEach(function (b) { if (b.id === bookId) found = b; });
+    return found;
+  }
+  // Temas normales y partes de libros juntos: para buscar por id.
+  function allThemes(lang) {
+    var out = (DATA[lang] && DATA[lang].themes || []).slice();
+    booksFor(lang).forEach(function (b) { out = out.concat(b.parts || []); });
+    return out;
+  }
   var INTERVALS = [1, 3, 7, 14]; // días del repaso inteligente
 
   var main = document.getElementById('app-main');
@@ -474,7 +493,7 @@
       if (p.length !== 3 || !DATA[p[0]]) return;
       var L = DATA[p[0]];
       var theme = null, word = null;
-      L.themes.forEach(function (t) { if (t.id === p[1]) theme = t; });
+      allThemes(p[0]).forEach(function (t) { if (t.id === p[1]) theme = t; });
       if (!theme) return;
       theme.words.forEach(function (w) { if (w.cw === p[2]) word = w; });
       if (!word) return;
@@ -660,6 +679,7 @@
     var steps = [];
     theme.words.forEach(function (_, i) { steps.push({ type: 'card', i: i }); });
     d.quiz.forEach(function (wi) { steps.push({ type: 'quiz', i: wi }); });
+    if (theme.reading) steps.push({ type: 'reading' });
     if (theme.blank) steps.push({ type: 'blank' });
     if (theme.build) steps.push({ type: 'build' });
     if (theme.complex) steps.push({ type: 'complex' });
@@ -677,7 +697,7 @@
     var p = storeGet(KEYS.progress, null);
     if (!p || !DATA[p.lang]) return null;
     var theme = null;
-    DATA[p.lang].themes.forEach(function (t) { if (t.id === p.themeId) theme = t; });
+    allThemes(p.lang).forEach(function (t) { if (t.id === p.themeId) theme = t; });
     if (!theme || typeof p.step !== 'number') return null;
     var total = lessonSteps(p.lang, theme).length;
     if (p.step < 0 || p.step >= total) return null;
@@ -776,6 +796,13 @@
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress();
     s.appendChild(voiceNotice(L));
+    booksFor(lang).forEach(function (book) {
+      var bc = pickCard(book.icon || '📚', 'Su libro: ' + book.title,
+        book.author + ' · Lecturas, crucigramas y oraciones de la historia.',
+        el('span', 'arrow', '➜'), function () { renderBook(lang, book.id); });
+      bc.className += ' pick-section pick-book';
+      s.appendChild(bc);
+    });
 
     // Primero, sin bajar la pantalla: las dos secciones sueltas.
     var secSent = pickCard('🧩', 'Crear oraciones',
@@ -1308,7 +1335,8 @@
       ctx.theme.words.map(function (w) { return w.emoji || ''; }).join(' ')));
     card.appendChild(el('p', 'soft', 'Sus palabras quedaron guardadas. Las que marcó para repasar vuelven mañana, solitas.'));
     s.appendChild(card);
-    s.appendChild(button('btn btn-green', '📖 Otro tema', function () { renderLang(ctx.lang); }));
+    s.appendChild(button('btn btn-green', ctx.theme.bookId ? '📚 Otra parte del libro' : '📖 Otro tema',
+      function () { backToThemes(ctx.lang, ctx.theme); }));
     s.appendChild(button('btn', '🏠 Inicio', renderHome));
     return s;
   }
@@ -1318,7 +1346,7 @@
   function renderLesson(lang, themeId, stepIndex) {
     var L = DATA[lang];
     var theme = null;
-    L.themes.forEach(function (t) { if (t.id === themeId) theme = t; });
+    allThemes(lang).forEach(function (t) { if (t.id === themeId) theme = t; });
     if (!theme) { renderHome(); return; }
     var steps = lessonSteps(lang, theme);
     stepIndex = Math.max(0, Math.min(stepIndex, steps.length - 1));
@@ -1333,9 +1361,10 @@
       storeSet(KEYS.progress, { lang: lang, themeId: theme.id, step: stepIndex });
     }
 
-    setHeader(theme.title, L.flag + ' ' + L.name, theme.icon || L.flag, function () {
-      renderLang(lang); // vuelve a temas sin perder el paso guardado
-    });
+    setHeader(theme.title, theme.bookId ? '📚 ' + bookById(lang, theme.bookId).title : L.flag + ' ' + L.name,
+      theme.icon || L.flag, function () {
+        backToThemes(lang, theme); // vuelve a temas sin perder el paso guardado
+      });
 
     var ctx = {
       lang: lang, L: L, theme: theme,
@@ -1361,6 +1390,7 @@
     else if (step.type === 'turn') s.appendChild(turnStep(ctx, step.i));
     else if (step.type === 'mic') s.appendChild(micStep(ctx));
     else if (step.type === 'note') s.appendChild(noteStep(ctx));
+    else if (step.type === 'reading') s.appendChild(readingStep(ctx, theme.reading));
     else if (step.type === 'cross') s.appendChild(crossStep(ctx, step.i));
     else s.appendChild(closingStep(ctx));
 
@@ -1375,7 +1405,7 @@
      su propio avance en KEYS.sentences y el crucigrama no guarda nada. */
 
   function sentenceList(lang, theme) {
-    var extra = (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
+    var extra = theme.extra || (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
     var list = [];
     function add(type, items, tag) {
       (items || []).forEach(function (d, i) {
@@ -1400,17 +1430,18 @@
     storeSet(KEYS.sentences, all);
   }
 
-  function renderSectionThemes(lang, section) {
+  function renderSectionThemes(lang, section, bookId) {
     var L = DATA[lang];
+    var book = bookId ? bookById(lang, bookId) : null;
     var isSent = section === 'sentences';
     setHeader(isSent ? '🧩 Crear oraciones' : '✏️ Crucigramas',
-      L.flag + ' ' + L.name + ' · Toque un tema', L.flag,
-      function () { renderLang(lang); });
+      book ? '📚 ' + book.title : L.flag + ' ' + L.name + ' · Toque un tema', book ? book.icon : L.flag,
+      function () { if (book) renderBook(lang, book.id); else renderLang(lang); });
     var s = stack();
     s.appendChild(el('p', 'lead center', isSent
       ? 'Primero la palabra que falta, luego armar la oración y al final las más completas. Su avance se guarda solo.'
       : 'Solo toque la respuesta correcta. Sin teclado y sin prisas.'));
-    L.themes.forEach(function (theme) {
+    (book ? book.parts : L.themes).forEach(function (theme) {
       var right = el('span', 'arrow', '➜'), desc;
       if (isSent) {
         var total = sentenceList(lang, theme).length;
@@ -1434,7 +1465,7 @@
 
   function themeById(lang, themeId) {
     var theme = null;
-    DATA[lang].themes.forEach(function (t) { if (t.id === themeId) theme = t; });
+    allThemes(lang).forEach(function (t) { if (t.id === themeId) theme = t; });
     return theme;
   }
 
@@ -1444,7 +1475,7 @@
     if (!theme) { renderHome(); return; }
     var list = sentenceList(lang, theme);
     setHeader('🧩 Crear oraciones', L.flag + ' ' + L.name + ' · ' + theme.title,
-      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences'); });
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences', theme.bookId); });
 
     if (idx >= list.length) {
       sentenceSave(lang, theme.id, list.length);
@@ -1456,7 +1487,7 @@
         'Terminó las ' + list.length + ' oraciones de «' + theme.title + '» en ' + L.name + '. Eso ya es formar frases de verdad.'));
       done.appendChild(card);
       done.appendChild(button('btn btn-green', '🧩 Otro tema de oraciones',
-        function () { renderSectionThemes(lang, 'sentences'); }));
+        function () { renderSectionThemes(lang, 'sentences', theme.bookId); }));
       done.appendChild(button('btn', '↺ Hacerlas otra vez',
         function () { renderSentenceTheme(lang, themeId, 0); }));
       done.appendChild(button('btn', '🏠 Inicio', renderHome));
@@ -1484,7 +1515,7 @@
     if (!theme) { renderHome(); return; }
     var cross = derivedFor(lang, theme).cross;
     setHeader('✏️ Crucigramas', L.flag + ' ' + L.name + ' · ' + theme.title,
-      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross'); });
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross', theme.bookId); });
 
     if (i >= cross.placements.length) {
       var done = stack();
@@ -1497,7 +1528,7 @@
       cross.placements.forEach(function (_, pi) { solvedSet[pi] = true; });
       done.appendChild(crossGridNode(cross, -1, solvedSet));
       done.appendChild(button('btn btn-green', '✏️ Otro crucigrama',
-        function () { renderSectionThemes(lang, 'cross'); }));
+        function () { renderSectionThemes(lang, 'cross', theme.bookId); }));
       done.appendChild(button('btn', '🏠 Inicio', renderHome));
       show(done);
       return;
@@ -1577,6 +1608,151 @@
       }
     }));
     show(s2);
+  }
+
+  /* ------------------------- Libros -------------------------
+     Para acompañar el libro que la persona está leyendo: la historia
+     en partes (cada una es un tema con su lección), sus crucigramas,
+     sus oraciones y lecturas cortas con preguntas. */
+
+  function backToThemes(lang, theme) {
+    if (theme && theme.bookId) renderBook(lang, theme.bookId);
+    else renderLang(lang);
+  }
+
+  // Lectura corta: texto con audio, traducción a pedido y preguntas de
+  // comprensión, una por una. Sirve en la lección y suelta.
+  function readingStep(ctx, r) {
+    var qi = 0, tried = {}, solved = false, wrong = false, showEs = false;
+    var questions = r.questions || [];
+    return mount(function (draw) {
+      var s = stack();
+      s.appendChild(el('p', 'instruction', '📖 Lea con calma: ' + r.title));
+      var card = el('div', 'card reading-card');
+      card.appendChild(el('p', 'reading-text', r.fr));
+      if (showEs) card.appendChild(el('p', 'translation reading-es', '🇲🇽 ' + r.es));
+      s.appendChild(card);
+      s.appendChild(audioRow(r.fr, ctx.L.code));
+      if (!showEs) {
+        s.appendChild(button('btn', '👀 Ver la traducción', function () { showEs = true; draw(); }));
+      }
+      var q = questions[qi];
+      if (!q) { s.appendChild(nextButton(null, ctx.next)); return s; }
+
+      var qc = el('div', 'card');
+      qc.appendChild(el('p', 'soft small', 'Pregunta ' + (qi + 1) + ' de ' + questions.length));
+      qc.appendChild(el('h3', 'title', q.q));
+      s.appendChild(qc);
+      if (solved) {
+        s.appendChild(feedbackNode('good', '🎉 ¡Eso es!', q.answer));
+        var last = qi === questions.length - 1;
+        s.appendChild(nextButton(last ? null : 'Siguiente pregunta ➜', function () {
+          if (last) { ctx.next(); return; }
+          qi++; tried = {}; solved = false; wrong = false; draw();
+        }));
+      } else {
+        shuffleSeeded(q.options, ctx.lang + '|' + ctx.theme.id + '|read|' + qi).forEach(function (opt) {
+          var b = button('option-btn left' + (tried[opt] ? ' tried' : ''), opt, function () {
+            if (opt === q.answer) { solved = true; wrong = false; }
+            else { tried[opt] = true; wrong = true; }
+            draw();
+          });
+          if (tried[opt]) b.disabled = true;
+          s.appendChild(b);
+        });
+        if (wrong) s.appendChild(feedbackNode('soft', 'Casi. Vuelva a leer el texto con calma: la respuesta está ahí.'));
+      }
+      return s;
+    });
+  }
+
+  function renderBook(lang, bookId) {
+    stopSpeaking();
+    var L = DATA[lang];
+    var book = bookById(lang, bookId);
+    if (!book) { renderLang(lang); return; }
+    setHeader('Su libro', book.title, book.icon || '📚', function () { renderLang(lang); });
+    var s = stack();
+    var done = storeGet(KEYS.done, {}) || {};
+    var progress = getProgress();
+
+    var intro = el('div', 'card center');
+    intro.appendChild(el('h2', 'title', book.title));
+    intro.appendChild(el('p', 'lead', book.author + (book.titleEs ? ' · «' + book.titleEs + '»' : '')));
+    intro.appendChild(el('p', 'soft small',
+      'La historia en ' + book.parts.length + ' partes, en francés sencillo, para practicar mientras lee el libro.'));
+    s.appendChild(intro);
+
+    var secCross = pickCard('✏️', 'Crucigramas del libro',
+      'Las palabras de la historia, sin teclado.', el('span', 'arrow', '➜'),
+      function () { renderSectionThemes(lang, 'cross', book.id); });
+    secCross.className += ' pick-section pick-cross';
+    s.appendChild(secCross);
+    var secRead = pickCard('📖', 'Lecturas con preguntas',
+      'Un texto corto de cada parte, con audio y preguntas.', el('span', 'arrow', '➜'),
+      function () { renderReadingList(lang, book.id); });
+    secRead.className += ' pick-section pick-book';
+    s.appendChild(secRead);
+    var secSent = pickCard('🧩', 'Oraciones del libro',
+      'Arme frases de la historia tocando palabras.', el('span', 'arrow', '➜'),
+      function () { renderSectionThemes(lang, 'sentences', book.id); });
+    secSent.className += ' pick-section pick-sentences';
+    s.appendChild(secSent);
+
+    s.appendChild(el('h2', 'title', '🗺️ La historia, parte por parte'));
+    s.appendChild(el('p', 'footer-note',
+      'Cada parte trae palabras con audio, una lectura, oraciones, una conversación con los personajes y su crucigrama.'));
+    book.parts.forEach(function (part) {
+      var isSaved = progress && progress.lang === lang && progress.theme.id === part.id;
+      var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
+        : done[lang + ':' + part.id] ? el('span', 'done-mark', '✓ Listo')
+        : el('span', 'arrow', '➜');
+      s.appendChild(pickCard(part.icon || '📖', part.title, part.desc || '', right, function () {
+        renderLesson(lang, part.id, isSaved ? progress.step : 0);
+      }));
+    });
+    show(s);
+  }
+
+  function renderReadingList(lang, bookId) {
+    stopSpeaking();
+    var book = bookById(lang, bookId);
+    if (!book) { renderLang(lang); return; }
+    setHeader('📖 Lecturas', book.title, book.icon || '📚', function () { renderBook(lang, book.id); });
+    var s = stack();
+    s.appendChild(el('p', 'lead center', 'Escuche el texto, léalo con calma y conteste las preguntas.'));
+    book.parts.forEach(function (part) {
+      if (!part.reading) return;
+      s.appendChild(pickCard(part.icon || '📖', part.title, '«' + part.reading.title + '» · ' +
+        part.reading.questions.length + ' preguntas', el('span', 'arrow', '➜'),
+        function () { renderReading(lang, part.id); }));
+    });
+    show(s);
+  }
+
+  function renderReading(lang, partId) {
+    var L = DATA[lang];
+    var part = themeById(lang, partId);
+    if (!part || !part.reading) { renderHome(); return; }
+    setHeader('📖 Lecturas', part.title, part.icon || '📚', function () {
+      stopSpeaking(); renderReadingList(lang, part.bookId);
+    });
+    var ctx = {
+      lang: lang, L: L, theme: part,
+      next: function () {
+        stopSpeaking();
+        var s = stack();
+        var card = el('div', 'card celebrate');
+        card.appendChild(el('span', 'party', '🎉'));
+        card.appendChild(el('h2', 'title', '¡Lectura terminada!'));
+        card.appendChild(el('p', 'lead', 'Entendió «' + part.reading.title + '» en francés.'));
+        s.appendChild(card);
+        s.appendChild(button('btn btn-green', '📖 Otra lectura', function () { renderReadingList(lang, part.bookId); }));
+        s.appendChild(button('btn', '📚 Volver al libro', function () { renderBook(lang, part.bookId); }));
+        show(s);
+      }
+    };
+    show(stack(readingStep(ctx, part.reading)));
   }
 
   /* ------------------------- Copia del avance -------------------------

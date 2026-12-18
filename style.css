@@ -496,3 +496,6 @@ button { font: inherit; }
 .pick-section .name { font-size: 1.5rem; }
 .pick-sentences { background: var(--green-light); border-color: var(--green); }
 .pick-cross { background: var(--amber-light); border-color: var(--amber-bright); }
+.pick-book { background: #e3f1f3; border-color: #2a7f8a; }
+.reading-text { font-size: 1.25rem; font-weight: 700; color: var(--navy); line-height: 1.6; margin: 0; }
+.reading-es { font-weight: 600; line-height: 1.5; margin-top: .8rem; }

@@ -10,6 +10,7 @@ for (const l of ['fr', 'en', 'it']) {
   require(path.join(root, `data-${l}.js`));
   require(path.join(root, `sentences-${l}.js`));
 }
+require(path.join(root, 'book-verne-fr.js'));
 const out = {};
 for (const [lang, L] of Object.entries(globalThis.POLIGLOTA_DATA)) {
   const seen = new Map();
@@ -18,9 +19,12 @@ for (const [lang, L] of Object.entries(globalThis.POLIGLOTA_DATA)) {
     if (!seen.has(text) || role === 'other') seen.set(text, role || 'main');
   };
   const extra = (globalThis.POLIGLOTA_EXTRA || {})[lang] || {};
-  for (const t of L.themes) {
+  const books = ((globalThis.POLIGLOTA_BOOKS || {})[lang] || []);
+  const themes = L.themes.concat(...books.map((b) => b.parts));
+  for (const t of themes) {
     t.words.forEach((w) => add(w.w));
-    const ex = extra[t.id] || {};
+    if (t.reading) add(t.reading.fr);
+    const ex = t.extra || extra[t.id] || {};
     [t.blank].concat(ex.blanks || []).forEach((b) => b && add(b.before + b.answer + b.after));
     [t.build, t.complex].concat(ex.builds || [], ex.complexes || []).forEach((s) => s && add(s.target));
     ((t.conversation && t.conversation.turns) || []).forEach((turn) => {
