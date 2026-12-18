@@ -227,6 +227,44 @@
   function stopSpeaking() {
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   }
+  /* Elegir la voz más natural del celular para el idioma. Muchos
+     celulares tienen varias: las «mejoradas», «premium», «naturales»
+     o las de Google suenan casi humanas; las «compactas» y las voces
+     de efecto (Eddy, Flo, Grandma…) suenan a robot. El navegador no
+     las ordena por calidad, así que se puntúan aquí. */
+  var ROBOTIC = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|espeak)\b/i;
+  function voiceScore(v, code) {
+    var name = (v.name || '') + ' ' + (v.voiceURI || '');
+    var lang = (v.lang || '').toLowerCase().replace('_', '-');
+    var score = lang === (code || '').toLowerCase() ? 20 : 10;
+    if (/premium/i.test(name)) score += 60;
+    if (/enhanced|mejorad|amélior|ameliore|migliorat/i.test(name)) score += 50;
+    if (/natural|neural/i.test(name)) score += 55;
+    if (/siri/i.test(name)) score += 45;
+    if (/google/i.test(name)) score += 30;
+    if (/compact/i.test(name)) score -= 15;
+    if (ROBOTIC.test(name)) score -= 100;
+    return score;
+  }
+  var voiceCache = {};
+  if (hasTTS && window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener('voiceschanged', function () { voiceCache = {}; });
+  }
+  function bestVoice(code) {
+    if (!code) return null;
+    if (voiceCache[code] !== undefined) return voiceCache[code];
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { /* nada */ }
+    var prefix = code.split('-')[0].toLowerCase();
+    var best = null, bestScore = -Infinity;
+    voices.forEach(function (v) {
+      if (!v.lang || v.lang.toLowerCase().indexOf(prefix) !== 0) return;
+      var sc = voiceScore(v, code);
+      if (sc > bestScore) { best = v; bestScore = sc; }
+    });
+    if (voices.length) voiceCache[code] = best; // sin lista aún: no se guarda
+    return best;
+  }
   function speak(text, code, rate) {
     if (!hasTTS || !text) return;
     try {
@@ -235,17 +273,7 @@
       u.lang = code || 'es-MX';       // se intenta aunque no haya voz exacta
       u.rate = rate || 0.95;
       u.pitch = 1;
-      var voices = window.speechSynthesis.getVoices() || [];
-      var prefix = (code || '').split('-')[0].toLowerCase();
-      var voice = null;
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].lang && voices[i].lang.toLowerCase() === (code || '').toLowerCase()) { voice = voices[i]; break; }
-      }
-      if (!voice) {
-        for (var j = 0; j < voices.length; j++) {
-          if (voices[j].lang && voices[j].lang.toLowerCase().indexOf(prefix) === 0) { voice = voices[j]; break; }
-        }
-      }
+      var voice = bestVoice(code);
       if (voice) u.voice = voice;
       window.speechSynthesis.speak(u);
     } catch (e) { /* el audio es ayuda, nunca debe tumbar la app */ }
@@ -649,7 +677,7 @@
     var fb = button('btn', fontButtonLabel(), cycleFont);
     fb.id = 'btn-font-home';
     s.appendChild(fb);
-    s.appendChild(el('p', 'footer-note', 'Sin prisas y sin regaños. Su avance se guarda en este celular; una copia lo protege. 💛'));
+    s.appendChild(el('p', 'footer-note', 'Sin prisas y a su ritmo.'));
     show(s);
   }
 

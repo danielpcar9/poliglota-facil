@@ -41,6 +41,84 @@
         note: 'En Estados Unidos le van a preguntar casi siempre: «For here or to go?» («For jíar or tu góu?»), que es ¿para aquí o para llevar? Con un «For here, please» se sienta tranquilo a disfrutar su café.'
       },
       {
+        id: 'numeros',
+        title: 'Números, horas y días',
+        icon: '🕒',
+        desc: 'Contar, preguntar la hora y quedar con alguien.',
+        words: [
+          { w: 'One, two, three', pron: 'Uan, tu, zri', es: 'Uno, dos, tres', emoji: '🔢', cw: 'THREE' },
+          { w: 'Ten', pron: 'Ten', es: 'Diez', emoji: '🔟', cw: 'TEN' },
+          { w: 'Twenty dollars', pron: 'Tuén-ti dá-lars', es: 'Veinte dólares', emoji: '💵', cw: 'TWENTY' },
+          { w: 'What time is it?', pron: 'Uat taim is it?', es: '¿Qué hora es?', emoji: '🕒', cw: 'TIME' },
+          { w: 'Noon', pron: 'Nun', es: 'Mediodía', emoji: '🕛', cw: 'NOON' },
+          { w: 'Today', pron: 'Tu-déi', es: 'Hoy', emoji: '📅', cw: 'TODAY' },
+          { w: 'Tomorrow', pron: 'Tu-mó-rou', es: 'Mañana', emoji: '⏭️', cw: 'TOMORROW' },
+          { w: 'Monday', pron: 'Mán-dei', es: 'Lunes', emoji: '🗓️', cw: 'MONDAY' }
+        ],
+        blank: {
+          before: 'The store opens at nine in the ',
+          after: '.',
+          options: ['morning', 'dollars', 'street'],
+          answer: 'morning',
+          es: 'La tienda abre a las nueve de la mañana.',
+          pron: 'Da stor óu-pens at náin in da mór-ning'
+        },
+        build: {
+          es: 'Nos vemos mañana a las diez.',
+          target: 'See you tomorrow at ten.',
+          words: ['See', 'you', 'tomorrow', 'at', 'ten.'],
+          distractors: ['church', 'sugar'],
+          pron: 'Si yu tu-mó-rou at ten'
+        },
+        complex: {
+          es: 'El lunes no puedo, pero el martes estoy libre toda la tarde.',
+          target: "I can't on Monday, but I'm free all Tuesday afternoon.",
+          words: ['I', "can't", 'on', 'Monday,', 'but', "I'm", 'free', 'all', 'Tuesday', 'afternoon.'],
+          distractors: ['bank', 'suitcase'],
+          pron: 'Ai kant on Mán-dei, bat aim fri ol Tiús-dei af-ter-nún',
+          tip: 'En inglés los días llevan mayúscula y van con «on»: «on Monday» = el lunes.'
+        },
+        conversation: {
+          title: 'Quedando con un amigo',
+          turns: [
+            {
+              other: 'Would you like to get coffee this week?',
+              otherEs: '¿Le gustaría tomar un café esta semana?',
+              otherPron: 'Uud yu laik tu guet có-fi dis uík?',
+              options: [
+                { t: 'I would love to! How about Wednesday?', es: '¡Me encantaría! ¿Qué tal el miércoles?' },
+                { t: 'My room is on the third floor.', es: 'Mi cuarto está en el tercer piso.' },
+                { t: 'I take this medicine twice a day.', es: 'Tomo esta medicina dos veces al día.' }
+              ],
+              answer: 'I would love to! How about Wednesday?'
+            },
+            {
+              other: 'Wednesday works. What time?',
+              otherEs: 'El miércoles me queda bien. ¿A qué hora?',
+              otherPron: 'Uéns-dei uerks. Uat taim?',
+              options: [
+                { t: 'Two pounds of apples, please.', es: 'Dos libras de manzanas, por favor.' },
+                { t: 'Around ten thirty, at the café on the corner.', es: 'Como a las diez y media, en el café de la esquina.' },
+                { t: 'Where is the bathroom?', es: '¿Dónde está el baño?' }
+              ],
+              answer: 'Around ten thirty, at the café on the corner.'
+            },
+            {
+              other: 'Great, see you on Wednesday!',
+              otherEs: '¡Perfecto, nos vemos el miércoles!',
+              otherPron: 'Gréit, si yu on Uéns-dei!',
+              options: [
+                { t: 'Turn left at the bank.', es: 'Dé vuelta a la izquierda en el banco.' },
+                { t: 'How much is it?', es: '¿Cuánto cuesta?' },
+                { t: 'See you then. Have a nice day!', es: 'Nos vemos entonces. ¡Que tenga buen día!' }
+              ],
+              answer: 'See you then. Have a nice day!'
+            }
+          ]
+        },
+        note: 'En Estados Unidos la hora se dice casi siempre en 12 horas: «3 p.m.» (zri pi em) son las tres de la tarde y «7 a.m.» (sé-ven ei em) las siete de la mañana. Y la fecha se escribe al revés que en español: 12/3 es el 3 de diciembre, no el 12 de marzo.'
+      },
+      {
         id: 'mercado', title: 'Mercado y compras', icon: '🧺', desc: 'Preguntar precios y pagar en la tienda',
         words: [
           { w: 'How much is it?', pron: 'Jáu mach is it?', es: '¿Cuánto cuesta?', emoji: '🏷️', cw: 'HOWMUCH' },
@@ -76,6 +154,84 @@
             ], answer: 'Cash, please. Here you are.' }
         ]},
         note: 'El libro dice «inexpensive» («in-ex-pén-siv») para barato, pero en la calle todos dicen «cheap» («chip»). Y si ve un letrero que dice «on sale» («on séil»), aproveche: está en oferta.'
+      },
+      {
+        id: 'restaurante',
+        title: 'En el restaurante',
+        icon: '🍽️',
+        desc: 'Pedir mesa, ordenar y dejar la propina.',
+        words: [
+          { w: 'Menu', pron: 'Mé-niu', es: 'Menú, carta', emoji: '📜', cw: 'MENU' },
+          { w: 'Table for two', pron: 'Téi-bol for tu', es: 'Mesa para dos', emoji: '🪑', cw: 'TABLE' },
+          { w: 'Chicken', pron: 'Chí-ken', es: 'Pollo', emoji: '🍗', cw: 'CHICKEN' },
+          { w: 'Fish', pron: 'Fish', es: 'Pescado', emoji: '🐟', cw: 'FISH' },
+          { w: 'Salad', pron: 'Sá-lad', es: 'Ensalada', emoji: '🥗', cw: 'SALAD' },
+          { w: 'Dessert', pron: 'Di-sért', es: 'Postre', emoji: '🍰', cw: 'DESSERT' },
+          { w: 'To go', pron: 'Tu góu', es: 'Para llevar', emoji: '🥡', cw: 'TOGO' },
+          { w: 'Tip', pron: 'Tip', es: 'Propina', emoji: '💵', cw: 'TIP' }
+        ],
+        blank: {
+          before: "I'll have the ",
+          after: ' with rice, please.',
+          options: ['chicken', 'street', 'bank'],
+          answer: 'chicken',
+          es: 'Voy a pedir el pollo con arroz, por favor.',
+          pron: 'Ail jav da chí-ken uiz rais, plis'
+        },
+        build: {
+          es: 'Una mesa para dos, por favor.',
+          target: 'A table for two, please.',
+          words: ['A', 'table', 'for', 'two,', 'please.'],
+          distractors: ['church', 'sugar'],
+          pron: 'A téi-bol for tu, plis'
+        },
+        complex: {
+          es: 'La comida estuvo deliciosa, pero no tengo lugar para el postre.',
+          target: 'The food was delicious, but I have no room for dessert.',
+          words: ['The', 'food', 'was', 'delicious,', 'but', 'I', 'have', 'no', 'room', 'for', 'dessert.'],
+          distractors: ['bus', 'map'],
+          pron: 'Da fud uos di-lí-shos, bat ai jav nou rum for di-sért',
+          tip: '«No room for dessert» es una frase muy usada: «room» aquí no es cuarto, es lugar o espacio.'
+        },
+        conversation: {
+          title: 'Cenando en un restaurante',
+          turns: [
+            {
+              other: 'Hi! How many people?',
+              otherEs: '¡Hola! ¿Cuántas personas?',
+              otherPron: 'Jai! Jau mé-ni pí-pol?',
+              options: [
+                { t: 'Just two, please. By the window if possible.', es: 'Solo dos, por favor. Junto a la ventana si se puede.' },
+                { t: 'The bus stop is next to the bank.', es: 'La parada del camión está junto al banco.' },
+                { t: 'I have a headache.', es: 'Me duele la cabeza.' }
+              ],
+              answer: 'Just two, please. By the window if possible.'
+            },
+            {
+              other: 'Are you ready to order?',
+              otherEs: '¿Ya están listos para ordenar?',
+              otherPron: 'Ar yu ré-di tu ór-der?',
+              options: [
+                { t: 'My room is on the third floor.', es: 'Mi cuarto está en el tercer piso.' },
+                { t: "Yes, I'll have the chicken and a glass of water.", es: 'Sí, voy a pedir el pollo y un vaso de agua.' },
+                { t: 'Two pounds of apples, please.', es: 'Dos libras de manzanas, por favor.' }
+              ],
+              answer: "Yes, I'll have the chicken and a glass of water."
+            },
+            {
+              other: 'How was everything?',
+              otherEs: '¿Qué tal estuvo todo?',
+              otherPron: 'Jau uos év-ri-zing?',
+              options: [
+                { t: 'Excuse me, where is the church?', es: 'Disculpe, ¿dónde está la iglesia?' },
+                { t: 'See you tomorrow at ten.', es: 'Nos vemos mañana a las diez.' },
+                { t: 'Delicious, thank you! Can I have the check, please?', es: '¡Delicioso, gracias! ¿Me trae la cuenta, por favor?' }
+              ],
+              answer: 'Delicious, thank you! Can I have the check, please?'
+            }
+          ]
+        },
+        note: 'En Estados Unidos la propina, «tip», no viene incluida y se acostumbra dejar entre 15 y 20 por ciento. El agua de la llave es gratis y casi siempre la sirven con hielo sin pedirla. Y si le sobra comida, pida «a box» (a box) para llevársela: es de lo más normal.'
       },
       {
         id: 'hotel', title: 'Hotel y viaje', icon: '🏨', desc: 'Llegar al hotel y pedir lo que necesita',
@@ -224,6 +380,162 @@
             ], answer: 'Thank you so much. You are very kind.' }
         ]},
         note: 'Allá las cuadras se llaman «blocks» («bloks»): si le dicen «two blocks», son dos cuadras, nomás que a veces más largas que las de uno. Y «downtown» («dáun-táun») es el centro de la ciudad.'
+      },
+      {
+        id: 'viaje',
+        title: 'Aeropuerto y viaje',
+        icon: '✈️',
+        desc: 'Documentar la maleta, encontrar su puerta y tomar el vuelo.',
+        words: [
+          { w: 'Passport', pron: 'Pás-port', es: 'Pasaporte', emoji: '🛂', cw: 'PASSPORT' },
+          { w: 'Flight', pron: 'Flait', es: 'Vuelo', emoji: '✈️', cw: 'FLIGHT' },
+          { w: 'Gate', pron: 'Guéit', es: 'Puerta de embarque', emoji: '🚪', cw: 'GATE' },
+          { w: 'Suitcase', pron: 'Sút-keis', es: 'Maleta', emoji: '🧳', cw: 'SUITCASE' },
+          { w: 'Boarding pass', pron: 'Bór-ding pas', es: 'Pase de abordar', emoji: '🎫', cw: 'BOARDING' },
+          { w: 'Delayed', pron: 'Di-léid', es: 'Retrasado', emoji: '⏳', cw: 'DELAYED' },
+          { w: 'Window seat', pron: 'Uín-dou sit', es: 'Asiento de ventana', emoji: '🪟', cw: 'WINDOW' },
+          { w: 'Arrivals', pron: 'A-rái-vals', es: 'Llegadas', emoji: '🛬', cw: 'ARRIVALS' }
+        ],
+        blank: {
+          before: 'Your flight leaves from ',
+          after: ' twelve.',
+          options: ['gate', 'table', 'street'],
+          answer: 'gate',
+          es: 'Su vuelo sale de la puerta doce.',
+          pron: 'Yor flait livs from guéit tuelv'
+        },
+        build: {
+          es: 'Aquí está mi pasaporte y mi pase de abordar.',
+          target: 'Here is my passport and my boarding pass.',
+          words: ['Here', 'is', 'my', 'passport', 'and', 'my', 'boarding', 'pass.'],
+          distractors: ['chicken', 'church'],
+          pron: 'Jíar is mai pás-port and mai bór-ding pas'
+        },
+        complex: {
+          es: 'Mi vuelo está retrasado, así que voy a tomar un café.',
+          target: 'My flight is delayed, so I am going to have a coffee.',
+          words: ['My', 'flight', 'is', 'delayed,', 'so', 'I', 'am', 'going', 'to', 'have', 'a', 'coffee.'],
+          distractors: ['dessert', 'bank'],
+          pron: 'Mai flait is di-léid, sou ai am góu-ing tu jav a có-fi',
+          tip: '«So» (sou) = así que, entonces. Une dos ideas: está retrasado, so me tomo un café.'
+        },
+        conversation: {
+          title: 'En el mostrador de la aerolínea',
+          turns: [
+            {
+              other: 'Good morning. Where are you flying today?',
+              otherEs: 'Buenos días. ¿A dónde vuela hoy?',
+              otherPron: 'Gud mór-ning. Uér ar yu flái-ing tu-déi?',
+              options: [
+                { t: 'To Chicago. Here is my passport.', es: 'A Chicago. Aquí está mi pasaporte.' },
+                { t: "I'll have the chicken, please.", es: 'Voy a pedir el pollo, por favor.' },
+                { t: 'The church is far from here.', es: 'La iglesia está lejos de aquí.' }
+              ],
+              answer: 'To Chicago. Here is my passport.'
+            },
+            {
+              other: 'Do you have any bags to check?',
+              otherEs: '¿Tiene maletas para documentar?',
+              otherPron: 'Du yu jav é-ni bags tu chek?',
+              options: [
+                { t: 'See you on Wednesday!', es: '¡Nos vemos el miércoles!' },
+                { t: 'Yes, one suitcase. Can I have a window seat?', es: 'Sí, una maleta. ¿Me puede dar un asiento de ventana?' },
+                { t: 'I am lost.', es: 'Estoy perdido.' }
+              ],
+              answer: 'Yes, one suitcase. Can I have a window seat?'
+            },
+            {
+              other: 'Here is your boarding pass. Gate twelve. Have a nice flight!',
+              otherEs: 'Aquí tiene su pase de abordar. Puerta doce. ¡Buen vuelo!',
+              otherPron: 'Jíar is yor bór-ding pas. Guéit tuelv. Jav a nais flait!',
+              options: [
+                { t: 'Two pounds of apples, please.', es: 'Dos libras de manzanas, por favor.' },
+                { t: 'My head hurts.', es: 'Me duele la cabeza.' },
+                { t: 'Thank you very much. Have a nice day!', es: 'Muchas gracias. ¡Que tenga buen día!' }
+              ],
+              answer: 'Thank you very much. Have a nice day!'
+            }
+          ]
+        },
+        note: 'En el aeropuerto «check» tiene otro sentido: «to check a bag» (tu chek a bag) es documentar una maleta; en el restaurante, «the check» es la cuenta. En las pantallas busque «Departures» (di-pár-chers, salidas) y «Arrivals» (a-rái-vals, llegadas).'
+      },
+      {
+        id: 'conversar',
+        title: 'Conversar y opinar',
+        icon: '💬',
+        desc: 'Dar su opinión, estar de acuerdo y platicar de verdad.',
+        words: [
+          { w: 'I think', pron: 'Ai zink', es: 'Creo, pienso', emoji: '💭', cw: 'THINK' },
+          { w: 'Because', pron: 'Bi-cós', es: 'Porque', emoji: '💡', cw: 'BECAUSE' },
+          { w: 'However', pron: 'Jau-é-ver', es: 'Sin embargo', emoji: '🤔', cw: 'HOWEVER' },
+          { w: 'I agree', pron: 'Ai a-grí', es: 'Estoy de acuerdo', emoji: '👍', cw: 'AGREE' },
+          { w: "I'm not sure", pron: 'Aim not shur', es: 'No estoy seguro', emoji: '🤷', cw: 'SURE' },
+          { w: 'Of course', pron: 'Ov cors', es: 'Claro, por supuesto', emoji: '✅', cw: 'COURSE' },
+          { w: 'First of all', pron: 'Ferst ov ol', es: 'Primero que nada', emoji: '1️⃣', cw: 'FIRST' },
+          { w: 'Really?', pron: 'Rí-li?', es: '¿De verdad?', emoji: '😮', cw: 'REALLY' }
+        ],
+        blank: {
+          before: 'I ',
+          after: ' this city is beautiful in spring.',
+          options: ['think', 'check', 'tip'],
+          answer: 'think',
+          es: 'Creo que esta ciudad es preciosa en primavera.',
+          pron: 'Ai zink dis sí-ti is biú-ti-ful in spring'
+        },
+        build: {
+          es: 'Estoy de acuerdo con usted, es verdad.',
+          target: "I agree with you, that's true.",
+          words: ['I', 'agree', 'with', 'you,', "that's", 'true.'],
+          distractors: ['gate', 'salad'],
+          pron: 'Ai a-grí uiz yu, dats tru'
+        },
+        complex: {
+          es: 'Me gusta vivir aquí, pero a veces extraño a mi familia.',
+          target: 'I like living here, but sometimes I miss my family.',
+          words: ['I', 'like', 'living', 'here,', 'but', 'sometimes', 'I', 'miss', 'my', 'family.'],
+          distractors: ['flight', 'menu'],
+          pron: 'Ai laik lí-ving jíar, bat sám-taims ai mis mai fá-mi-li',
+          tip: '«I miss…» (ai mis) = extraño a… Con eso dice lo que le hace falta: I miss my family.'
+        },
+        conversation: {
+          title: 'Una plática en el parque',
+          turns: [
+            {
+              other: 'Do you like living here?',
+              otherEs: '¿Le gusta vivir aquí?',
+              otherPron: 'Du yu laik lí-ving jíar?',
+              options: [
+                { t: 'Yes, a lot, but sometimes I miss my family.', es: 'Sí, mucho, pero a veces extraño a mi familia.' },
+                { t: 'Gate twelve, thank you.', es: 'Puerta doce, gracias.' },
+                { t: 'Two pounds of apples, please.', es: 'Dos libras de manzanas, por favor.' }
+              ],
+              answer: 'Yes, a lot, but sometimes I miss my family.'
+            },
+            {
+              other: 'And English, is it difficult?',
+              otherEs: 'Y el inglés, ¿es difícil?',
+              otherPron: 'And Íng-lish, is it dí-fi-calt?',
+              options: [
+                { t: 'Turn left at the bank.', es: 'Dé vuelta a la izquierda en el banco.' },
+                { t: 'A little. However, I practice every day.', es: 'Un poco. Sin embargo, practico todos los días.' },
+                { t: 'I have a fever.', es: 'Tengo fiebre.' }
+              ],
+              answer: 'A little. However, I practice every day.'
+            },
+            {
+              other: 'You already speak very well!',
+              otherEs: '¡Ya habla usted muy bien!',
+              otherPron: 'Yu ol-ré-di spik vé-ri uel!',
+              options: [
+                { t: 'The check, please.', es: 'La cuenta, por favor.' },
+                { t: 'My flight is delayed.', es: 'Mi vuelo está retrasado.' },
+                { t: 'Thank you! I think the secret is not being afraid to talk.', es: '¡Gracias! Creo que el secreto es no tener miedo de hablar.' }
+              ],
+              answer: 'Thank you! I think the secret is not being afraid to talk.'
+            }
+          ]
+        },
+        note: 'En inglés hablado casi todo se acorta: «I am» suena «I’m» (aim) y «do not» suena «don’t» (dount). Si usted lo dice completo se entiende perfecto. Y un «Really?» (rí-li) con cara de sorpresa es la mejor forma de mantener viva la plática.'
       }
     ]
   };

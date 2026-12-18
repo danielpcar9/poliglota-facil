@@ -84,6 +84,222 @@
         { es: 'Mientras esperamos el camión, vemos el mapa.', target: 'While we wait for the bus, we look at the map.', words: ['While', 'we', 'wait', 'for', 'the', 'bus,', 'we', 'look', 'at', 'the', 'map.'], distractors: ['church', 'sugar'], pron: 'Uáil ui uéit for da bas, ui luk at da map.', tip: 'while = mientras. Dos cosas al mismo tiempo: esperar el camión y ver el mapa.' },
         { es: 'Ya se está haciendo tarde, así que tomaremos el camión.', target: 'It is getting late, so we will take the bus.', words: ['It', 'is', 'getting', 'late,', 'so', 'we', 'will', 'take', 'the', 'bus.'], distractors: ['park', 'slowly'], pron: 'It is gé-ting léit, sou ui uil téik da bas.', tip: 'so = así que, por eso. Primero lo que pasa y luego so con la decisión.' }
       ]
+    },
+    numeros: {
+      blanks: [
+        {
+          before: "That's twenty ",
+          after: ', please.',
+          options: ['dollars', 'hours', 'streets'],
+          answer: 'dollars',
+          es: 'Son veinte dólares, por favor.',
+          pron: 'Dats tuén-ti dá-lars, plis'
+        },
+        {
+          before: 'See you ',
+          after: ' morning!',
+          options: ['tomorrow', 'salad', 'church'],
+          answer: 'tomorrow',
+          es: '¡Nos vemos mañana en la mañana!',
+          pron: 'Si yu tu-mó-rou mór-ning!'
+        }
+      ],
+      builds: [
+        {
+          es: 'Son las tres y media.',
+          target: "It's half past three.",
+          words: ["It's", 'half', 'past', 'three.'],
+          distractors: ['bank', 'sugar'],
+          pron: 'Its jaf past zri'
+        },
+        {
+          es: 'Hoy es lunes y mañana es martes.',
+          target: 'Today is Monday and tomorrow is Tuesday.',
+          words: ['Today', 'is', 'Monday', 'and', 'tomorrow', 'is', 'Tuesday.'],
+          distractors: ['noon', 'bank'],
+          pron: 'Tu-déi is Mán-dei and tu-mó-rou is Tiús-dei'
+        }
+      ],
+      complexes: [
+        {
+          es: 'El museo abre a las diez, así que primero desayunamos con calma.',
+          target: 'The museum opens at ten, so first we have a quiet breakfast.',
+          words: ['The', 'museum', 'opens', 'at', 'ten,', 'so', 'first', 'we', 'have', 'a', 'quiet', 'breakfast.'],
+          distractors: ['gate', 'tip'],
+          pron: 'Da miu-sí-um óu-pens at ten, sou ferst ui jav a kuái-et brék-fast',
+          tip: '«Have breakfast» (jav brék-fast) = desayunar. En inglés el desayuno se «tiene»: we have breakfast.'
+        },
+        {
+          es: 'Si el camión sale a las ocho, tengo que levantarme a las seis.',
+          target: 'If the bus leaves at eight, I have to get up at six.',
+          words: ['If', 'the', 'bus', 'leaves', 'at', 'eight,', 'I', 'have', 'to', 'get', 'up', 'at', 'six.'],
+          distractors: ['menu', 'church'],
+          pron: 'If da bas livs at éit, ai jav tu guet ap at six',
+          tip: '«I have to» (ai jav tu) = tengo que. Con eso organiza todo el día.'
+        }
+      ]
+    },
+    restaurante: {
+      blanks: [
+        {
+          before: 'Could I have a glass of ',
+          after: ', please?',
+          options: ['water', 'gate', 'street'],
+          answer: 'water',
+          es: '¿Me podría dar un vaso de agua, por favor?',
+          pron: 'Cud ai jav a glas ov uó-ter, plis?'
+        },
+        {
+          before: 'What do you have for ',
+          after: '?',
+          options: ['dessert', 'passport', 'Monday'],
+          answer: 'dessert',
+          es: '¿Qué tienen de postre?',
+          pron: 'Uat du yu jav for di-sért?'
+        }
+      ],
+      builds: [
+        {
+          es: 'Voy a pedir la ensalada, por favor.',
+          target: "I'll have the salad, please.",
+          words: ["I'll", 'have', 'the', 'salad,', 'please.'],
+          distractors: ['gate', 'church'],
+          pron: 'Ail jav da sá-lad, plis'
+        },
+        {
+          es: 'La cuenta, por favor. Todo estuvo delicioso.',
+          target: 'The check, please. Everything was delicious.',
+          words: ['The', 'check,', 'please.', 'Everything', 'was', 'delicious.'],
+          distractors: ['flight', 'bus'],
+          pron: 'Da chek, plis. Év-ri-zing uos di-lí-shos'
+        }
+      ],
+      complexes: [
+        {
+          es: 'No como carne, así que voy a pedir el pescado con verduras.',
+          target: "I don't eat meat, so I'll have the fish with vegetables.",
+          words: ['I', "don't", 'eat', 'meat,', 'so', "I'll", 'have', 'the', 'fish', 'with', 'vegetables.'],
+          distractors: ['gate', 'bank'],
+          pron: 'Ai dount it mit, sou ail jav da fish uiz véch-te-bols',
+          tip: '«I don’t eat…» (ai dount it) = no como… Muy útil si algo no le cae bien.'
+        },
+        {
+          es: 'El postre se ve rico, pero ya estoy lleno.',
+          target: 'The dessert looks good, but I am already full.',
+          words: ['The', 'dessert', 'looks', 'good,', 'but', 'I', 'am', 'already', 'full.'],
+          distractors: ['passport', 'map'],
+          pron: 'Da di-sért luks gud, bat ai am ol-ré-di ful',
+          tip: '«I am full» (ai am ful) = estoy lleno. Dicho con una sonrisa, queda muy bien.'
+        }
+      ]
+    },
+    viaje: {
+      blanks: [
+        {
+          before: 'My ',
+          after: ' is delayed two hours.',
+          options: ['flight', 'salad', 'church'],
+          answer: 'flight',
+          es: 'Mi vuelo está retrasado dos horas.',
+          pron: 'Mai flait is di-léid tu áu-ars'
+        },
+        {
+          before: 'Can I have a ',
+          after: ' seat, please?',
+          options: ['window', 'chicken', 'bank'],
+          answer: 'window',
+          es: '¿Me puede dar un asiento de ventana, por favor?',
+          pron: 'Ken ai jav a uín-dou sit, plis?'
+        }
+      ],
+      builds: [
+        {
+          es: '¿Dónde está la puerta doce?',
+          target: 'Where is gate twelve?',
+          words: ['Where', 'is', 'gate', 'twelve?'],
+          distractors: ['menu', 'salad'],
+          pron: 'Uér is guéit tuelv?'
+        },
+        {
+          es: 'Tengo una maleta para documentar.',
+          target: 'I have one suitcase to check.',
+          words: ['I', 'have', 'one', 'suitcase', 'to', 'check.'],
+          distractors: ['dessert', 'church'],
+          pron: 'Ai jav uan sút-keis tu chek'
+        }
+      ],
+      complexes: [
+        {
+          es: 'Cuando aterrice el avión, voy a llamar a mi familia.',
+          target: 'When the plane lands, I am going to call my family.',
+          words: ['When', 'the', 'plane', 'lands,', 'I', 'am', 'going', 'to', 'call', 'my', 'family.'],
+          distractors: ['salad', 'tip'],
+          pron: 'Uen da plein lands, ai am góu-ing tu col mai fá-mi-li',
+          tip: '«When» (uen) = cuando. Y «I am going to» = voy a, igual que en español.'
+        },
+        {
+          es: 'Llego temprano al aeropuerto porque no me gusta andar con prisas.',
+          target: "I get to the airport early because I don't like to rush.",
+          words: ['I', 'get', 'to', 'the', 'airport', 'early', 'because', 'I', "don't", 'like', 'to', 'rush.'],
+          distractors: ['menu', 'bank'],
+          pron: 'Ai guet tu da ér-port ér-li bi-cós ai dount laik tu rash',
+          tip: '«Because» (bi-cós) = porque. Y «rush» (rash) es andar con prisas.'
+        }
+      ]
+    },
+    conversar: {
+      blanks: [
+        {
+          before: 'I ',
+          after: ' with you, that is a good idea.',
+          options: ['agree', 'check', 'order'],
+          answer: 'agree',
+          es: 'Estoy de acuerdo con usted, es una buena idea.',
+          pron: 'Ai a-grí uiz yu, dat is a gud ai-día'
+        },
+        {
+          before: "I'm not ",
+          after: ', but I think so.',
+          options: ['sure', 'gate', 'salad'],
+          answer: 'sure',
+          es: 'No estoy seguro, pero creo que sí.',
+          pron: 'Aim not shur, bat ai zink sou'
+        }
+      ],
+      builds: [
+        {
+          es: 'Claro, con mucho gusto.',
+          target: 'Of course, with pleasure.',
+          words: ['Of', 'course,', 'with', 'pleasure.'],
+          distractors: ['gate', 'menu'],
+          pron: 'Ov cors, uiz plé-shur'
+        },
+        {
+          es: 'Creo que tiene razón.',
+          target: 'I think you are right.',
+          words: ['I', 'think', 'you', 'are', 'right.'],
+          distractors: ['flight', 'salad'],
+          pron: 'Ai zink yu ar rait'
+        }
+      ],
+      complexes: [
+        {
+          es: 'Primero que nada, gracias por la invitación, la pasé muy bien.',
+          target: 'First of all, thank you for the invitation, I had a great time.',
+          words: ['First', 'of', 'all,', 'thank', 'you', 'for', 'the', 'invitation,', 'I', 'had', 'a', 'great', 'time.'],
+          distractors: ['gate', 'check'],
+          pron: 'Ferst ov ol, zank yu for da in-vi-téi-shon, ai jad a gréit taim',
+          tip: '«I had a great time» (ai jad a gréit taim) = la pasé muy bien. Perfecta para despedirse.'
+        },
+        {
+          es: 'Aquí hace frío; sin embargo, la gente es muy cálida.',
+          target: 'The weather here is cold; however, the people are very warm.',
+          words: ['The', 'weather', 'here', 'is', 'cold;', 'however,', 'the', 'people', 'are', 'very', 'warm.'],
+          distractors: ['suitcase', 'menu'],
+          pron: 'Da ué-der jíar is could, jau-é-ver, da pí-pol ar vé-ri uorm',
+          tip: '«However» (jau-é-ver) = sin embargo. Suena muy elegante en una plática.'
+        }
+      ]
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

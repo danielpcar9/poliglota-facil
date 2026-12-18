@@ -41,6 +41,84 @@
         note: 'En Italia «un caffè» («un caf-fé») es un espresso chiquito y fuerte, y mucha gente lo toma de pie en la barra, «al banco» («al bán-co»). Sentado en mesa suele costar un poco más, pero se disfruta sin prisa.'
       },
       {
+        id: 'numeros',
+        title: 'Números, horas y días',
+        icon: '🕒',
+        desc: 'Contar, preguntar la hora y quedar con alguien.',
+        words: [
+          { w: 'Uno, due, tre', pron: 'ú-no, dú-e, tre', es: 'Uno, dos, tres', emoji: '🔢', cw: 'TRE' },
+          { w: 'Dieci', pron: 'dié-chi', es: 'Diez', emoji: '🔟', cw: 'DIECI' },
+          { w: 'Venti euro', pron: 'vén-ti éu-ro', es: 'Veinte euros', emoji: '💶', cw: 'VENTI' },
+          { w: 'Che ore sono?', pron: 'ke ó-re só-no?', es: '¿Qué hora es?', emoji: '🕒', cw: 'ORE' },
+          { w: 'Mezzogiorno', pron: 'med-dzo-yór-no', es: 'Mediodía', emoji: '🕛', cw: 'MEZZOGIORNO' },
+          { w: 'Oggi', pron: 'ó-yi', es: 'Hoy', emoji: '📅', cw: 'OGGI' },
+          { w: 'Domani', pron: 'do-má-ni', es: 'Mañana', emoji: '⏭️', cw: 'DOMANI' },
+          { w: 'Lunedì', pron: 'lu-ne-dí', es: 'Lunes', emoji: '🗓️', cw: 'LUNEDÌ' }
+        ],
+        blank: {
+          before: 'Il negozio apre alle nove di ',
+          after: '.',
+          options: ['mattina', 'treno', 'pane'],
+          answer: 'mattina',
+          es: 'La tienda abre a las nueve de la mañana.',
+          pron: 'il ne-gó-tsio á-pre ál-le nó-ve di mat-tí-na'
+        },
+        build: {
+          es: 'Nos vemos mañana a las diez.',
+          target: 'Ci vediamo domani alle dieci.',
+          words: ['Ci', 'vediamo', 'domani', 'alle', 'dieci.'],
+          distractors: ['chiesa', 'valigia'],
+          pron: 'chi ve-diá-mo do-má-ni ál-le dié-chi'
+        },
+        complex: {
+          es: 'El lunes no puedo, pero el martes estoy libre toda la tarde.',
+          target: 'Lunedì non posso, ma martedì sono libero tutto il pomeriggio.',
+          words: ['Lunedì', 'non', 'posso,', 'ma', 'martedì', 'sono', 'libero', 'tutto', 'il', 'pomeriggio.'],
+          distractors: ['binario', 'conto'],
+          pron: 'lu-ne-dí non pós-so, ma mar-te-dí só-no lí-be-ro tút-to il po-me-rí-yo',
+          tip: 'Los días van sin artículo: «lunedì» = el lunes. Y «pomeriggio» (po-me-rí-yo) es la tarde.'
+        },
+        conversation: {
+          title: 'Quedando con un amigo',
+          turns: [
+            {
+              other: 'Prendiamo un caffè insieme questa settimana?',
+              otherEs: '¿Tomamos un café juntos esta semana?',
+              otherPron: 'pren-diá-mo un caf-fé in-sié-me cués-ta set-ti-má-na?',
+              options: [
+                { t: 'Volentieri! Mercoledì le va bene?', es: '¡Con gusto! ¿El miércoles le queda bien?' },
+                { t: 'Il treno è in ritardo.', es: 'El tren trae retraso.' },
+                { t: 'Mi fa male la schiena.', es: 'Me duele la espalda.' }
+              ],
+              answer: 'Volentieri! Mercoledì le va bene?'
+            },
+            {
+              other: 'Mercoledì va benissimo. A che ora?',
+              otherEs: 'El miércoles me queda perfecto. ¿A qué hora?',
+              otherPron: 'mer-co-le-dí va be-nís-si-mo. a ke ó-ra?',
+              options: [
+                { t: 'Un chilo di pomodori, grazie.', es: 'Un kilo de jitomates, gracias.' },
+                { t: 'Verso le dieci e mezza, al bar della piazza.', es: 'Como a las diez y media, en el café de la plaza.' },
+                { t: 'La mia camera è al secondo piano.', es: 'Mi habitación está en el segundo piso.' }
+              ],
+              answer: 'Verso le dieci e mezza, al bar della piazza.'
+            },
+            {
+              other: 'Perfetto, allora a mercoledì!',
+              otherEs: '¡Perfecto, entonces hasta el miércoles!',
+              otherPron: 'per-fét-to, al-ló-ra a mer-co-le-dí!',
+              options: [
+                { t: 'Giri a destra al semaforo.', es: 'Dé vuelta a la derecha en el semáforo.' },
+                { t: 'Quanto costa?', es: '¿Cuánto cuesta?' },
+                { t: 'A mercoledì, buona giornata!', es: '¡Hasta el miércoles, que tenga buen día!' }
+              ],
+              answer: 'A mercoledì, buona giornata!'
+            }
+          ]
+        },
+        note: 'En horarios de trenes y tiendas verá la hora en formato de 24: «15:00» se lee «le quindici» (le cuín-di-chi), las tres de la tarde. Y en Italia el «bar» (bar) es la cafetería de la esquina, donde se toma el café de la mañana, no una cantina.'
+      },
+      {
         id: 'mercado', title: 'Mercado y compras', icon: '🧺', desc: 'Comprar pan, fruta y queso como en casa',
         words: [
           { w: 'Il pane', pron: 'il pá-ne', es: 'El pan', emoji: '🍞', cw: 'PANE' },
@@ -76,6 +154,84 @@
             ], answer: 'Sì, grazie. Ecco dieci euro.' }
         ]},
         note: 'En el mercado no piden gramos, piden «etti»: «due etti di prosciutto» («dú-e ét-ti di pro-shút-to») son 200 gramos de jamón. Con decir «due etti» ya suena usted de la casa.'
+      },
+      {
+        id: 'restaurante',
+        title: 'En la trattoria',
+        icon: '🍝',
+        desc: 'Pedir mesa, la pasta del día y el postre.',
+        words: [
+          { w: 'Il menù', pron: 'il me-nú', es: 'El menú', emoji: '📜', cw: 'MENÙ' },
+          { w: 'Il primo', pron: 'il prí-mo', es: 'El primer plato (la pasta)', emoji: '🍝', cw: 'PRIMO' },
+          { w: 'Il secondo', pron: 'il se-cón-do', es: 'El segundo plato (carne o pescado)', emoji: '🍖', cw: 'SECONDO' },
+          { w: 'Il vino della casa', pron: 'il ví-no dél-la cá-sa', es: 'El vino de la casa', emoji: '🍷', cw: 'VINO' },
+          { w: "L'acqua frizzante", pron: 'lá-cua frid-dzán-te', es: 'Agua mineral con gas', emoji: '🫧', cw: 'FRIZZANTE' },
+          { w: 'Il dolce', pron: 'il dól-che', es: 'El postre', emoji: '🍰', cw: 'DOLCE' },
+          { w: 'Il coperto', pron: 'il co-pér-to', es: 'El cargo por pan y servicio', emoji: '🍞', cw: 'COPERTO' },
+          { w: 'Buonissimo!', pron: 'buo-nís-si-mo!', es: '¡Riquísimo!', emoji: '😋', cw: 'BUONISSIMO' }
+        ],
+        blank: {
+          before: 'Come primo prendo gli spaghetti al ',
+          after: '.',
+          options: ['pomodoro', 'binario', 'biglietto'],
+          answer: 'pomodoro',
+          es: 'De primer plato pido los espaguetis con jitomate.',
+          pron: 'có-me prí-mo prén-do li spa-guét-ti al po-mo-dó-ro'
+        },
+        build: {
+          es: 'Una mesa para dos, tengo una reservación.',
+          target: 'Un tavolo per due, ho una prenotazione.',
+          words: ['Un', 'tavolo', 'per', 'due,', 'ho', 'una', 'prenotazione.'],
+          distractors: ['treno', 'lunedì'],
+          pron: 'un tá-vo-lo per dú-e, o ú-na pre-no-ta-tsió-ne'
+        },
+        complex: {
+          es: 'La pasta estaba riquísima, pero ya no tengo lugar para el postre.',
+          target: 'La pasta era buonissima, ma non ho più posto per il dolce.',
+          words: ['La', 'pasta', 'era', 'buonissima,', 'ma', 'non', 'ho', 'più', 'posto', 'per', 'il', 'dolce.'],
+          distractors: ['binario', 'chiesa'],
+          pron: 'la pás-ta é-ra buo-nís-si-ma, ma non o piú pós-to per il dól-che',
+          tip: '«-issimo» es como nuestro «-ísimo»: buono = bueno, buonissimo = buenísimo.'
+        },
+        conversation: {
+          title: 'Cenando en una trattoria',
+          turns: [
+            {
+              other: 'Buonasera! Avete prenotato?',
+              otherEs: '¡Buenas noches! ¿Tienen reservación?',
+              otherPron: 'buo-na-sé-ra! a-vé-te pre-no-tá-to?',
+              options: [
+                { t: 'Sì, un tavolo per due a nome García.', es: 'Sí, una mesa para dos a nombre de García.' },
+                { t: 'Il binario numero tre.', es: 'El andén número tres.' },
+                { t: 'Ho la febbre.', es: 'Tengo fiebre.' }
+              ],
+              answer: 'Sì, un tavolo per due a nome García.'
+            },
+            {
+              other: 'Cosa prendete?',
+              otherEs: '¿Qué van a pedir?',
+              otherPron: 'có-sa pren-dé-te?',
+              options: [
+                { t: 'Un biglietto per Roma.', es: 'Un boleto para Roma.' },
+                { t: "Per me le lasagne e un'acqua frizzante.", es: 'Para mí la lasaña y un agua mineral.' },
+                { t: 'Mia figlia abita a Milano.', es: 'Mi hija vive en Milán.' }
+              ],
+              answer: "Per me le lasagne e un'acqua frizzante."
+            },
+            {
+              other: 'Tutto bene? Vi è piaciuto?',
+              otherEs: '¿Todo bien? ¿Les gustó?',
+              otherPron: 'tút-to bé-ne? vi e pia-chú-to?',
+              options: [
+                { t: "Dov'è la farmacia?", es: '¿Dónde está la farmacia?' },
+                { t: 'Ci vediamo domani.', es: 'Nos vemos mañana.' },
+                { t: 'Buonissimo, grazie! Il conto, per favore.', es: '¡Riquísimo, gracias! La cuenta, por favor.' }
+              ],
+              answer: 'Buonissimo, grazie! Il conto, per favore.'
+            }
+          ]
+        },
+        note: 'En Italia la pasta es el «primo», el primer plato, y la carne o el pescado vienen después como «secondo». No tiene que pedir los dos: con un primo basta. En la cuenta verá «coperto» (co-pér-to), un cargo fijo por el pan y el servicio de mesa; es normal, no es un error.'
       },
       {
         id: 'hotel', title: 'Hotel y viaje', icon: '🏨', desc: 'Llegar, descansar y seguir el camino',
@@ -224,6 +380,162 @@
             ], answer: 'Grazie mille, Lei è molto gentile.' }
         ]},
         note: 'Si le dicen «sempre dritto» («sém-pre drít-to», siempre derecho), no hay pierde: siga derecho sin dar vueltas. Y un «grazie mille» («grá-tsie míl-le») al final abre cualquier puerta en Italia.'
+      },
+      {
+        id: 'tren',
+        title: 'En el tren y en Roma',
+        icon: '🚆',
+        desc: 'Comprar su boleto, validarlo y llegar al Coliseo.',
+        words: [
+          { w: 'Il biglietto', pron: 'il bi-liét-to', es: 'El boleto', emoji: '🎟️', cw: 'BIGLIETTO' },
+          { w: 'Il treno', pron: 'il tré-no', es: 'El tren', emoji: '🚆', cw: 'TRENO' },
+          { w: 'Il binario', pron: 'il bi-ná-rio', es: 'El andén', emoji: '🛤️', cw: 'BINARIO' },
+          { w: 'In ritardo', pron: 'in ri-tár-do', es: 'Con retraso', emoji: '⏳', cw: 'RITARDO' },
+          { w: 'Andata e ritorno', pron: 'an-dá-ta e ri-tór-no', es: 'Ida y vuelta', emoji: '↔️', cw: 'RITORNO' },
+          { w: 'Convalidare', pron: 'con-va-li-dá-re', es: 'Validar (el boleto)', emoji: '✅', cw: 'CONVALIDARE' },
+          { w: 'Il finestrino', pron: 'il fi-nes-trí-no', es: 'La ventanilla', emoji: '🪟', cw: 'FINESTRINO' },
+          { w: 'Il Colosseo', pron: 'il co-los-sé-o', es: 'El Coliseo', emoji: '🏛️', cw: 'COLOSSEO' }
+        ],
+        blank: {
+          before: 'Il treno per Roma parte dal ',
+          after: ' numero tre.',
+          options: ['binario', 'conto', 'dolce'],
+          answer: 'binario',
+          es: 'El tren a Roma sale del andén número tres.',
+          pron: 'il tré-no per ró-ma pár-te dal bi-ná-rio nú-me-ro tre'
+        },
+        build: {
+          es: 'Un boleto de ida y vuelta a Roma, por favor.',
+          target: 'Un biglietto di andata e ritorno per Roma, per favore.',
+          words: ['Un', 'biglietto', 'di', 'andata', 'e', 'ritorno', 'per', 'Roma,', 'per', 'favore.'],
+          distractors: ['dolce', 'lunedì'],
+          pron: 'un bi-liét-to di an-dá-ta e ri-tór-no per ró-ma, per fa-vó-re'
+        },
+        complex: {
+          es: 'Antes de subir al tren, valido el boleto en la máquina.',
+          target: 'Prima di salire sul treno, convalido il biglietto alla macchinetta.',
+          words: ['Prima', 'di', 'salire', 'sul', 'treno,', 'convalido', 'il', 'biglietto', 'alla', 'macchinetta.'],
+          distractors: ['conto', 'chiesa'],
+          pron: 'prí-ma di sa-lí-re sul tré-no, con-vá-li-do il bi-liét-to ál-la mak-ki-nét-ta',
+          tip: '«Prima di» (prí-ma di) = antes de. Y validar el boleto de papel es obligatorio: sin el sello, aunque lo haya pagado, lo pueden multar.'
+        },
+        conversation: {
+          title: 'En la taquilla de la estación',
+          turns: [
+            {
+              other: 'Buongiorno, dove va?',
+              otherEs: 'Buenos días, ¿a dónde va?',
+              otherPron: 'buon-yór-no, dó-ve va?',
+              options: [
+                { t: 'Mi fa male la gola.', es: 'Me duele la garganta.' },
+                { t: 'A Roma, andata e ritorno, per favore.', es: 'A Roma, ida y vuelta, por favor.' },
+                { t: 'Un tavolo per due.', es: 'Una mesa para dos.' }
+              ],
+              answer: 'A Roma, andata e ritorno, per favore.'
+            },
+            {
+              other: 'Il prossimo treno parte alle nove, binario tre.',
+              otherEs: 'El próximo tren sale a las nueve, andén tres.',
+              otherPron: 'il prós-si-mo tré-no pár-te ál-le nó-ve, bi-ná-rio tre',
+              options: [
+                { t: 'Perfetto. Devo convalidare il biglietto?', es: 'Perfecto. ¿Tengo que validar el boleto?' },
+                { t: 'Questi pomodori sono bellissimi.', es: 'Estos jitomates están preciosos.' },
+                { t: 'Oggi riposo a letto.', es: 'Hoy descanso en cama.' }
+              ],
+              answer: 'Perfetto. Devo convalidare il biglietto?'
+            },
+            {
+              other: 'Sì, alla macchinetta verde. Buon viaggio!',
+              otherEs: 'Sí, en la maquinita verde. ¡Buen viaje!',
+              otherPron: 'sí, ál-la mak-ki-nét-ta vér-de. buon viá-yo!',
+              options: [
+                { t: "La farmacia è all'angolo.", es: 'La farmacia está en la esquina.' },
+                { t: 'Domenica mangiamo da mia figlia.', es: 'El domingo comemos en casa de mi hija.' },
+                { t: 'Grazie mille, vado a vedere il Colosseo!', es: '¡Mil gracias, voy a ver el Coliseo!' }
+              ],
+              answer: 'Grazie mille, vado a vedere il Colosseo!'
+            }
+          ]
+        },
+        note: 'En los tableros de la estación verá «partenze» (par-tén-tse, salidas) y «arrivi» (ar-rí-vi, llegadas). Las máquinas para validar son pequeñas, verdes o amarillas, y están antes de llegar al andén.'
+      },
+      {
+        id: 'conversar',
+        title: 'Conversar y opinar',
+        icon: '💬',
+        desc: 'Dar su opinión, estar de acuerdo y platicar de verdad.',
+        words: [
+          { w: 'Secondo me', pron: 'se-cón-do me', es: 'En mi opinión', emoji: '💭', cw: 'SECONDO' },
+          { w: 'Perché', pron: 'per-ké', es: 'Porque', emoji: '💡', cw: 'PERCHÉ' },
+          { w: 'Però', pron: 'pe-ró', es: 'Pero, sin embargo', emoji: '🤔', cw: 'PERÒ' },
+          { w: "Sono d'accordo", pron: 'só-no dac-cór-do', es: 'Estoy de acuerdo', emoji: '👍', cw: 'ACCORDO' },
+          { w: 'Non sono sicuro', pron: 'non só-no si-cú-ro', es: 'No estoy seguro', emoji: '🤷', cw: 'SICURO' },
+          { w: 'Certo', pron: 'chér-to', es: 'Claro', emoji: '✅', cw: 'CERTO' },
+          { w: 'Prima di tutto', pron: 'prí-ma di tút-to', es: 'Primero que nada', emoji: '1️⃣', cw: 'PRIMA' },
+          { w: 'Davvero?', pron: 'dav-vé-ro?', es: '¿De verdad?', emoji: '😮', cw: 'DAVVERO' }
+        ],
+        blank: {
+          before: 'Secondo ',
+          after: ', Roma è bellissima in primavera.',
+          options: ['me', 'treno', 'conto'],
+          answer: 'me',
+          es: 'En mi opinión, Roma es preciosa en primavera.',
+          pron: 'se-cón-do me, ró-ma e bel-lís-si-ma in pri-ma-vé-ra'
+        },
+        build: {
+          es: 'Estoy de acuerdo con usted, es verdad.',
+          target: "Sono d'accordo con lei, è vero.",
+          words: ['Sono', "d'accordo", 'con', 'lei,', 'è', 'vero.'],
+          distractors: ['binario', 'dolce'],
+          pron: 'só-no dac-cór-do con léi, e vé-ro'
+        },
+        complex: {
+          es: 'Me gusta vivir aquí, pero a veces extraño a mi familia.',
+          target: 'Mi piace vivere qui, però a volte mi manca la mia famiglia.',
+          words: ['Mi', 'piace', 'vivere', 'qui,', 'però', 'a', 'volte', 'mi', 'manca', 'la', 'mia', 'famiglia.'],
+          distractors: ['biglietto', 'conto'],
+          pron: 'mi piá-che ví-ve-re cui, pe-ró a vól-te mi mán-ca la mí-a fa-mí-lia',
+          tip: '«Mi manca» (mi mán-ca) = la extraño, literalmente «me hace falta». Igual que en español: me falta mi familia.'
+        },
+        conversation: {
+          title: 'Una plática en la plaza',
+          turns: [
+            {
+              other: 'Le piace vivere qui in Italia?',
+              otherEs: '¿Le gusta vivir aquí en Italia?',
+              otherPron: 'le piá-che ví-ve-re cui in i-tá-lia?',
+              options: [
+                { t: 'Sì, molto, però a volte mi manca la mia famiglia.', es: 'Sí, mucho, pero a veces extraño a mi familia.' },
+                { t: 'Binario tre, grazie.', es: 'Andén tres, gracias.' },
+                { t: 'Un chilo di pere mature.', es: 'Un kilo de peras maduras.' }
+              ],
+              answer: 'Sì, molto, però a volte mi manca la mia famiglia.'
+            },
+            {
+              other: "E l'italiano, è difficile?",
+              otherEs: 'Y el italiano, ¿es difícil?',
+              otherPron: 'e li-ta-liá-no, e dif-fí-chi-le?',
+              options: [
+                { t: "L'ascensore è a destra.", es: 'El elevador está a la derecha.' },
+                { t: "Un po', però studio ogni giorno.", es: 'Un poco, pero estudio todos los días.' },
+                { t: 'Pago in contanti, grazie.', es: 'Pago en efectivo, gracias.' }
+              ],
+              answer: "Un po', però studio ogni giorno."
+            },
+            {
+              other: 'Ma parla già benissimo!',
+              otherEs: '¡Pero si ya habla muy bien!',
+              otherPron: 'ma pár-la yá be-nís-si-mo!',
+              options: [
+                { t: 'Ho la febbre da ieri.', es: 'Tengo fiebre desde ayer.' },
+                { t: 'Giri a sinistra dopo il ponte.', es: 'Dé vuelta a la izquierda después del puente.' },
+                { t: 'Grazie! Secondo me, la cosa più importante è parlare senza paura.', es: '¡Gracias! En mi opinión, lo más importante es hablar sin miedo.' }
+              ],
+              answer: 'Grazie! Secondo me, la cosa più importante è parlare senza paura.'
+            }
+          ]
+        },
+        note: 'Usted lleva ventaja: muchas palabras se parecen al español. Pero ojo con los «falsos amigos»: «burro» es mantequilla, «salire» es subir (no salir) y «caldo» quiere decir caliente. Y en la plática, un «Davvero?» (dav-vé-ro) o un «Certo!» (chér-to) a tiempo hacen que todo fluya.'
       }
     ]
   };

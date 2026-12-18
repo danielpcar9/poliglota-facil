@@ -528,6 +528,114 @@
           tip: 'bien que = aunque. Ojo cariñoso: después el verbo cambia, «je sois» y no «je suis».'
         }
       ]
+    },
+    numeros: {
+      blanks: [
+        {
+          before: 'Ça fait vingt ',
+          after: ', madame.',
+          options: ['euros', 'heures', 'trains'],
+          answer: 'euros',
+          es: 'Son veinte euros, señora.',
+          pron: 'Sa fe van-te-ró, ma-dám'
+        },
+        {
+          before: 'On se voit ',
+          after: ' matin ?',
+          options: ['demain', 'fenêtre', 'fromage'],
+          answer: 'demain',
+          es: '¿Nos vemos mañana en la mañana?',
+          pron: 'On se vuá de-mán ma-tán?'
+        }
+      ],
+      builds: [
+        {
+          es: 'Son las tres y media de la tarde.',
+          target: "Il est trois heures et demie de l'après-midi.",
+          words: ['Il', 'est', 'trois', 'heures', 'et', 'demie', 'de', "l'après-midi."],
+          distractors: ['gare', 'quai'],
+          pron: 'Il e truá-ser e de-mí de la-pre-mi-dí'
+        },
+        {
+          es: 'Hoy es lunes, mañana es martes.',
+          target: "Aujourd'hui c'est lundi, demain c'est mardi.",
+          words: ["Aujourd'hui", "c'est", 'lundi,', 'demain', "c'est", 'mardi.'],
+          distractors: ['midi', 'gare'],
+          pron: 'O-yur-duí se lan-dí, de-mán se mar-dí'
+        }
+      ],
+      complexes: [
+        {
+          es: 'El museo abre a las diez, así que primero desayunamos con calma.',
+          target: "Le musée ouvre à dix heures, alors d'abord on prend le petit-déjeuner tranquillement.",
+          words: ['Le', 'musée', 'ouvre', 'à', 'dix', 'heures,', 'alors', "d'abord", 'on', 'prend', 'le', 'petit-déjeuner', 'tranquillement.'],
+          distractors: ['quai', 'billet'],
+          pron: 'Le mu-sé uvr a di-sér, a-lór da-bór on pran le pe-tí de-ye-né tran-kil-mán',
+          tip: '«On» (on) se usa muchísimo para decir «nosotros»: «on prend» = tomamos.'
+        },
+        {
+          es: 'Si el tren sale a las ocho, tengo que levantarme a las seis.',
+          target: 'Si le train part à huit heures, je dois me lever à six heures.',
+          words: ['Si', 'le', 'train', 'part', 'à', 'huit', 'heures,', 'je', 'dois', 'me', 'lever', 'à', 'six', 'heures.'],
+          distractors: ['fromage', 'valise'],
+          pron: 'Si le tran par a uí-ter, ye duá me le-vé a si-sér',
+          tip: '«Je dois» (ye duá) = tengo que. Con eso organiza todo el día: je dois partir, je dois manger…'
+        }
+      ]
+    },
+    restaurante: {
+      blanks: [
+        {
+          before: 'Je voudrais un verre de vin ',
+          after: ', merci.',
+          options: ['rouge', 'quai', 'lundi'],
+          answer: 'rouge',
+          es: 'Quisiera una copa de vino tinto, gracias.',
+          pron: 'Ye vu-dré an ver de van rush, mer-sí'
+        },
+        {
+          before: "Qu'est-ce que vous avez comme ",
+          after: ' ?',
+          options: ['dessert', 'billet', 'fièvre'],
+          answer: 'dessert',
+          es: '¿Qué tienen de postre?',
+          pron: 'Kes ke vu za-vé com de-sér?'
+        }
+      ],
+      builds: [
+        {
+          es: 'Voy a pedir el platillo del día, por favor.',
+          target: "Je vais prendre le plat du jour, s'il vous plaît.",
+          words: ['Je', 'vais', 'prendre', 'le', 'plat', 'du', 'jour,', "s'il", 'vous', 'plaît.'],
+          distractors: ['gare', 'lundi'],
+          pron: 'Ye ve prandr le pla du yur, sil vu plé'
+        },
+        {
+          es: 'La cuenta, por favor, todo estuvo delicioso.',
+          target: "L'addition, s'il vous plaît, tout était délicieux.",
+          words: ["L'addition,", "s'il", 'vous', 'plaît,', 'tout', 'était', 'délicieux.'],
+          distractors: ['quai', 'train'],
+          pron: 'La-di-sión, sil vu plé, tu-te-té de-li-sié'
+        }
+      ],
+      complexes: [
+        {
+          es: 'No como carne, así que voy a pedir el pescado con verduras.',
+          target: 'Je ne mange pas de viande, alors je vais prendre le poisson avec des légumes.',
+          words: ['Je', 'ne', 'mange', 'pas', 'de', 'viande,', 'alors', 'je', 'vais', 'prendre', 'le', 'poisson', 'avec', 'des', 'légumes.'],
+          distractors: ['billet', 'gare'],
+          pron: 'Ye ne mansh pa de viánd, a-lór ye ve prandr le pua-són a-véc de le-gúm',
+          tip: '«Je ne mange pas de…» (ye ne mansh pa de) = no como… Muy útil si algo no le cae bien.'
+        },
+        {
+          es: 'El postre se ve rico, pero ya no tengo hambre.',
+          target: "Le dessert a l'air bon, mais je n'ai plus faim.",
+          words: ['Le', 'dessert', 'a', "l'air", 'bon,', 'mais', 'je', "n'ai", 'plus', 'faim.'],
+          distractors: ['quai', 'lundi'],
+          pron: 'Le de-sér a ler bon, me ye ne plu fan',
+          tip: '«Je n’ai plus faim» (ye ne plu fan) = ya no tengo hambre. «Ne… plus» quiere decir «ya no».'
+        }
+      ]
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
