@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1e3a5f"/>
+  <path d="M150 330 L150 428 L252 330 Z" fill="#faf6f0"/>
+  <rect x="66" y="122" width="380" height="222" rx="62" fill="#faf6f0"/>
+  <text x="256" y="252" text-anchor="middle"
+        font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
+        font-size="94" font-weight="800" fill="#1e3a5f">¡Hola!</text>
+  <circle cx="196" cy="300" r="15" fill="#2e7d32"/>
+  <circle cx="256" cy="300" r="15" fill="#d97706"/>
+  <circle cx="316" cy="300" r="15" fill="#c2410c"/>
+</svg>
