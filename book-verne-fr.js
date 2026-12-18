@@ -17,154 +17,154 @@
     parts: [
       {
         id: 'verne-monstre',
-        title: '1. Un monstruo en el mar',
-        icon: '🐋',
-        desc: 'El monstruo, el profesor Aronnax y el barco que sale a buscarlo.',
+        title: '1. El monstruo y la carta',
+        icon: '✉️',
+        desc: 'Capítulo 1: un monstruo en el mar, un narval gigante y una carta para el profesor.',
         words: [
-          { w: 'Un monstre', pron: 'An monstr', es: 'Un monstruo', emoji: '👹', cw: 'MONSTRE' },
-          { w: 'La mer', pron: 'La mer', es: 'El mar', emoji: '🌊', cw: 'MER' },
-          { w: 'Un bateau', pron: 'An ba-tó', es: 'Un barco', emoji: '🚢', cw: 'BATEAU' },
-          { w: 'Le professeur', pron: 'Le pro-fe-sér', es: 'El profesor', emoji: '👨‍🏫', cw: 'PROFESSEUR' },
-          { w: 'Le harpon', pron: 'Le ar-pón', es: 'El arpón', emoji: '🔱', cw: 'HARPON' },
+          { w: 'Un navire', pron: 'An na-vír', es: 'Un barco (grande)', emoji: '🚢', cw: 'NAVIRE' },
           { w: 'Une baleine', pron: 'Un ba-lén', es: 'Una ballena', emoji: '🐋', cw: 'BALEINE' },
-          { w: 'Chercher', pron: 'Sher-shé', es: 'Buscar', emoji: '🔍', cw: 'CHERCHER' },
-          { w: 'La nuit', pron: 'La nuí', es: 'La noche', emoji: '🌙', cw: 'NUIT' }
+          { w: 'Un monstre marin', pron: 'An monstr ma-rán', es: 'Un monstruo marino', emoji: '👹', cw: 'MONSTRE' },
+          { w: 'Un narval', pron: 'An nar-vál', es: 'Un narval (ballena con un cuerno largo)', emoji: '🦄', cw: 'NARVAL' },
+          { w: 'Une lettre', pron: 'Un letr', es: 'Una carta', emoji: '✉️', cw: 'LETTRE' },
+          { w: 'Le commandant', pron: 'Le co-man-dán', es: 'El comandante', emoji: '👨‍✈️', cw: 'COMMANDANT' },
+          { w: 'Une cabine', pron: 'Un ca-bín', es: 'Un camarote', emoji: '🛏️', cw: 'CABINE' },
+          { w: 'Les bagages', pron: 'Le ba-gásh', es: 'El equipaje', emoji: '🧳', cw: 'BAGAGES' }
         ],
         reading: {
-          title: 'El monstruo',
-          fr: 'Nous sommes en 1866. Un monstre terrible est dans la mer. Il est très grand et très rapide. Les bateaux ont peur. Le professeur Aronnax part sur un bateau américain pour chercher le monstre.',
-          es: 'Estamos en 1866. Hay un monstruo terrible en el mar. Es muy grande y muy rápido. Los barcos tienen miedo. El profesor Aronnax se va en un barco estadounidense para buscar al monstruo.',
+          title: 'La carta',
+          fr: "Nous sommes en 1866. Des navires voient une chose énorme dans la mer. Elle est plus grande qu'une baleine. Le professeur Aronnax est à New York. Pour lui, c'est un narval géant. Un jour, il reçoit une lettre : il peut partir sur l'Abraham Lincoln. Il accepte et il fait ses bagages avec Conseil.",
+          es: 'Estamos en 1866. Unos barcos ven una cosa enorme en el mar. Es más grande que una ballena. El profesor Aronnax está en Nueva York. Para él, es un narval gigante. Un día recibe una carta: puede irse en el Abraham Lincoln. Acepta y hace su equipaje con Conseil.',
           questions: [
             {
-              q: '¿En qué año empieza la historia?',
-              options: ['1866', '1966', '1789'],
-              answer: '1866'
+              q: '¿Qué cree el profesor que es el monstruo?',
+              options: ['Una ballena blanca', 'Un narval gigante', 'Un submarino'],
+              answer: 'Un narval gigante'
             },
             {
-              q: '¿Cómo es el monstruo?',
-              options: ['Pequeño y lento', 'Muy grande y muy rápido', 'Blanco y bonito'],
-              answer: 'Muy grande y muy rápido'
+              q: '¿Qué recibe el profesor en Nueva York?',
+              options: ['Una carta', 'Un regalo', 'Un mapa'],
+              answer: 'Una carta'
             },
             {
-              q: '¿Qué hace el profesor Aronnax?',
-              options: ['Se queda en su casa', 'Escribe una carta', 'Sale en un barco a buscarlo'],
-              answer: 'Sale en un barco a buscarlo'
+              q: '¿Quién lo ayuda con el equipaje?',
+              options: ['El comandante Farragut', 'Ned Land', 'Conseil, su ayudante'],
+              answer: 'Conseil, su ayudante'
             }
           ]
         },
         blank: {
-          before: 'Le monstre est dans la ',
+          before: "Le monstre est plus grand qu'une ",
           after: '.',
-          options: ['mer', 'bibliothèque', 'glace'],
-          answer: 'mer',
-          es: 'El monstruo está en el mar.',
-          pron: 'Le monstr e dan la mer'
+          options: ['baleine', 'cabine', 'lettre'],
+          answer: 'baleine',
+          es: 'El monstruo es más grande que una ballena.',
+          pron: 'Le monstr e plu gran kun ba-lén'
         },
         build: {
-          es: 'El profesor busca al monstruo.',
-          target: 'Le professeur cherche le monstre.',
-          words: ['Le', 'professeur', 'cherche', 'le', 'monstre.'],
-          distractors: ['perle', 'glace'],
-          pron: 'Le pro-fe-sér shersh le monstr'
+          es: 'El profesor recibe una carta.',
+          target: 'Le professeur reçoit une lettre.',
+          words: ['Le', 'professeur', 'reçoit', 'une', 'lettre.'],
+          distractors: ['glace', 'perle'],
+          pron: 'Le pro-fe-sér re-suá un letr'
         },
         complex: {
-          es: 'Ned Land tiene un arpón porque quiere matar al monstruo.',
-          target: "Ned Land a un harpon parce qu'il veut tuer le monstre.",
-          words: ['Ned', 'Land', 'a', 'un', 'harpon', 'parce', "qu'il", 'veut', 'tuer', 'le', 'monstre.'],
-          distractors: ['perle', 'salon'],
-          pron: 'Ned Land a an ar-pón pars kil ve tué le monstr',
-          tip: '«Il veut» (il ve) = él quiere. Y «parce qu’il» (pars kil) = porque él.'
+          es: 'El profesor acepta y hace su equipaje con Conseil.',
+          target: 'Le professeur accepte et il fait ses bagages avec Conseil.',
+          words: ['Le', 'professeur', 'accepte', 'et', 'il', 'fait', 'ses', 'bagages', 'avec', 'Conseil.'],
+          distractors: ['requin', 'glace'],
+          pron: 'Le pro-fe-sér ak-sépt e il fe se ba-gásh a-véc Con-séi',
+          tip: '«Faire ses bagages» (fer se ba-gásh) = hacer las maletas. También le sirve a usted antes de un viaje.'
         },
         conversation: {
-          title: 'En el barco, con Conseil',
+          title: 'Antes del viaje, con Conseil',
           turns: [
             {
-              other: 'Monsieur, vous voyez le monstre ?',
-              otherEs: 'Señor, ¿ve usted al monstruo?',
-              otherPron: 'Me-sié, vu vua-yé le monstr?',
+              other: 'Monsieur, une lettre pour vous.',
+              otherEs: 'Señor, una carta para usted.',
+              otherPron: 'Me-sié, un letr pur vu.',
               options: [
-                { t: 'Oui, Conseil ! Il est là, dans la mer !', es: '¡Sí, Conseil! ¡Está ahí, en el mar!' },
-                { t: 'Je voudrais un café crème.', es: 'Quisiera un café con leche.' },
-                { t: 'La gare est à droite.', es: 'La estación está a la derecha.' }
+                { t: 'Merci, Conseil. Elle vient du gouvernement américain !', es: '¡Gracias, Conseil! ¡Viene del gobierno estadounidense!' },
+                { t: "Un café crème, s'il vous plaît.", es: 'Un café con leche, por favor.' },
+                { t: 'Le train a du retard.', es: 'El tren trae retraso.' }
               ],
-              answer: 'Oui, Conseil ! Il est là, dans la mer !'
+              answer: 'Merci, Conseil. Elle vient du gouvernement américain !'
             },
             {
-              other: "C'est une baleine, monsieur ?",
-              otherEs: '¿Es una ballena, señor?',
-              otherPron: 'Se tun ba-lén, me-sié?',
+              other: "Vous partez sur l'Abraham Lincoln, monsieur ?",
+              otherEs: '¿Se va usted en el Abraham Lincoln, señor?',
+              otherPron: 'Vu par-té sur la-bra-ám lin-cóln, me-sié?',
               options: [
-                { t: "Il fait beau aujourd'hui.", es: 'Hoy hace buen tiempo.' },
-                { t: "Je ne suis pas sûr. C'est très grand !", es: 'No estoy seguro. ¡Es muy grande!' },
-                { t: 'Un kilo de tomates, merci.', es: 'Un kilo de jitomates, gracias.' }
+                { t: "Il fait froid aujourd'hui.", es: 'Hoy hace frío.' },
+                { t: 'Oui, et vous venez avec moi, Conseil.', es: 'Sí, y usted viene conmigo, Conseil.' },
+                { t: "J'ai mal au dos.", es: 'Me duele la espalda.' }
               ],
-              answer: "Je ne suis pas sûr. C'est très grand !"
+              answer: 'Oui, et vous venez avec moi, Conseil.'
             },
             {
-              other: 'Ned Land prend son harpon !',
-              otherEs: '¡Ned Land toma su arpón!',
-              otherPron: 'Ned Land pran son ar-pón!',
+              other: 'Très bien, monsieur. Je fais les bagages.',
+              otherEs: 'Muy bien, señor. Hago el equipaje.',
+              otherPron: 'Tre bián, me-sié. Ye fe le ba-gásh.',
               options: [
-                { t: 'Bonne journée, madame !', es: '¡Que tenga buen día, señora!' },
-                { t: 'Ma chambre est au premier étage.', es: 'Mi habitación está en el primer piso.' },
-                { t: 'Attention, Ned ! Le monstre arrive !', es: '¡Cuidado, Ned! ¡Ahí viene el monstruo!' }
+                { t: 'Ça fait vingt euros.', es: 'Son veinte euros.' },
+                { t: 'La pharmacie est à gauche.', es: 'La farmacia está a la izquierda.' },
+                { t: 'Merci, Conseil. Nous partons dans trois heures !', es: '¡Gracias, Conseil! ¡Salimos en tres horas!' }
               ],
-              answer: 'Attention, Ned ! Le monstre arrive !'
+              answer: 'Merci, Conseil. Nous partons dans trois heures !'
             }
           ]
         },
-        note: 'Los tres personajes que acompañan toda la historia: el profesor Aronnax, que la cuenta; Conseil (con-séi), su ayudante, siempre tranquilo; y Ned Land, un arponero canadiense de mal genio. Las «vingt mille lieues» (veinte mil leguas) son la distancia que recorren bajo el mar, no la profundidad.',
+        note: 'Varias palabras de esta parte son las que su libro marca con asterisco (*): navire, baleine, narval, commandant y cabine. Aronnax cree que el monstruo es un narval gigante: una ballena del Ártico con un cuerno largo, como de unicornio. Conseil, su ayudante, tiene unos treinta años, diez menos que el profesor. Y «la Marine» (la ma-rín) es la Marina, la armada.',
         extra: {
           blanks: [
             {
-              before: 'Ned Land a un ',
-              after: '.',
-              options: ['harpon', 'salon', 'scaphandre'],
-              answer: 'harpon',
-              es: 'Ned Land tiene un arpón.',
-              pron: 'Ned Land a an ar-pón'
+              before: 'Le ',
+              after: ' Farragut a une cabine pour le professeur.',
+              options: ['commandant', 'narval', 'navire'],
+              answer: 'commandant',
+              es: 'El comandante Farragut tiene un camarote para el profesor.',
+              pron: 'Le co-man-dán Fa-ra-gút a un ca-bín pur le pro-fe-sér'
             },
             {
-              before: 'Le ',
-              after: ' est sur la mer.',
-              options: ['bateau', 'poulpe', 'pôle'],
-              answer: 'bateau',
-              es: 'El barco está en el mar.',
-              pron: 'Le ba-tó e sur la mer'
+              before: 'Pour le professeur, le monstre est un ',
+              after: ' géant.',
+              options: ['narval', 'navire', 'commandant'],
+              answer: 'narval',
+              es: 'Para el profesor, el monstruo es un narval gigante.',
+              pron: 'Pur le pro-fe-sér, le monstr e tan nar-vál ye-án'
             }
           ],
           builds: [
             {
-              es: 'Es de noche y el mar está tranquilo.',
-              target: "C'est la nuit et la mer est calme.",
-              words: ["C'est", 'la', 'nuit', 'et', 'la', 'mer', 'est', 'calme.'],
-              distractors: ['perle', 'glace'],
-              pron: 'Se la nuí e la mer e calm'
+              es: 'El barco se llama Abraham Lincoln.',
+              target: "Le bateau s'appelle Abraham Lincoln.",
+              words: ['Le', 'bateau', "s'appelle", 'Abraham', 'Lincoln.'],
+              distractors: ['glace', 'perle'],
+              pron: 'Le ba-tó sa-pél A-bra-ám Lin-cóln'
             },
             {
-              es: 'El monstruo es más grande que una ballena.',
-              target: "Le monstre est plus grand qu'une baleine.",
-              words: ['Le', 'monstre', 'est', 'plus', 'grand', "qu'une", 'baleine.'],
-              distractors: ['nuit', 'salon'],
-              pron: 'Le monstr e plu gran kun ba-lén'
+              es: 'El profesor está en Nueva York.',
+              target: 'Le professeur est à New York.',
+              words: ['Le', 'professeur', 'est', 'à', 'New', 'York.'],
+              distractors: ['requin', 'glace'],
+              pron: 'Le pro-fe-sér e ta Niu York'
             }
           ],
           complexes: [
             {
-              es: 'El profesor tiene miedo, pero quiere ver al monstruo.',
-              target: 'Le professeur a peur, mais il veut voir le monstre.',
-              words: ['Le', 'professeur', 'a', 'peur,', 'mais', 'il', 'veut', 'voir', 'le', 'monstre.'],
-              distractors: ['perle', 'poulpe'],
-              pron: 'Le pro-fe-sér a per, me il ve vuár le monstr',
-              tip: '«Avoir peur» (a-vuár per) = tener miedo. En francés el miedo también se «tiene»: il a peur.'
+              es: 'El monstruo golpea un barco y el barco queda muy dañado.',
+              target: 'Le monstre frappe un navire et le navire est très abîmé.',
+              words: ['Le', 'monstre', 'frappe', 'un', 'navire', 'et', 'le', 'navire', 'est', 'très', 'abîmé.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Le monstr frap an na-vír e le na-vír e tre a-bi-mé',
+              tip: '«Abîmé» (a-bi-mé) = dañado, estropeado. Sirve para cualquier cosa rota.'
             },
             {
-              es: 'Durante tres meses el barco busca, pero no ve nada.',
-              target: 'Pendant trois mois, le bateau cherche, mais il ne voit rien.',
-              words: ['Pendant', 'trois', 'mois,', 'le', 'bateau', 'cherche,', 'mais', 'il', 'ne', 'voit', 'rien.'],
-              distractors: ['glace', 'perle'],
-              pron: 'Pan-dán truá muá, le ba-tó shersh, me il ne vuá rián',
-              tip: '«Ne… rien» (ne… rián) = nada. Il ne voit rien: no ve nada.'
+              es: 'Conseil es fuerte y tranquilo, y es más joven que el profesor.',
+              target: 'Conseil est fort et calme, et il est plus jeune que le professeur.',
+              words: ['Conseil', 'est', 'fort', 'et', 'calme,', 'et', 'il', 'est', 'plus', 'jeune', 'que', 'le', 'professeur.'],
+              distractors: ['requin', 'glace'],
+              pron: 'Con-séi e for e calm, e il e plu yen ke le pro-fe-sér',
+              tip: '«Plus jeune que» (plu yen ke) = más joven que. Igual que en español: plus = más.'
             }
           ]
         }
