@@ -84,6 +84,222 @@
         { es: 'Mientras espero el camión, miro el mapa de la ciudad.', target: "Mentre aspetto l'autobus, guardo la mappa della città.", words: ['Mentre', 'aspetto', "l'autobus,", 'guardo', 'la', 'mappa', 'della', 'città.'], distractors: ['domani', 'formaggio'], pron: 'mén-tre as-pét-to láu-to-bus, guár-do la máp-pa dél-la chit-tá', tip: 'mentre = mientras. Ideal para aprovechar la espera sin desesperarse.' },
         { es: 'Si usted se pierde, pida ayuda en una tienda cercana.', target: 'Se si perde, chieda aiuto in un negozio vicino.', words: ['Se', 'si', 'perde,', 'chieda', 'aiuto', 'in', 'un', 'negozio', 'vicino.'], distractors: ['sempre', 'stazione'], pron: 'se si pér-de, kié-da a-iú-to in un ne-gó-tsio vi-chí-no', tip: 'se = si, el de la condición. Y chieda es «pida» de usted, con respeto, como debe ser.' }
       ]
+    },
+    numeros: {
+      blanks: [
+        {
+          before: 'Sono venti ',
+          after: ', signora.',
+          options: ['euro', 'ore', 'treni'],
+          answer: 'euro',
+          es: 'Son veinte euros, señora.',
+          pron: 'só-no vén-ti éu-ro, si-ñó-ra'
+        },
+        {
+          before: 'Ci vediamo ',
+          after: ' mattina?',
+          options: ['domani', 'pane', 'binario'],
+          answer: 'domani',
+          es: '¿Nos vemos mañana en la mañana?',
+          pron: 'chi ve-diá-mo do-má-ni mat-tí-na?'
+        }
+      ],
+      builds: [
+        {
+          es: 'Son las tres y media.',
+          target: 'Sono le tre e mezza.',
+          words: ['Sono', 'le', 'tre', 'e', 'mezza.'],
+          distractors: ['chiesa', 'conto'],
+          pron: 'só-no le tre e méd-dza'
+        },
+        {
+          es: 'Hoy es lunes y mañana es martes.',
+          target: 'Oggi è lunedì e domani è martedì.',
+          words: ['Oggi', 'è', 'lunedì', 'e', 'domani', 'è', 'martedì.'],
+          distractors: ['mezzogiorno', 'conto'],
+          pron: 'ó-yi e lu-ne-dí e do-má-ni e mar-te-dí'
+        }
+      ],
+      complexes: [
+        {
+          es: 'El museo abre a las diez, así que primero desayunamos con calma.',
+          target: 'Il museo apre alle dieci, quindi prima facciamo colazione con calma.',
+          words: ['Il', 'museo', 'apre', 'alle', 'dieci,', 'quindi', 'prima', 'facciamo', 'colazione', 'con', 'calma.'],
+          distractors: ['binario', 'conto'],
+          pron: 'il mu-sé-o á-pre ál-le dié-chi, cuín-di prí-ma fa-chá-mo co-la-tsió-ne con cál-ma',
+          tip: '«Quindi» (cuín-di) = así que, entonces. Y «fare colazione» es desayunar.'
+        },
+        {
+          es: 'Si el tren sale a las ocho, tengo que levantarme a las seis.',
+          target: 'Se il treno parte alle otto, devo alzarmi alle sei.',
+          words: ['Se', 'il', 'treno', 'parte', 'alle', 'otto,', 'devo', 'alzarmi', 'alle', 'sei.'],
+          distractors: ['conto', 'chiesa'],
+          pron: 'se il tré-no pár-te ál-le ót-to, dé-vo al-tsár-mi ál-le séi',
+          tip: '«Devo» (dé-vo) = tengo que. Y «se» sin acento es «si»: se il treno parte…'
+        }
+      ]
+    },
+    restaurante: {
+      blanks: [
+        {
+          before: 'Vorrei un bicchiere di vino ',
+          after: ', grazie.',
+          options: ['rosso', 'binario', 'lunedì'],
+          answer: 'rosso',
+          es: 'Quisiera una copa de vino tinto, gracias.',
+          pron: 'vor-réi un bic-kié-re di ví-no rós-so, grá-tsie'
+        },
+        {
+          before: 'Cosa avete come ',
+          after: '?',
+          options: ['dolce', 'biglietto', 'febbre'],
+          answer: 'dolce',
+          es: '¿Qué tienen de postre?',
+          pron: 'có-sa a-vé-te có-me dól-che?'
+        }
+      ],
+      builds: [
+        {
+          es: 'De primero voy a pedir la lasaña.',
+          target: 'Come primo prendo le lasagne.',
+          words: ['Come', 'primo', 'prendo', 'le', 'lasagne.'],
+          distractors: ['treno', 'binario'],
+          pron: 'có-me prí-mo prén-do le la-sá-ñe'
+        },
+        {
+          es: 'La cuenta, por favor, todo estuvo riquísimo.',
+          target: 'Il conto, per favore, era tutto buonissimo.',
+          words: ['Il', 'conto,', 'per', 'favore,', 'era', 'tutto', 'buonissimo.'],
+          distractors: ['treno', 'chiesa'],
+          pron: 'il cón-to, per fa-vó-re, é-ra tút-to buo-nís-si-mo'
+        }
+      ],
+      complexes: [
+        {
+          es: 'No como carne, así que voy a pedir el pescado con verduras.',
+          target: 'Non mangio carne, quindi prendo il pesce con le verdure.',
+          words: ['Non', 'mangio', 'carne,', 'quindi', 'prendo', 'il', 'pesce', 'con', 'le', 'verdure.'],
+          distractors: ['binario', 'biglietto'],
+          pron: 'non mán-yo cár-ne, cuín-di prén-do il pé-she con le ver-dú-re',
+          tip: '«Non mangio…» (non mán-yo) = no como… Muy útil si algo no le cae bien.'
+        },
+        {
+          es: 'El postre se ve rico, pero ya no tengo hambre.',
+          target: 'Il dolce sembra buono, ma non ho più fame.',
+          words: ['Il', 'dolce', 'sembra', 'buono,', 'ma', 'non', 'ho', 'più', 'fame.'],
+          distractors: ['treno', 'chiesa'],
+          pron: 'il dól-che sém-bra buó-no, ma non o piú fá-me',
+          tip: '«Non… più» = ya no. «Non ho più fame» (non o piú fá-me): ya no tengo hambre.'
+        }
+      ]
+    },
+    tren: {
+      blanks: [
+        {
+          before: 'Il mio treno è in ',
+          after: ' di dieci minuti.',
+          options: ['ritardo', 'dolce', 'conto'],
+          answer: 'ritardo',
+          es: 'Mi tren trae diez minutos de retraso.',
+          pron: 'il mí-o tré-no e in ri-tár-do di dié-chi mi-nú-ti'
+        },
+        {
+          before: 'Vorrei un posto vicino al ',
+          after: '.',
+          options: ['finestrino', 'conto', 'dolce'],
+          answer: 'finestrino',
+          es: 'Quisiera un asiento junto a la ventanilla.',
+          pron: 'vor-réi un pós-to vi-chí-no al fi-nes-trí-no'
+        }
+      ],
+      builds: [
+        {
+          es: 'Aquí está mi boleto, señor, gracias.',
+          target: 'Ecco il mio biglietto, signore, grazie.',
+          words: ['Ecco', 'il', 'mio', 'biglietto,', 'signore,', 'grazie.'],
+          distractors: ['binario', 'dolce'],
+          pron: 'éc-co il mí-o bi-liét-to, si-ñó-re, grá-tsie'
+        },
+        {
+          es: 'El Coliseo es precioso en la noche.',
+          target: 'Il Colosseo è bellissimo di sera.',
+          words: ['Il', 'Colosseo', 'è', 'bellissimo', 'di', 'sera.'],
+          distractors: ['treno', 'conto'],
+          pron: 'il co-los-sé-o e bel-lís-si-mo di sé-ra'
+        }
+      ],
+      complexes: [
+        {
+          es: 'Llego temprano a la estación porque no me gusta correr.',
+          target: 'Arrivo presto in stazione perché non mi piace correre.',
+          words: ['Arrivo', 'presto', 'in', 'stazione', 'perché', 'non', 'mi', 'piace', 'correre.'],
+          distractors: ['biglietto', 'binario'],
+          pron: 'ar-rí-vo prés-to in sta-tsió-ne per-ké non mi piá-che cór-re-re',
+          tip: '«Perché» (per-ké) = porque, y también «¿por qué?». Ojo: «presto» es temprano, no prestado.'
+        },
+        {
+          es: 'El tren trae retraso, pero yo me quedo tranquilo.',
+          target: 'Il treno è in ritardo, ma io resto tranquillo.',
+          words: ['Il', 'treno', 'è', 'in', 'ritardo,', 'ma', 'io', 'resto', 'tranquillo.'],
+          distractors: ['conto', 'dolce'],
+          pron: 'il tré-no e in ri-tár-do, ma í-o rés-to tran-cuíl-lo',
+          tip: '«Ma» (ma) = pero. Corto y fácil: es lento, ma va bene.'
+        }
+      ]
+    },
+    conversar: {
+      blanks: [
+        {
+          before: 'Sono ',
+          after: ' con lei, è una buona idea.',
+          options: ["d'accordo", 'binario', 'dolce'],
+          answer: "d'accordo",
+          es: 'Estoy de acuerdo con usted, es una buena idea.',
+          pron: 'só-no dac-cór-do con léi, e ú-na buó-na i-dé-a'
+        },
+        {
+          before: 'Non sono ',
+          after: ', ma credo di sì.',
+          options: ['sicuro', 'treno', 'conto'],
+          answer: 'sicuro',
+          es: 'No estoy seguro, pero creo que sí.',
+          pron: 'non só-no si-cú-ro, ma cré-do di sí'
+        }
+      ],
+      builds: [
+        {
+          es: 'Claro, con mucho gusto.',
+          target: 'Certo, con piacere.',
+          words: ['Certo,', 'con', 'piacere.'],
+          distractors: ['binario', 'dolce'],
+          pron: 'chér-to, con pia-ché-re'
+        },
+        {
+          es: 'Creo que tiene razón.',
+          target: 'Credo che lei abbia ragione.',
+          words: ['Credo', 'che', 'lei', 'abbia', 'ragione.'],
+          distractors: ['treno', 'conto'],
+          pron: 'cré-do ke léi áb-bia ra-yó-ne'
+        }
+      ],
+      complexes: [
+        {
+          es: 'Primero que nada, gracias por la invitación, la pasé muy bien.',
+          target: "Prima di tutto, grazie per l'invito, mi sono divertito molto.",
+          words: ['Prima', 'di', 'tutto,', 'grazie', 'per', "l'invito,", 'mi', 'sono', 'divertito', 'molto.'],
+          distractors: ['binario', 'conto'],
+          pron: 'prí-ma di tút-to, grá-tsie per lin-ví-to, mi só-no di-ver-tí-to mól-to',
+          tip: '«Mi sono divertito» (mi só-no di-ver-tí-to) = la pasé muy bien. Perfecta para despedirse.'
+        },
+        {
+          es: 'Aquí hace frío, pero la gente es muy cálida.',
+          target: 'Qui fa freddo, però la gente è molto calorosa.',
+          words: ['Qui', 'fa', 'freddo,', 'però', 'la', 'gente', 'è', 'molto', 'calorosa.'],
+          distractors: ['biglietto', 'dolce'],
+          pron: 'cui fa fréd-do, pe-ró la yén-te e mól-to ca-lo-ró-sa',
+          tip: '«Fa freddo» (fa fréd-do) = hace frío, igualito que en español: el clima «hace».'
+        }
+      ]
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

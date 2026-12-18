@@ -74,9 +74,20 @@ body {
   font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  /* break-word (no anywhere): solo parte una palabra si de verdad no cabe
+     en todo el ancho; nunca deja «Cafeterí / a». */
+  overflow-wrap: break-word;
 }
 #header-subtitle { margin: 0; font-size: .85rem; color: #d7e5f5; font-weight: 600; }
+
+/* Pantallas internas (con «Volver»): dos filas. Arriba Volver y A+,
+   abajo el título a todo lo ancho. Así ningún título se corta, ni
+   con la letra más grande. */
+#app-header.has-back { flex-wrap: wrap; row-gap: .45rem; }
+#app-header.has-back .header-left { display: contents; }
+#app-header.has-back .btn-back { order: 1; }
+#app-header.has-back .header-right { order: 2; }
+#app-header.has-back .header-titles { order: 3; flex: 1 1 100%; }
 
 .btn-back, .btn-font {
   min-height: 56px;
@@ -233,6 +244,8 @@ button { font: inherit; }
 }
 .note-card .note-title { font-size: 1.25rem; font-weight: 800; color: #6b3a00; margin: 0 0 .5rem; }
 .note-card p { margin: 0; font-size: 1.12rem; }
+.note-card .voice-help { margin-top: .8rem; gap: .6rem; }
+.note-card .voice-help p { font-weight: 700; }
 
 .tip-card {
   background: #e8eff7;
@@ -483,3 +496,6 @@ button { font: inherit; }
 .pick-section .name { font-size: 1.5rem; }
 .pick-sentences { background: var(--green-light); border-color: var(--green); }
 .pick-cross { background: var(--amber-light); border-color: var(--amber-bright); }
+.pick-book { background: #e3f1f3; border-color: #2a7f8a; }
+.reading-text { font-size: 1.25rem; font-weight: 700; color: var(--navy); line-height: 1.6; margin: 0; }
+.reading-es { font-weight: 600; line-height: 1.5; margin-top: .8rem; }

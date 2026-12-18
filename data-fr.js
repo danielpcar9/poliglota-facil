@@ -78,6 +78,84 @@
         note: 'En el libro se saluda «Bonjour, comment allez-vous ?» (bon-yur, co-mán ta-lé vu), pero en la calle, con confianza, casi todos dicen «Salut, ça va ?» (sa-lú, sa va). Con el mesero quédese con «Bonjour»: en Francia saludar al entrar abre todas las puertas.'
       },
       {
+        id: 'numeros',
+        title: 'Números, horas y días',
+        icon: '🕒',
+        desc: 'Contar, preguntar la hora y quedar con alguien.',
+        words: [
+          { w: 'Un, deux, trois', pron: 'An, de, truá', es: 'Uno, dos, tres', emoji: '🔢', cw: 'TROIS' },
+          { w: 'Dix', pron: 'Dis', es: 'Diez', emoji: '🔟', cw: 'DIX' },
+          { w: 'Vingt euros', pron: 'Van-te-ró', es: 'Veinte euros', emoji: '💶', cw: 'VINGT' },
+          { w: 'Quelle heure est-il ?', pron: 'Kel er e-tíl?', es: '¿Qué hora es?', emoji: '🕒', cw: 'HEURE' },
+          { w: 'Midi', pron: 'Mi-dí', es: 'Mediodía', emoji: '🕛', cw: 'MIDI' },
+          { w: "Aujourd'hui", pron: 'O-yur-duí', es: 'Hoy', emoji: '📅', cw: 'AUJOURDHUI' },
+          { w: 'Demain', pron: 'De-mán', es: 'Mañana', emoji: '⏭️', cw: 'DEMAIN' },
+          { w: 'Lundi', pron: 'Lan-dí', es: 'Lunes', emoji: '🗓️', cw: 'LUNDI' }
+        ],
+        blank: {
+          before: 'Le magasin ouvre à neuf ',
+          after: ' du matin.',
+          options: ['heures', 'euros', 'jours'],
+          answer: 'heures',
+          es: 'La tienda abre a las nueve de la mañana.',
+          pron: 'Le ma-ga-sán uvr a ne-vér du ma-tán'
+        },
+        build: {
+          es: 'Nos vemos mañana a las diez.',
+          target: 'On se voit demain à dix heures.',
+          words: ['On', 'se', 'voit', 'demain', 'à', 'dix', 'heures.'],
+          distractors: ['gare', 'fromage'],
+          pron: 'On se vuá de-mán a di-sér'
+        },
+        complex: {
+          es: 'El lunes no puedo, pero el martes estoy libre toda la tarde.',
+          target: "Lundi je ne peux pas, mais mardi je suis libre tout l'après-midi.",
+          words: ['Lundi', 'je', 'ne', 'peux', 'pas,', 'mais', 'mardi', 'je', 'suis', 'libre', 'tout', "l'après-midi."],
+          distractors: ['billet', 'quai'],
+          pron: 'Lan-dí ye ne pe pa, me mar-dí ye suí libr tu la-pre-mi-dí',
+          tip: 'Los días van sin «le»: «lundi» = el lunes. Y «l’après-midi» (la-pre-mi-dí) es la tarde, literalmente «después del mediodía».'
+        },
+        conversation: {
+          title: 'Quedando con un amigo',
+          turns: [
+            {
+              other: 'On prend un café ensemble cette semaine ?',
+              otherEs: '¿Tomamos un café juntos esta semana?',
+              otherPron: 'On pran an ca-fé an-sámbl set se-mén?',
+              options: [
+                { t: 'Avec plaisir ! Mercredi, ça vous va ?', es: '¡Con gusto! ¿El miércoles le queda bien?' },
+                { t: 'Le train a du retard.', es: 'El tren trae retraso.' },
+                { t: "J'ai mal au dos.", es: 'Me duele la espalda.' }
+              ],
+              answer: 'Avec plaisir ! Mercredi, ça vous va ?'
+            },
+            {
+              other: 'Mercredi, parfait. À quelle heure ?',
+              otherEs: 'El miércoles, perfecto. ¿A qué hora?',
+              otherPron: 'Mer-cre-dí, par-fé. A kel er?',
+              options: [
+                { t: 'Un kilo de tomates, merci.', es: 'Un kilo de jitomates, gracias.' },
+                { t: 'Vers dix heures et demie, au café de la place.', es: 'Como a las diez y media, en el café de la plaza.' },
+                { t: 'Ma chambre est au deuxième étage.', es: 'Mi habitación está en el segundo piso.' }
+              ],
+              answer: 'Vers dix heures et demie, au café de la place.'
+            },
+            {
+              other: "D'accord, à mercredi alors !",
+              otherEs: '¡De acuerdo, hasta el miércoles entonces!',
+              otherPron: 'Da-cór, a mer-cre-dí a-lór!',
+              options: [
+                { t: 'Tournez à droite au feu.', es: 'Dé vuelta a la derecha en el semáforo.' },
+                { t: "Je cherche l'hôpital.", es: 'Busco el hospital.' },
+                { t: 'Parfait, à mercredi, bonne journée !', es: 'Perfecto, hasta el miércoles, ¡que tenga buen día!' }
+              ],
+              answer: 'Parfait, à mercredi, bonne journée !'
+            }
+          ]
+        },
+        note: 'Los números del 70 al 99 tienen su truco: 70 es «soixante-dix» (suá-sant-dis, sesenta y diez), 80 es «quatre-vingts» (catr-ván, cuatro veintes) y 90 es «quatre-vingt-dix». Al pagar, si no entiende la cantidad, pida «Vous pouvez l’écrire ?» (vu pu-vé le-crír, ¿me lo puede escribir?).'
+      },
+      {
         id: 'mercado', title: 'Mercado y compras', icon: '🧺',
         desc: 'Preguntar precios y llevar fruta, pan y queso a casa.',
         words: [
@@ -150,6 +228,84 @@
           ]
         },
         note: 'En el mercado le van a preguntar «Et avec ça ?» (e a-véc sa), que en el libro sería «¿desea algo más?». Si ya terminó, responda con una sonrisa: «Ce sera tout, merci» (se se-rá tu, mer-sí), «eso es todo, gracias».'
+      },
+      {
+        id: 'restaurante',
+        title: 'En el restaurante',
+        icon: '🍽️',
+        desc: 'Reservar, pedir del menú y decir qué le gustó.',
+        words: [
+          { w: 'Le menu', pron: 'Le me-nú', es: 'El menú del día (entrada y plato)', emoji: '📜', cw: 'MENU' },
+          { w: 'Le plat du jour', pron: 'Le pla du yur', es: 'El platillo del día', emoji: '🍲', cw: 'PLAT' },
+          { w: "L'entrée", pron: 'Lan-tré', es: 'La entrada (primer plato)', emoji: '🥗', cw: 'ENTRÉE' },
+          { w: 'Le vin rouge', pron: 'Le van rush', es: 'El vino tinto', emoji: '🍷', cw: 'VIN' },
+          { w: 'Une carafe d’eau', pron: 'Un ca-ráf do', es: 'Una jarra de agua', emoji: '🚰', cw: 'CARAFE' },
+          { w: 'Le dessert', pron: 'Le de-sér', es: 'El postre', emoji: '🍰', cw: 'DESSERT' },
+          { w: "C'était délicieux", pron: 'Se-té de-li-sié', es: 'Estuvo delicioso', emoji: '😋', cw: 'DÉLICIEUX' },
+          { w: 'Une réservation', pron: 'Un re-ser-va-sión', es: 'Una reservación', emoji: '📞', cw: 'RÉSERVATION' }
+        ],
+        blank: {
+          before: 'Comme dessert, je voudrais une ',
+          after: ' au chocolat.',
+          options: ['mousse', 'gare', 'chambre'],
+          answer: 'mousse',
+          es: 'De postre, quisiera una mousse de chocolate.',
+          pron: 'Com de-sér, ye vu-dré un mus o sho-co-lá'
+        },
+        build: {
+          es: 'Una mesa para dos, tengo una reservación.',
+          target: "Une table pour deux, j'ai une réservation.",
+          words: ['Une', 'table', 'pour', 'deux,', "j'ai", 'une', 'réservation.'],
+          distractors: ['billet', 'lundi'],
+          pron: 'Un tabl pur de, ye un re-ser-va-sión'
+        },
+        complex: {
+          es: 'Voy a pedir el platillo del día porque se ve muy rico.',
+          target: "Je vais prendre le plat du jour parce qu'il a l'air délicieux.",
+          words: ['Je', 'vais', 'prendre', 'le', 'plat', 'du', 'jour', 'parce', "qu'il", 'a', "l'air", 'délicieux.'],
+          distractors: ['quai', 'valise'],
+          pron: 'Ye ve prandr le pla du yur pars kil a ler de-li-sié',
+          tip: '«Je vais prendre» (ye ve prandr) = voy a pedir. Es la forma más natural de ordenar en un restaurante.'
+        },
+        conversation: {
+          title: 'Cenando en un bistró',
+          turns: [
+            {
+              other: 'Bonsoir, vous avez réservé ?',
+              otherEs: 'Buenas noches, ¿tiene reservación?',
+              otherPron: 'Bon-suár, vu za-vé re-ser-vé?',
+              options: [
+                { t: 'Oui, une table pour deux au nom de García.', es: 'Sí, una mesa para dos a nombre de García.' },
+                { t: 'Le quai numéro cinq, merci.', es: 'El andén número cinco, gracias.' },
+                { t: "J'ai de la fièvre.", es: 'Tengo fiebre.' }
+              ],
+              answer: 'Oui, une table pour deux au nom de García.'
+            },
+            {
+              other: 'Vous avez choisi ?',
+              otherEs: '¿Ya eligió?',
+              otherPron: 'Vu za-vé shua-sí?',
+              options: [
+                { t: 'Un aller-retour pour Paris.', es: 'Un boleto de ida y vuelta a París.' },
+                { t: "Oui, le plat du jour et une carafe d'eau, s'il vous plaît.", es: 'Sí, el platillo del día y una jarra de agua, por favor.' },
+                { t: 'Ma fille habite à Lyon.', es: 'Mi hija vive en Lyon.' }
+              ],
+              answer: "Oui, le plat du jour et une carafe d'eau, s'il vous plaît."
+            },
+            {
+              other: "Tout s'est bien passé ?",
+              otherEs: '¿Todo estuvo bien?',
+              otherPron: 'Tu se bián pa-sé?',
+              options: [
+                { t: 'Je cherche la pharmacie.', es: 'Busco la farmacia.' },
+                { t: 'Le train part à neuf heures.', es: 'El tren sale a las nueve.' },
+                { t: "C'était délicieux, merci ! L'addition, s'il vous plaît.", es: 'Estuvo delicioso, ¡gracias! La cuenta, por favor.' }
+              ],
+              answer: "C'était délicieux, merci ! L'addition, s'il vous plaît."
+            }
+          ]
+        },
+        note: 'En Francia «l’entrée» (lan-tré) es el primer plato, no el plato fuerte, y «le menu» es la comida completa a precio fijo; la carta se llama «la carte». La jarra de agua de la llave es gratis: puede pedirla sin pena. La propina ya viene incluida en la cuenta; dejar unas monedas es un detalle, no una obligación.'
       },
       {
         id: 'hotel', title: 'Hotel y viaje', icon: '🏨',

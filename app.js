@@ -21,9 +21,30 @@
     srs: 'poliglota2.srs',
     font: 'poliglota2.font',
     // Avance de «Crear oraciones», SEPARADO del progreso de la lección.
-    sentences: 'poliglota2.sentences'
+    sentences: 'poliglota2.sentences',
+    // Fecha de la última copia guardada (no viaja dentro de la copia).
+    backup: 'poliglota2.lastBackup'
   };
   var EXTRA = window.POLIGLOTA_EXTRA || {};
+  // Libros (p. ej. book-verne-fr.js): cada parte se comporta como un tema.
+  var BOOKS = window.POLIGLOTA_BOOKS || {};
+  Object.keys(BOOKS).forEach(function (lang) {
+    (BOOKS[lang] || []).forEach(function (book) {
+      (book.parts || []).forEach(function (part) { part.bookId = book.id; });
+    });
+  });
+  function booksFor(lang) { return BOOKS[lang] || []; }
+  function bookById(lang, bookId) {
+    var found = null;
+    booksFor(lang).forEach(function (b) { if (b.id === bookId) found = b; });
+    return found;
+  }
+  // Temas normales y partes de libros juntos: para buscar por id.
+  function allThemes(lang) {
+    var out = (DATA[lang] && DATA[lang].themes || []).slice();
+    booksFor(lang).forEach(function (b) { out = out.concat(b.parts || []); });
+    return out;
+  }
   var INTERVALS = [1, 3, 7, 14]; // días del repaso inteligente
 
   var main = document.getElementById('app-main');
@@ -66,6 +87,21 @@
       String(d.getDate()).padStart(2, '0');
   }
   function todayStr() { return dateStr(new Date()); }
+  function parseDateStr(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function daysSince(str) {
+    var d = parseDateStr(str);
+    if (!d) return Infinity;
+    return Math.floor((parseDateStr(todayStr()) - d) / 86400000);
+  }
+  var MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+    'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function prettyDate(str) {
+    var d = parseDateStr(str);
+    return d ? d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear() : 'fecha desconocida';
+  }
   function inDays(n) {
     var d = new Date();
     d.setDate(d.getDate() + n);
@@ -149,6 +185,7 @@
     headerBadge.textContent = badge || '🌍';
     backHandler = back || null;
     backBtn.hidden = !back;
+    document.getElementById('app-header').classList.toggle('has-back', !!back);
   }
   backBtn.addEventListener('click', function () {
     stopSpeaking();
@@ -206,10 +243,133 @@
   if (hasTTS) {
     try { window.speechSynthesis.getVoices(); } catch (e) { /* nada */ }
   }
+  /* ------------------------- Audio grabado -------------------------
+     Las frases van grabadas con voces neuronales (tools/make-audio.py)
+     en audio/<idioma>/<hash>.mp3; audio-index.js dice cuáles existen.
+     Si una falta o no carga, se usa la voz del celular como antes.
+     El mp3 se pide con fetch (y no directo en <audio>) para que el
+     service worker lo guarde completo y suene también sin internet. */
+  var AUDIO = window.POLIGLOTA_AUDIO || {};
+  var clipSets = {};
+  Object.keys(AUDIO).forEach(function (lang) {
+    var set = {};
+    (AUDIO[lang] || []).forEach(function (h) { set[h] = true; });
+    clipSets[lang] = set;
+  });
+  // FNV-1a de 32 bits sobre UTF-8: el mismo cálculo que tools/make-audio.py.
+  function audioHash(text) {
+    var bytes = unescape(encodeURIComponent(text));
+    var h = 0x811c9dc5;
+    for (var i = 0; i < bytes.length; i++) {
+      h ^= bytes.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function clipUrl(text, code) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var set = clipSets[lang];
+    if (!set || !text) return null;
+    var h = audioHash(text);
+    return set[h] ? 'audio/' + lang + '/' + h + '.mp3' : null;
+  }
+  function hasRecordedAudio(code) {
+    var set = clipSets[(code || '').split('-')[0].toLowerCase()];
+    return !!set && Object.keys(set).length > 0;
+  }
+  var player = null;
+  var playToken = 0;
+  var blobUrls = {};
+  function playClip(url, rate, fallback) {
+    var token = ++playToken;
+    var failed = false;
+    function fail() {
+      if (failed || token !== playToken) return;
+      failed = true;
+      fallback();
+    }
+    function start(src) {
+      if (token !== playToken) return;
+      try {
+        if (!player) player = new Audio();
+        player.pause();
+        player.onerror = fail;
+        player.src = src;
+        player.defaultPlaybackRate = rate;
+        player.playbackRate = rate;
+        player.preservesPitch = true;
+        player.webkitPreservesPitch = true;
+        var pr = player.play();
+        if (pr && pr.catch) pr.catch(fail);
+      } catch (e) { fail(); }
+    }
+    if (blobUrls[url]) { start(blobUrls[url]); return; }
+    if (!window.fetch || !window.URL || !URL.createObjectURL) { start(url); return; }
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('sin audio');
+      return r.blob();
+    }).then(function (blob) {
+      blobUrls[url] = URL.createObjectURL(blob);
+      start(blobUrls[url]);
+    }).catch(fail);
+  }
+
   function stopSpeaking() {
+    playToken++;
+    if (player) { try { player.pause(); } catch (e) { /* nada */ } }
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   }
+  /* Elegir la voz más natural del celular para el idioma. Muchos
+     celulares tienen varias: las «mejoradas», «premium», «naturales»
+     o las de Google suenan casi humanas; las «compactas» y las voces
+     de efecto (Eddy, Flo, Grandma…) suenan a robot. El navegador no
+     las ordena por calidad, así que se puntúan aquí. */
+  var ROBOTIC = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|espeak)\b/i;
+  function voiceScore(v, code) {
+    var name = (v.name || '') + ' ' + (v.voiceURI || '');
+    var lang = (v.lang || '').toLowerCase().replace('_', '-');
+    var score = lang === (code || '').toLowerCase() ? 20 : 10;
+    if (/premium/i.test(name)) score += 60;
+    if (/enhanced|mejorad|amélior|ameliore|migliorat/i.test(name)) score += 50;
+    if (/natural|neural/i.test(name)) score += 55;
+    if (/siri/i.test(name)) score += 45;
+    if (/google/i.test(name)) score += 30;
+    if (/compact/i.test(name)) score -= 15;
+    if (ROBOTIC.test(name)) score -= 100;
+    return score;
+  }
+  var voiceCache = {};
+  if (hasTTS && window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener('voiceschanged', function () { voiceCache = {}; });
+  }
+  function bestVoice(code) {
+    if (!code) return null;
+    if (voiceCache[code] !== undefined) return voiceCache[code];
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { /* nada */ }
+    var prefix = code.split('-')[0].toLowerCase();
+    var best = null, bestScore = -Infinity;
+    voices.forEach(function (v) {
+      if (!v.lang || v.lang.toLowerCase().indexOf(prefix) !== 0) return;
+      var sc = voiceScore(v, code);
+      if (sc > bestScore) { best = v; bestScore = sc; }
+    });
+    if (voices.length) voiceCache[code] = best; // sin lista aún: no se guarda
+    return best;
+  }
   function speak(text, code, rate) {
+    if (!text) return;
+    var url = clipUrl(text, code);
+    if (url) {
+      // 0.95 = normal, 0.65 = lento: la grabación ya va pausada, así que
+      // lo normal suena a su velocidad y lo lento un poco más despacio.
+      stopSpeaking();
+      playClip(url, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate); });
+      return;
+    }
+    speakTTS(text, code, rate);
+  }
+  function speakTTS(text, code, rate) {
     if (!hasTTS || !text) return;
     try {
       window.speechSynthesis.cancel();
@@ -217,23 +377,81 @@
       u.lang = code || 'es-MX';       // se intenta aunque no haya voz exacta
       u.rate = rate || 0.95;
       u.pitch = 1;
-      var voices = window.speechSynthesis.getVoices() || [];
-      var prefix = (code || '').split('-')[0].toLowerCase();
-      var voice = null;
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].lang && voices[i].lang.toLowerCase() === (code || '').toLowerCase()) { voice = voices[i]; break; }
-      }
-      if (!voice) {
-        for (var j = 0; j < voices.length; j++) {
-          if (voices[j].lang && voices[j].lang.toLowerCase().indexOf(prefix) === 0) { voice = voices[j]; break; }
-        }
-      }
+      var voice = bestVoice(code);
       if (voice) u.voice = voice;
       window.speechSynthesis.speak(u);
     } catch (e) { /* el audio es ayuda, nunca debe tumbar la app */ }
   }
+  /* ¿Tiene el celular una voz para este idioma? null = todavía no se
+     sabe (algunos navegadores cargan la lista de voces un poco después). */
+  var onVoicesReady = null;
+  if (hasTTS && window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener('voiceschanged', function () {
+      if (onVoicesReady) onVoicesReady();
+    });
+  }
+  function hasVoiceFor(code) {
+    if (!hasTTS) return false;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { /* nada */ }
+    if (!voices.length) return null;
+    var prefix = (code || '').split('-')[0].toLowerCase();
+    return voices.some(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0;
+    });
+  }
+  function voiceHelpLines() {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    var lines = [];
+    if (ios || !android) {
+      lines.push('📱 En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → elija el idioma y descargue una voz.');
+    }
+    if (android || !ios) {
+      lines.push('🤖 En Android: Ajustes → busque «Texto a voz» → Motor de Google → ⚙️ → Instalar datos de voz → elija el idioma.');
+    }
+    lines.push('Después cierre esta aplicación y vuelva a abrirla.');
+    return lines;
+  }
+  // Aviso que aparece solo si falta la voz. Si el navegador todavía no
+  // sabe qué voces hay, espera a que avise y entonces decide.
+  function voiceNotice(L) {
+    var box = el('div');
+    if (hasRecordedAudio(L.code)) return box; // con audio grabado no hace falta la voz del celular
+    function fill() {
+      if (box.childNodes.length) return;
+      var ok = hasVoiceFor(L.code);
+      if (ok !== false) return;
+      var lang = L.name.toLowerCase();
+      box.appendChild(mount(function (draw) {
+        var c = el('div', 'note-card');
+        c.appendChild(el('p', 'note-title', hasTTS
+          ? '🔇 Su celular no tiene la voz en ' + lang
+          : '🔇 Este navegador no puede leer en voz alta'));
+        c.appendChild(el('p', null, hasTTS
+          ? 'Sin esa voz, el audio puede no sonar o sonar con otro acento. Se arregla una sola vez.'
+          : 'Pruebe abrir la aplicación en Chrome (Android) o en Safari (iPhone).'));
+        if (hasTTS) {
+          if (box.helpOpen) {
+            var list = el('div', 'stack voice-help');
+            voiceHelpLines().forEach(function (t) { list.appendChild(el('p', null, t)); });
+            c.appendChild(list);
+          } else {
+            var help = button('btn', '¿Cómo la instalo?', function () { box.helpOpen = true; draw(); });
+            help.style.marginTop = '.8rem';
+            c.appendChild(help);
+          }
+        }
+        return c;
+      }));
+    }
+    fill();
+    if (hasTTS && hasVoiceFor(L.code) === null) onVoicesReady = fill;
+    return box;
+  }
   function audioRow(text, code) {
-    if (!hasTTS) { var none = el('div'); none.hidden = true; return none; }
+    if (!hasTTS && !clipUrl(text, code)) { var none = el('div'); none.hidden = true; return none; }
     var row = el('div', 'btn-row');
     row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { speak(text, code, 0.95); }));
     row.appendChild(button('btn', '🐢 Lento', function () { speak(text, code, 0.65); }));
@@ -275,7 +493,7 @@
       if (p.length !== 3 || !DATA[p[0]]) return;
       var L = DATA[p[0]];
       var theme = null, word = null;
-      L.themes.forEach(function (t) { if (t.id === p[1]) theme = t; });
+      allThemes(p[0]).forEach(function (t) { if (t.id === p[1]) theme = t; });
       if (!theme) return;
       theme.words.forEach(function (w) { if (w.cw === p[2]) word = w; });
       if (!word) return;
@@ -461,6 +679,7 @@
     var steps = [];
     theme.words.forEach(function (_, i) { steps.push({ type: 'card', i: i }); });
     d.quiz.forEach(function (wi) { steps.push({ type: 'quiz', i: wi }); });
+    if (theme.reading) steps.push({ type: 'reading' });
     if (theme.blank) steps.push({ type: 'blank' });
     if (theme.build) steps.push({ type: 'build' });
     if (theme.complex) steps.push({ type: 'complex' });
@@ -478,7 +697,7 @@
     var p = storeGet(KEYS.progress, null);
     if (!p || !DATA[p.lang]) return null;
     var theme = null;
-    DATA[p.lang].themes.forEach(function (t) { if (t.id === p.themeId) theme = t; });
+    allThemes(p.lang).forEach(function (t) { if (t.id === p.themeId) theme = t; });
     if (!theme || typeof p.step !== 'number') return null;
     var total = lessonSteps(p.lang, theme).length;
     if (p.step < 0 || p.step >= total) return null;
@@ -546,10 +765,25 @@
         function () { renderLang(key); }));
     });
 
+    var lastBackup = storeGet(KEYS.backup, null);
+    if (entries.length >= 5 && (!lastBackup || daysSince(lastBackup) >= 30)) {
+      var remind = el('div', 'note-card');
+      remind.appendChild(el('p', 'note-title', '💾 Proteja su avance'));
+      remind.appendChild(el('p', null, lastBackup
+        ? 'Hace más de un mes que no guarda una copia. Tarda un minuto.'
+        : 'Ya lleva ' + entries.length + ' palabras. Guarde una copia por si cambia de celular.'));
+      var rb = button('btn btn-primary', '💾 Guardar mi avance', renderBackup);
+      rb.style.marginTop = '.8rem';
+      remind.appendChild(rb);
+      s.appendChild(remind);
+    } else {
+      s.appendChild(button('btn', '💾 Guardar o recuperar mi avance', renderBackup));
+    }
+
     var fb = button('btn', fontButtonLabel(), cycleFont);
     fb.id = 'btn-font-home';
     s.appendChild(fb);
-    s.appendChild(el('p', 'footer-note', 'Sin prisas y sin regaños. Su avance se guarda solo en este celular. 💛'));
+    s.appendChild(el('p', 'footer-note', 'Sin prisas y a su ritmo.'));
     show(s);
   }
 
@@ -561,6 +795,14 @@
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress();
+    s.appendChild(voiceNotice(L));
+    booksFor(lang).forEach(function (book) {
+      var bc = pickCard(book.icon || '📚', 'Su libro: ' + book.title,
+        book.author + ' · Lecturas, crucigramas y oraciones de la historia.',
+        el('span', 'arrow', '➜'), function () { renderBook(lang, book.id); });
+      bc.className += ' pick-section pick-book';
+      s.appendChild(bc);
+    });
 
     // Primero, sin bajar la pantalla: las dos secciones sueltas.
     var secSent = pickCard('🧩', 'Crear oraciones',
@@ -643,7 +885,7 @@
     return mount(function (draw) {
       var s = stack();
       s.appendChild(el('p', 'instruction', '👂 Escuche y toque la imagen'));
-      if (hasTTS) {
+      if (hasTTS || clipUrl(word.w, ctx.L.code)) {
         s.appendChild(button('btn btn-primary btn-audio-huge', '🔊 Escuchar la palabra', function () {
           speak(word.w, ctx.L.code, 0.95);
         }));
@@ -1052,7 +1294,7 @@
         (cross.mode === 'grid' ? (placement.dir === 'H' ? ' · va acostada ➜' : ' · va parada ⬇') : '')));
       clue.appendChild(clueText);
       s.appendChild(clue);
-      if (hasTTS) {
+      if (hasTTS || clipUrl(word.w, ctx.L.code)) {
         s.appendChild(button('btn btn-primary', '🔊 Escuchar la palabra', function () {
           speak(word.w, ctx.L.code, 0.95);
         }));
@@ -1093,7 +1335,8 @@
       ctx.theme.words.map(function (w) { return w.emoji || ''; }).join(' ')));
     card.appendChild(el('p', 'soft', 'Sus palabras quedaron guardadas. Las que marcó para repasar vuelven mañana, solitas.'));
     s.appendChild(card);
-    s.appendChild(button('btn btn-green', '📖 Otro tema', function () { renderLang(ctx.lang); }));
+    s.appendChild(button('btn btn-green', ctx.theme.bookId ? '📚 Otra parte del libro' : '📖 Otro tema',
+      function () { backToThemes(ctx.lang, ctx.theme); }));
     s.appendChild(button('btn', '🏠 Inicio', renderHome));
     return s;
   }
@@ -1103,7 +1346,7 @@
   function renderLesson(lang, themeId, stepIndex) {
     var L = DATA[lang];
     var theme = null;
-    L.themes.forEach(function (t) { if (t.id === themeId) theme = t; });
+    allThemes(lang).forEach(function (t) { if (t.id === themeId) theme = t; });
     if (!theme) { renderHome(); return; }
     var steps = lessonSteps(lang, theme);
     stepIndex = Math.max(0, Math.min(stepIndex, steps.length - 1));
@@ -1118,9 +1361,10 @@
       storeSet(KEYS.progress, { lang: lang, themeId: theme.id, step: stepIndex });
     }
 
-    setHeader(theme.title, L.flag + ' ' + L.name, theme.icon || L.flag, function () {
-      renderLang(lang); // vuelve a temas sin perder el paso guardado
-    });
+    setHeader(theme.title, theme.bookId ? '📚 ' + bookById(lang, theme.bookId).title : L.flag + ' ' + L.name,
+      theme.icon || L.flag, function () {
+        backToThemes(lang, theme); // vuelve a temas sin perder el paso guardado
+      });
 
     var ctx = {
       lang: lang, L: L, theme: theme,
@@ -1128,6 +1372,7 @@
     };
 
     var s = stack();
+    if (stepIndex === 0) s.appendChild(voiceNotice(L));
     s.appendChild(progressNode(stepIndex + 1, steps.length, 'Paso'));
 
     if (step.type === 'card') {
@@ -1145,6 +1390,7 @@
     else if (step.type === 'turn') s.appendChild(turnStep(ctx, step.i));
     else if (step.type === 'mic') s.appendChild(micStep(ctx));
     else if (step.type === 'note') s.appendChild(noteStep(ctx));
+    else if (step.type === 'reading') s.appendChild(readingStep(ctx, theme.reading));
     else if (step.type === 'cross') s.appendChild(crossStep(ctx, step.i));
     else s.appendChild(closingStep(ctx));
 
@@ -1159,7 +1405,7 @@
      su propio avance en KEYS.sentences y el crucigrama no guarda nada. */
 
   function sentenceList(lang, theme) {
-    var extra = (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
+    var extra = theme.extra || (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
     var list = [];
     function add(type, items, tag) {
       (items || []).forEach(function (d, i) {
@@ -1184,17 +1430,18 @@
     storeSet(KEYS.sentences, all);
   }
 
-  function renderSectionThemes(lang, section) {
+  function renderSectionThemes(lang, section, bookId) {
     var L = DATA[lang];
+    var book = bookId ? bookById(lang, bookId) : null;
     var isSent = section === 'sentences';
     setHeader(isSent ? '🧩 Crear oraciones' : '✏️ Crucigramas',
-      L.flag + ' ' + L.name + ' · Toque un tema', L.flag,
-      function () { renderLang(lang); });
+      book ? '📚 ' + book.title : L.flag + ' ' + L.name + ' · Toque un tema', book ? book.icon : L.flag,
+      function () { if (book) renderBook(lang, book.id); else renderLang(lang); });
     var s = stack();
     s.appendChild(el('p', 'lead center', isSent
       ? 'Primero la palabra que falta, luego armar la oración y al final las más completas. Su avance se guarda solo.'
       : 'Solo toque la respuesta correcta. Sin teclado y sin prisas.'));
-    L.themes.forEach(function (theme) {
+    (book ? book.parts : L.themes).forEach(function (theme) {
       var right = el('span', 'arrow', '➜'), desc;
       if (isSent) {
         var total = sentenceList(lang, theme).length;
@@ -1218,7 +1465,7 @@
 
   function themeById(lang, themeId) {
     var theme = null;
-    DATA[lang].themes.forEach(function (t) { if (t.id === themeId) theme = t; });
+    allThemes(lang).forEach(function (t) { if (t.id === themeId) theme = t; });
     return theme;
   }
 
@@ -1228,7 +1475,7 @@
     if (!theme) { renderHome(); return; }
     var list = sentenceList(lang, theme);
     setHeader('🧩 Crear oraciones', L.flag + ' ' + L.name + ' · ' + theme.title,
-      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences'); });
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences', theme.bookId); });
 
     if (idx >= list.length) {
       sentenceSave(lang, theme.id, list.length);
@@ -1240,7 +1487,7 @@
         'Terminó las ' + list.length + ' oraciones de «' + theme.title + '» en ' + L.name + '. Eso ya es formar frases de verdad.'));
       done.appendChild(card);
       done.appendChild(button('btn btn-green', '🧩 Otro tema de oraciones',
-        function () { renderSectionThemes(lang, 'sentences'); }));
+        function () { renderSectionThemes(lang, 'sentences', theme.bookId); }));
       done.appendChild(button('btn', '↺ Hacerlas otra vez',
         function () { renderSentenceTheme(lang, themeId, 0); }));
       done.appendChild(button('btn', '🏠 Inicio', renderHome));
@@ -1268,7 +1515,7 @@
     if (!theme) { renderHome(); return; }
     var cross = derivedFor(lang, theme).cross;
     setHeader('✏️ Crucigramas', L.flag + ' ' + L.name + ' · ' + theme.title,
-      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross'); });
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross', theme.bookId); });
 
     if (i >= cross.placements.length) {
       var done = stack();
@@ -1281,7 +1528,7 @@
       cross.placements.forEach(function (_, pi) { solvedSet[pi] = true; });
       done.appendChild(crossGridNode(cross, -1, solvedSet));
       done.appendChild(button('btn btn-green', '✏️ Otro crucigrama',
-        function () { renderSectionThemes(lang, 'cross'); }));
+        function () { renderSectionThemes(lang, 'cross', theme.bookId); }));
       done.appendChild(button('btn', '🏠 Inicio', renderHome));
       show(done);
       return;
@@ -1363,6 +1610,330 @@
     show(s2);
   }
 
+  /* ------------------------- Libros -------------------------
+     Para acompañar el libro que la persona está leyendo: la historia
+     en partes (cada una es un tema con su lección), sus crucigramas,
+     sus oraciones y lecturas cortas con preguntas. */
+
+  function backToThemes(lang, theme) {
+    if (theme && theme.bookId) renderBook(lang, theme.bookId);
+    else renderLang(lang);
+  }
+
+  // Lectura corta: texto con audio, traducción a pedido y preguntas de
+  // comprensión, una por una. Sirve en la lección y suelta.
+  function readingStep(ctx, r) {
+    var qi = 0, tried = {}, solved = false, wrong = false, showEs = false;
+    var questions = r.questions || [];
+    return mount(function (draw) {
+      var s = stack();
+      s.appendChild(el('p', 'instruction', '📖 Lea con calma: ' + r.title));
+      var card = el('div', 'card reading-card');
+      card.appendChild(el('p', 'reading-text', r.fr));
+      if (showEs) card.appendChild(el('p', 'translation reading-es', '🇲🇽 ' + r.es));
+      s.appendChild(card);
+      s.appendChild(audioRow(r.fr, ctx.L.code));
+      if (!showEs) {
+        s.appendChild(button('btn', '👀 Ver la traducción', function () { showEs = true; draw(); }));
+      }
+      var q = questions[qi];
+      if (!q) { s.appendChild(nextButton(null, ctx.next)); return s; }
+
+      var qc = el('div', 'card');
+      qc.appendChild(el('p', 'soft small', 'Pregunta ' + (qi + 1) + ' de ' + questions.length));
+      qc.appendChild(el('h3', 'title', q.q));
+      s.appendChild(qc);
+      if (solved) {
+        s.appendChild(feedbackNode('good', '🎉 ¡Eso es!', q.answer));
+        var last = qi === questions.length - 1;
+        s.appendChild(nextButton(last ? null : 'Siguiente pregunta ➜', function () {
+          if (last) { ctx.next(); return; }
+          qi++; tried = {}; solved = false; wrong = false; draw();
+        }));
+      } else {
+        shuffleSeeded(q.options, ctx.lang + '|' + ctx.theme.id + '|read|' + qi).forEach(function (opt) {
+          var b = button('option-btn left' + (tried[opt] ? ' tried' : ''), opt, function () {
+            if (opt === q.answer) { solved = true; wrong = false; }
+            else { tried[opt] = true; wrong = true; }
+            draw();
+          });
+          if (tried[opt]) b.disabled = true;
+          s.appendChild(b);
+        });
+        if (wrong) s.appendChild(feedbackNode('soft', 'Casi. Vuelva a leer el texto con calma: la respuesta está ahí.'));
+      }
+      return s;
+    });
+  }
+
+  function renderBook(lang, bookId) {
+    stopSpeaking();
+    var L = DATA[lang];
+    var book = bookById(lang, bookId);
+    if (!book) { renderLang(lang); return; }
+    setHeader('Su libro', book.title, book.icon || '📚', function () { renderLang(lang); });
+    var s = stack();
+    var done = storeGet(KEYS.done, {}) || {};
+    var progress = getProgress();
+
+    var intro = el('div', 'card center');
+    intro.appendChild(el('h2', 'title', book.title));
+    intro.appendChild(el('p', 'lead', book.author + (book.titleEs ? ' · «' + book.titleEs + '»' : '')));
+    intro.appendChild(el('p', 'soft small',
+      'La historia en ' + book.parts.length + ' partes, en francés sencillo, para practicar mientras lee el libro.'));
+    s.appendChild(intro);
+
+    var secCross = pickCard('✏️', 'Crucigramas del libro',
+      'Las palabras de la historia, sin teclado.', el('span', 'arrow', '➜'),
+      function () { renderSectionThemes(lang, 'cross', book.id); });
+    secCross.className += ' pick-section pick-cross';
+    s.appendChild(secCross);
+    var secRead = pickCard('📖', 'Lecturas con preguntas',
+      'Un texto corto de cada parte, con audio y preguntas.', el('span', 'arrow', '➜'),
+      function () { renderReadingList(lang, book.id); });
+    secRead.className += ' pick-section pick-book';
+    s.appendChild(secRead);
+    var secSent = pickCard('🧩', 'Oraciones del libro',
+      'Arme frases de la historia tocando palabras.', el('span', 'arrow', '➜'),
+      function () { renderSectionThemes(lang, 'sentences', book.id); });
+    secSent.className += ' pick-section pick-sentences';
+    s.appendChild(secSent);
+
+    s.appendChild(el('h2', 'title', '🗺️ La historia, parte por parte'));
+    s.appendChild(el('p', 'footer-note',
+      'Cada parte trae palabras con audio, una lectura, oraciones, una conversación con los personajes y su crucigrama.'));
+    book.parts.forEach(function (part) {
+      var isSaved = progress && progress.lang === lang && progress.theme.id === part.id;
+      var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
+        : done[lang + ':' + part.id] ? el('span', 'done-mark', '✓ Listo')
+        : el('span', 'arrow', '➜');
+      s.appendChild(pickCard(part.icon || '📖', part.title, part.desc || '', right, function () {
+        renderLesson(lang, part.id, isSaved ? progress.step : 0);
+      }));
+    });
+    show(s);
+  }
+
+  function renderReadingList(lang, bookId) {
+    stopSpeaking();
+    var book = bookById(lang, bookId);
+    if (!book) { renderLang(lang); return; }
+    setHeader('📖 Lecturas', book.title, book.icon || '📚', function () { renderBook(lang, book.id); });
+    var s = stack();
+    s.appendChild(el('p', 'lead center', 'Escuche el texto, léalo con calma y conteste las preguntas.'));
+    book.parts.forEach(function (part) {
+      if (!part.reading) return;
+      s.appendChild(pickCard(part.icon || '📖', part.title, '«' + part.reading.title + '» · ' +
+        part.reading.questions.length + ' preguntas', el('span', 'arrow', '➜'),
+        function () { renderReading(lang, part.id); }));
+    });
+    show(s);
+  }
+
+  function renderReading(lang, partId) {
+    var L = DATA[lang];
+    var part = themeById(lang, partId);
+    if (!part || !part.reading) { renderHome(); return; }
+    setHeader('📖 Lecturas', part.title, part.icon || '📚', function () {
+      stopSpeaking(); renderReadingList(lang, part.bookId);
+    });
+    var ctx = {
+      lang: lang, L: L, theme: part,
+      next: function () {
+        stopSpeaking();
+        var s = stack();
+        var card = el('div', 'card celebrate');
+        card.appendChild(el('span', 'party', '🎉'));
+        card.appendChild(el('h2', 'title', '¡Lectura terminada!'));
+        card.appendChild(el('p', 'lead', 'Entendió «' + part.reading.title + '» en francés.'));
+        s.appendChild(card);
+        s.appendChild(button('btn btn-green', '📖 Otra lectura', function () { renderReadingList(lang, part.bookId); }));
+        s.appendChild(button('btn', '📚 Volver al libro', function () { renderBook(lang, part.bookId); }));
+        show(s);
+      }
+    };
+    show(stack(readingStep(ctx, part.reading)));
+  }
+
+  /* ------------------------- Copia del avance -------------------------
+     El avance vive en el navegador de este celular. Esta pantalla lo
+     guarda en un archivo de texto (que se puede mandar por WhatsApp o
+     correo) y lo recupera en otro celular. */
+
+  var STORE_PREFIX = 'poliglota2.';
+
+  function ownKeys() {
+    var keys = [];
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (k && k.indexOf(STORE_PREFIX) === 0) keys.push(k);
+      }
+    } catch (e) { /* nada */ }
+    return keys;
+  }
+  function collectBackup() {
+    var data = {};
+    ownKeys().forEach(function (k) {
+      if (k === KEYS.backup) return;
+      try { data[k] = window.localStorage.getItem(k); } catch (e) { /* nada */ }
+    });
+    return { app: 'poliglota-facil', version: 1, date: todayStr(), data: data };
+  }
+  function parseBackup(text) {
+    var obj;
+    try { obj = JSON.parse(text); } catch (e) { return null; }
+    if (!obj || obj.app !== 'poliglota-facil' || !obj.data || typeof obj.data !== 'object') return null;
+    var clean = {};
+    var n = 0;
+    Object.keys(obj.data).forEach(function (k) {
+      var v = obj.data[k];
+      if (k.indexOf(STORE_PREFIX) !== 0 || k === KEYS.backup || typeof v !== 'string') return;
+      try { JSON.parse(v); } catch (e) { return; }
+      clean[k] = v;
+      n++;
+    });
+    if (!n) return null;
+    return { date: typeof obj.date === 'string' ? obj.date : '', data: clean };
+  }
+  function knownInBackup(b) {
+    var srs = {};
+    try { srs = JSON.parse(b.data[KEYS.srs] || '{}') || {}; } catch (e) { /* nada */ }
+    return Object.keys(srs).filter(function (k) { return srs[k] && srs[k].known; }).length;
+  }
+  function applyBackup(b) {
+    try {
+      // Primero se escribe lo nuevo y después se borra lo que sobra:
+      // si algo falla a medias, no se queda sin nada.
+      Object.keys(b.data).forEach(function (k) { window.localStorage.setItem(k, b.data[k]); });
+      ownKeys().forEach(function (k) {
+        if (k !== KEYS.backup && !Object.prototype.hasOwnProperty.call(b.data, k)) window.localStorage.removeItem(k);
+      });
+    } catch (e) { return false; }
+    storeSet(KEYS.backup, todayStr());
+    fontLevel = storeGet(KEYS.font, 1);
+    if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
+    applyFont();
+    return true;
+  }
+  function downloadText(text, name) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+  // done('shared' | 'downloaded' | 'cancel')
+  function saveBackup(done) {
+    var text = JSON.stringify(collectBackup());
+    var name = 'poliglota-copia-' + todayStr() + '.txt';
+    var file = null;
+    try { file = new File([text], name, { type: 'text/plain' }); } catch (e) { /* nada */ }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Copia de Políglota Fácil' }).then(function () {
+        done('shared');
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { done('cancel'); return; }
+        downloadText(text, name);
+        done('downloaded', name);
+      });
+      return;
+    }
+    downloadText(text, name);
+    done('downloaded', name);
+  }
+
+  function renderBackup() {
+    stopSpeaking();
+    setHeader('Guardar mi avance', 'Para no perderlo nunca', '💾', renderHome);
+    var state = { saved: null, fileName: '', error: '', pending: null, restored: false };
+
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.txt,text/plain,.json,application/json';
+    input.hidden = true;
+
+    show(stack(input, mount(function (draw) {
+      input.onchange = function () {
+        var f = input.files && input.files[0];
+        input.value = '';
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var b = parseBackup(String(reader.result || ''));
+          state.error = b ? '' : 'Ese archivo no es una copia de Políglota Fácil. Busque el que se llama «poliglota-copia…».';
+          state.pending = b;
+          draw();
+        };
+        reader.onerror = function () { state.error = 'No se pudo abrir ese archivo. Pruebe otra vez.'; draw(); };
+        reader.readAsText(f);
+      };
+
+      var s = stack();
+
+      if (state.restored) {
+        s.appendChild(feedbackNode('good', '¡Listo! Ya tiene su avance de vuelta. 🎉'));
+        s.appendChild(nextButton('Ir al inicio ➜', renderHome));
+        return s;
+      }
+
+      if (state.pending) {
+        var b = state.pending;
+        var c = el('div', 'card center');
+        c.appendChild(el('h2', 'title', '📥 ¿Recuperar esta copia?'));
+        c.appendChild(el('p', 'lead', 'Copia del ' + prettyDate(b.date) + ', con ' + knownInBackup(b) + ' palabras que ya sabía.'));
+        c.appendChild(el('p', 'lead soft', 'Lo que tenga ahora en este celular se cambia por lo de la copia.'));
+        s.appendChild(c);
+        s.appendChild(button('btn btn-green', '✓ Sí, recuperar mi avance', function () {
+          if (applyBackup(b)) { state.restored = true; state.pending = null; }
+          else { state.error = 'No se pudo guardar en este celular. Revise que no esté en modo incógnito.'; state.pending = null; }
+          draw();
+        }));
+        s.appendChild(button('btn', 'No, dejarlo como está', function () { state.pending = null; draw(); }));
+        return s;
+      }
+
+      var intro = el('div', 'card');
+      intro.appendChild(el('h2', 'title', '💾 Una copia de su avance'));
+      intro.appendChild(el('p', 'lead', 'Su avance vive solo en este celular. Si cambia de teléfono o se borra el navegador, se pierde. Con una copia, lo recupera.'));
+      var last = storeGet(KEYS.backup, null);
+      intro.appendChild(el('p', 'lead soft', last
+        ? 'Última copia: ' + prettyDate(last) + '.'
+        : 'Todavía no ha guardado ninguna copia.'));
+      s.appendChild(intro);
+
+      var save = button('btn btn-huge', '📤 Guardar una copia', function () {
+        saveBackup(function (how, name) {
+          if (how === 'cancel') return;
+          storeSet(KEYS.backup, todayStr());
+          state.saved = how;
+          state.fileName = name || '';
+          state.error = '';
+          draw();
+        });
+      });
+      save.appendChild(el('span', 'sub', 'Mándesela a su WhatsApp o a su correo'));
+      s.appendChild(save);
+
+      if (state.saved === 'shared') {
+        s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
+          'Déjela en un lugar seguro, por ejemplo en un chat de WhatsApp consigo mismo.'));
+      } else if (state.saved === 'downloaded') {
+        s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
+          'Quedó en «Descargas» con el nombre ' + state.fileName + '.'));
+      }
+
+      s.appendChild(el('h2', 'title', '📥 Recuperar una copia'));
+      s.appendChild(el('p', 'lead', 'Si cambió de celular, toque aquí y elija el archivo «poliglota-copia…» que guardó.'));
+      s.appendChild(button('btn btn-primary', '📥 Abrir una copia', function () { input.click(); }));
+      if (state.error) s.appendChild(feedbackNode('soft', state.error));
+      return s;
+    })));
+  }
+
   /* ------------------------- Arranque ------------------------- */
 
   applyFont();
@@ -1376,6 +1947,14 @@
     show(s);
   } else {
     renderHome();
+  }
+
+  // Pide al navegador que no borre el avance por falta de espacio o por
+  // días sin uso. En Firefox eso abre una pregunta confusa: ahí no.
+  if (navigator.storage && navigator.storage.persist && !/Firefox\//.test(navigator.userAgent || '')) {
+    navigator.storage.persisted().then(function (yes) {
+      if (!yes) return navigator.storage.persist();
+    }).catch(function () { /* nada */ });
   }
 
   // Aplicación instalable y que funciona sin conexión (rutas relativas).
