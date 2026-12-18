@@ -244,18 +244,13 @@
     try { window.speechSynthesis.getVoices(); } catch (e) { /* nada */ }
   }
   /* ------------------------- Audio grabado -------------------------
-     Las frases van grabadas con voces neuronales (tools/make-audio.py)
-     en audio/<idioma>/<hash>.mp3; audio-index.js dice cuáles existen.
-     Si una falta o no carga, se usa la voz del celular como antes.
-     El mp3 se pide con fetch (y no directo en <audio>) para que el
-     service worker lo guarde completo y suene también sin internet. */
+     Las frases van grabadas con voces nativas en un mp3 por idioma y
+     voz (audio/<idioma>-main.mp3 y -other.mp3, tools/make-sprites.py);
+     audio-index.js trae, por hash de la frase, [archivo, inicio, fin].
+     Se reproduce solo ese segmento. Si una frase falta o el audio no
+     carga, se usa la voz del celular como antes. El sprite se pide con
+     fetch para que el service worker lo guarde y suene sin internet. */
   var AUDIO = window.POLIGLOTA_AUDIO || {};
-  var clipSets = {};
-  Object.keys(AUDIO).forEach(function (lang) {
-    var set = {};
-    (AUDIO[lang] || []).forEach(function (h) { set[h] = true; });
-    clipSets[lang] = set;
-  });
   // FNV-1a de 32 bits sobre UTF-8: el mismo cálculo que tools/make-audio.py.
   function audioHash(text) {
     var bytes = unescape(encodeURIComponent(text));
@@ -266,21 +261,36 @@
     }
     return ('0000000' + h.toString(16)).slice(-8);
   }
-  function clipUrl(text, code) {
+  function clipFor(text, code) {
     var lang = (code || '').split('-')[0].toLowerCase();
-    var set = clipSets[lang];
-    if (!set || !text) return null;
-    var h = audioHash(text);
-    return set[h] ? 'audio/' + lang + '/' + h + '.mp3' : null;
+    var a = AUDIO[lang];
+    if (!a || !a.clips || !text) return null;
+    var c = a.clips[audioHash(text)];
+    if (!c || !a.files[c[0]]) return null;
+    return { url: a.files[c[0]], ini: c[1], fin: c[2] };
   }
   function hasRecordedAudio(code) {
-    var set = clipSets[(code || '').split('-')[0].toLowerCase()];
-    return !!set && Object.keys(set).length > 0;
+    var a = AUDIO[(code || '').split('-')[0].toLowerCase()];
+    return !!a && !!a.clips && Object.keys(a.clips).length > 0;
+  }
+  // Al entrar a un idioma se van bajando sus dos sprites en segundo
+  // plano, para que el primer «Escuchar» no se quede esperando.
+  function preloadAudio(lang) {
+    var a = AUDIO[lang];
+    if (!a || !window.fetch) return;
+    (a.files || []).forEach(function (url) {
+      if (blobUrls[url]) return;
+      fetch(url).then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (b) { if (b) blobUrls[url] = URL.createObjectURL(b); })
+        .catch(function () { /* sin internet: queda la voz del celular */ });
+    });
   }
   var player = null;
+  var playerSrc = null;
   var playToken = 0;
+  var stopTimer = null;
   var blobUrls = {};
-  function playClip(url, rate, fallback) {
+  function playClip(clip, rate, fallback) {
     var token = ++playToken;
     var failed = false;
     function fail() {
@@ -288,34 +298,54 @@
       failed = true;
       fallback();
     }
+    function seekAndPlay() {
+      if (token !== playToken) return;
+      try {
+        player.currentTime = clip.ini;
+        player.defaultPlaybackRate = rate;
+        player.playbackRate = rate;
+        player.preservesPitch = true;
+        player.webkitPreservesPitch = true;
+        // Parar al fin del segmento: temporizador + timeupdate de respaldo.
+        if (stopTimer) clearTimeout(stopTimer);
+        stopTimer = setTimeout(function () {
+          if (token === playToken) { try { player.pause(); } catch (e) { /* nada */ } }
+        }, ((clip.fin - clip.ini) / rate) * 1000 + 90);
+        player.ontimeupdate = function () {
+          if (token === playToken && player.currentTime >= clip.fin + 0.05) player.pause();
+        };
+        var pr = player.play();
+        if (pr && pr.catch) pr.catch(fail);
+      } catch (e) { fail(); }
+    }
     function start(src) {
       if (token !== playToken) return;
       try {
         if (!player) player = new Audio();
         player.pause();
         player.onerror = fail;
-        player.src = src;
-        player.defaultPlaybackRate = rate;
-        player.playbackRate = rate;
-        player.preservesPitch = true;
-        player.webkitPreservesPitch = true;
-        var pr = player.play();
-        if (pr && pr.catch) pr.catch(fail);
+        if (playerSrc !== src) {
+          playerSrc = src;
+          player.onloadedmetadata = function () { player.onloadedmetadata = null; seekAndPlay(); };
+          player.src = src;
+        } else {
+          seekAndPlay();
+        }
       } catch (e) { fail(); }
     }
-    if (blobUrls[url]) { start(blobUrls[url]); return; }
-    if (!window.fetch || !window.URL || !URL.createObjectURL) { start(url); return; }
-    fetch(url).then(function (r) {
+    if (blobUrls[clip.url]) { start(blobUrls[clip.url]); return; }
+    if (!window.fetch || !window.URL || !URL.createObjectURL) { start(clip.url); return; }
+    fetch(clip.url).then(function (r) {
       if (!r.ok) throw new Error('sin audio');
       return r.blob();
     }).then(function (blob) {
-      blobUrls[url] = URL.createObjectURL(blob);
-      start(blobUrls[url]);
+      blobUrls[clip.url] = URL.createObjectURL(blob);
+      start(blobUrls[clip.url]);
     }).catch(fail);
   }
-
   function stopSpeaking() {
     playToken++;
+    if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
     if (player) { try { player.pause(); } catch (e) { /* nada */ } }
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   }
@@ -359,12 +389,12 @@
   }
   function speak(text, code, rate) {
     if (!text) return;
-    var url = clipUrl(text, code);
-    if (url) {
+    var clip = clipFor(text, code);
+    if (clip) {
       // 0.95 = normal, 0.65 = lento: la grabación ya va pausada, así que
       // lo normal suena a su velocidad y lo lento un poco más despacio.
       stopSpeaking();
-      playClip(url, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate); });
+      playClip(clip, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate); });
       return;
     }
     speakTTS(text, code, rate);
@@ -451,7 +481,7 @@
     return box;
   }
   function audioRow(text, code) {
-    if (!hasTTS && !clipUrl(text, code)) { var none = el('div'); none.hidden = true; return none; }
+    if (!hasTTS && !clipFor(text, code)) { var none = el('div'); none.hidden = true; return none; }
     var row = el('div', 'btn-row');
     row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { speak(text, code, 0.95); }));
     row.appendChild(button('btn', '🐢 Lento', function () { speak(text, code, 0.65); }));
@@ -790,6 +820,7 @@
   /* ------------------------- Temas de un idioma ------------------------- */
 
   function renderLang(lang) {
+    preloadAudio(lang);
     var L = DATA[lang];
     setHeader(L.name, 'Toque un tema para empezar', L.flag, renderHome);
     var s = stack();
@@ -885,7 +916,7 @@
     return mount(function (draw) {
       var s = stack();
       s.appendChild(el('p', 'instruction', '👂 Escuche y toque la imagen'));
-      if (hasTTS || clipUrl(word.w, ctx.L.code)) {
+      if (hasTTS || clipFor(word.w, ctx.L.code)) {
         s.appendChild(button('btn btn-primary btn-audio-huge', '🔊 Escuchar la palabra', function () {
           speak(word.w, ctx.L.code, 0.95);
         }));
@@ -1294,7 +1325,7 @@
         (cross.mode === 'grid' ? (placement.dir === 'H' ? ' · va acostada ➜' : ' · va parada ⬇') : '')));
       clue.appendChild(clueText);
       s.appendChild(clue);
-      if (hasTTS || clipUrl(word.w, ctx.L.code)) {
+      if (hasTTS || clipFor(word.w, ctx.L.code)) {
         s.appendChild(button('btn btn-primary', '🔊 Escuchar la palabra', function () {
           speak(word.w, ctx.L.code, 0.95);
         }));
