@@ -21,7 +21,9 @@
     srs: 'poliglota2.srs',
     font: 'poliglota2.font',
     // Avance de «Crear oraciones», SEPARADO del progreso de la lección.
-    sentences: 'poliglota2.sentences'
+    sentences: 'poliglota2.sentences',
+    // Fecha de la última copia guardada (no viaja dentro de la copia).
+    backup: 'poliglota2.lastBackup'
   };
   var EXTRA = window.POLIGLOTA_EXTRA || {};
   var INTERVALS = [1, 3, 7, 14]; // días del repaso inteligente
@@ -66,6 +68,21 @@
       String(d.getDate()).padStart(2, '0');
   }
   function todayStr() { return dateStr(new Date()); }
+  function parseDateStr(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function daysSince(str) {
+    var d = parseDateStr(str);
+    if (!d) return Infinity;
+    return Math.floor((parseDateStr(todayStr()) - d) / 86400000);
+  }
+  var MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+    'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function prettyDate(str) {
+    var d = parseDateStr(str);
+    return d ? d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear() : 'fecha desconocida';
+  }
   function inDays(n) {
     var d = new Date();
     d.setDate(d.getDate() + n);
@@ -149,6 +166,7 @@
     headerBadge.textContent = badge || '🌍';
     backHandler = back || null;
     backBtn.hidden = !back;
+    document.getElementById('app-header').classList.toggle('has-back', !!back);
   }
   backBtn.addEventListener('click', function () {
     stopSpeaking();
@@ -231,6 +249,73 @@
       if (voice) u.voice = voice;
       window.speechSynthesis.speak(u);
     } catch (e) { /* el audio es ayuda, nunca debe tumbar la app */ }
+  }
+  /* ¿Tiene el celular una voz para este idioma? null = todavía no se
+     sabe (algunos navegadores cargan la lista de voces un poco después). */
+  var onVoicesReady = null;
+  if (hasTTS && window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener('voiceschanged', function () {
+      if (onVoicesReady) onVoicesReady();
+    });
+  }
+  function hasVoiceFor(code) {
+    if (!hasTTS) return false;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { /* nada */ }
+    if (!voices.length) return null;
+    var prefix = (code || '').split('-')[0].toLowerCase();
+    return voices.some(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0;
+    });
+  }
+  function voiceHelpLines() {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    var lines = [];
+    if (ios || !android) {
+      lines.push('📱 En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → elija el idioma y descargue una voz.');
+    }
+    if (android || !ios) {
+      lines.push('🤖 En Android: Ajustes → busque «Texto a voz» → Motor de Google → ⚙️ → Instalar datos de voz → elija el idioma.');
+    }
+    lines.push('Después cierre esta aplicación y vuelva a abrirla.');
+    return lines;
+  }
+  // Aviso que aparece solo si falta la voz. Si el navegador todavía no
+  // sabe qué voces hay, espera a que avise y entonces decide.
+  function voiceNotice(L) {
+    var box = el('div');
+    function fill() {
+      if (box.childNodes.length) return;
+      var ok = hasVoiceFor(L.code);
+      if (ok !== false) return;
+      var lang = L.name.toLowerCase();
+      box.appendChild(mount(function (draw) {
+        var c = el('div', 'note-card');
+        c.appendChild(el('p', 'note-title', hasTTS
+          ? '🔇 Su celular no tiene la voz en ' + lang
+          : '🔇 Este navegador no puede leer en voz alta'));
+        c.appendChild(el('p', null, hasTTS
+          ? 'Sin esa voz, el audio puede no sonar o sonar con otro acento. Se arregla una sola vez.'
+          : 'Pruebe abrir la aplicación en Chrome (Android) o en Safari (iPhone).'));
+        if (hasTTS) {
+          if (box.helpOpen) {
+            var list = el('div', 'stack voice-help');
+            voiceHelpLines().forEach(function (t) { list.appendChild(el('p', null, t)); });
+            c.appendChild(list);
+          } else {
+            var help = button('btn', '¿Cómo la instalo?', function () { box.helpOpen = true; draw(); });
+            help.style.marginTop = '.8rem';
+            c.appendChild(help);
+          }
+        }
+        return c;
+      }));
+    }
+    fill();
+    if (hasTTS && hasVoiceFor(L.code) === null) onVoicesReady = fill;
+    return box;
   }
   function audioRow(text, code) {
     if (!hasTTS) { var none = el('div'); none.hidden = true; return none; }
@@ -546,10 +631,25 @@
         function () { renderLang(key); }));
     });
 
+    var lastBackup = storeGet(KEYS.backup, null);
+    if (entries.length >= 5 && (!lastBackup || daysSince(lastBackup) >= 30)) {
+      var remind = el('div', 'note-card');
+      remind.appendChild(el('p', 'note-title', '💾 Proteja su avance'));
+      remind.appendChild(el('p', null, lastBackup
+        ? 'Hace más de un mes que no guarda una copia. Tarda un minuto.'
+        : 'Ya lleva ' + entries.length + ' palabras. Guarde una copia por si cambia de celular.'));
+      var rb = button('btn btn-primary', '💾 Guardar mi avance', renderBackup);
+      rb.style.marginTop = '.8rem';
+      remind.appendChild(rb);
+      s.appendChild(remind);
+    } else {
+      s.appendChild(button('btn', '💾 Guardar o recuperar mi avance', renderBackup));
+    }
+
     var fb = button('btn', fontButtonLabel(), cycleFont);
     fb.id = 'btn-font-home';
     s.appendChild(fb);
-    s.appendChild(el('p', 'footer-note', 'Sin prisas y sin regaños. Su avance se guarda solo en este celular. 💛'));
+    s.appendChild(el('p', 'footer-note', 'Sin prisas y sin regaños. Su avance se guarda en este celular; una copia lo protege. 💛'));
     show(s);
   }
 
@@ -561,6 +661,7 @@
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress();
+    s.appendChild(voiceNotice(L));
 
     // Primero, sin bajar la pantalla: las dos secciones sueltas.
     var secSent = pickCard('🧩', 'Crear oraciones',
@@ -1128,6 +1229,7 @@
     };
 
     var s = stack();
+    if (stepIndex === 0) s.appendChild(voiceNotice(L));
     s.appendChild(progressNode(stepIndex + 1, steps.length, 'Paso'));
 
     if (step.type === 'card') {
@@ -1363,6 +1465,185 @@
     show(s2);
   }
 
+  /* ------------------------- Copia del avance -------------------------
+     El avance vive en el navegador de este celular. Esta pantalla lo
+     guarda en un archivo de texto (que se puede mandar por WhatsApp o
+     correo) y lo recupera en otro celular. */
+
+  var STORE_PREFIX = 'poliglota2.';
+
+  function ownKeys() {
+    var keys = [];
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (k && k.indexOf(STORE_PREFIX) === 0) keys.push(k);
+      }
+    } catch (e) { /* nada */ }
+    return keys;
+  }
+  function collectBackup() {
+    var data = {};
+    ownKeys().forEach(function (k) {
+      if (k === KEYS.backup) return;
+      try { data[k] = window.localStorage.getItem(k); } catch (e) { /* nada */ }
+    });
+    return { app: 'poliglota-facil', version: 1, date: todayStr(), data: data };
+  }
+  function parseBackup(text) {
+    var obj;
+    try { obj = JSON.parse(text); } catch (e) { return null; }
+    if (!obj || obj.app !== 'poliglota-facil' || !obj.data || typeof obj.data !== 'object') return null;
+    var clean = {};
+    var n = 0;
+    Object.keys(obj.data).forEach(function (k) {
+      var v = obj.data[k];
+      if (k.indexOf(STORE_PREFIX) !== 0 || k === KEYS.backup || typeof v !== 'string') return;
+      try { JSON.parse(v); } catch (e) { return; }
+      clean[k] = v;
+      n++;
+    });
+    if (!n) return null;
+    return { date: typeof obj.date === 'string' ? obj.date : '', data: clean };
+  }
+  function knownInBackup(b) {
+    var srs = {};
+    try { srs = JSON.parse(b.data[KEYS.srs] || '{}') || {}; } catch (e) { /* nada */ }
+    return Object.keys(srs).filter(function (k) { return srs[k] && srs[k].known; }).length;
+  }
+  function applyBackup(b) {
+    try {
+      // Primero se escribe lo nuevo y después se borra lo que sobra:
+      // si algo falla a medias, no se queda sin nada.
+      Object.keys(b.data).forEach(function (k) { window.localStorage.setItem(k, b.data[k]); });
+      ownKeys().forEach(function (k) {
+        if (k !== KEYS.backup && !Object.prototype.hasOwnProperty.call(b.data, k)) window.localStorage.removeItem(k);
+      });
+    } catch (e) { return false; }
+    storeSet(KEYS.backup, todayStr());
+    fontLevel = storeGet(KEYS.font, 1);
+    if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
+    applyFont();
+    return true;
+  }
+  function downloadText(text, name) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+  // done('shared' | 'downloaded' | 'cancel')
+  function saveBackup(done) {
+    var text = JSON.stringify(collectBackup());
+    var name = 'poliglota-copia-' + todayStr() + '.txt';
+    var file = null;
+    try { file = new File([text], name, { type: 'text/plain' }); } catch (e) { /* nada */ }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Copia de Políglota Fácil' }).then(function () {
+        done('shared');
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { done('cancel'); return; }
+        downloadText(text, name);
+        done('downloaded', name);
+      });
+      return;
+    }
+    downloadText(text, name);
+    done('downloaded', name);
+  }
+
+  function renderBackup() {
+    stopSpeaking();
+    setHeader('Guardar mi avance', 'Para no perderlo nunca', '💾', renderHome);
+    var state = { saved: null, fileName: '', error: '', pending: null, restored: false };
+
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.txt,text/plain,.json,application/json';
+    input.hidden = true;
+
+    show(stack(input, mount(function (draw) {
+      input.onchange = function () {
+        var f = input.files && input.files[0];
+        input.value = '';
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var b = parseBackup(String(reader.result || ''));
+          state.error = b ? '' : 'Ese archivo no es una copia de Políglota Fácil. Busque el que se llama «poliglota-copia…».';
+          state.pending = b;
+          draw();
+        };
+        reader.onerror = function () { state.error = 'No se pudo abrir ese archivo. Pruebe otra vez.'; draw(); };
+        reader.readAsText(f);
+      };
+
+      var s = stack();
+
+      if (state.restored) {
+        s.appendChild(feedbackNode('good', '¡Listo! Ya tiene su avance de vuelta. 🎉'));
+        s.appendChild(nextButton('Ir al inicio ➜', renderHome));
+        return s;
+      }
+
+      if (state.pending) {
+        var b = state.pending;
+        var c = el('div', 'card center');
+        c.appendChild(el('h2', 'title', '📥 ¿Recuperar esta copia?'));
+        c.appendChild(el('p', 'lead', 'Copia del ' + prettyDate(b.date) + ', con ' + knownInBackup(b) + ' palabras que ya sabía.'));
+        c.appendChild(el('p', 'lead soft', 'Lo que tenga ahora en este celular se cambia por lo de la copia.'));
+        s.appendChild(c);
+        s.appendChild(button('btn btn-green', '✓ Sí, recuperar mi avance', function () {
+          if (applyBackup(b)) { state.restored = true; state.pending = null; }
+          else { state.error = 'No se pudo guardar en este celular. Revise que no esté en modo incógnito.'; state.pending = null; }
+          draw();
+        }));
+        s.appendChild(button('btn', 'No, dejarlo como está', function () { state.pending = null; draw(); }));
+        return s;
+      }
+
+      var intro = el('div', 'card');
+      intro.appendChild(el('h2', 'title', '💾 Una copia de su avance'));
+      intro.appendChild(el('p', 'lead', 'Su avance vive solo en este celular. Si cambia de teléfono o se borra el navegador, se pierde. Con una copia, lo recupera.'));
+      var last = storeGet(KEYS.backup, null);
+      intro.appendChild(el('p', 'lead soft', last
+        ? 'Última copia: ' + prettyDate(last) + '.'
+        : 'Todavía no ha guardado ninguna copia.'));
+      s.appendChild(intro);
+
+      var save = button('btn btn-huge', '📤 Guardar una copia', function () {
+        saveBackup(function (how, name) {
+          if (how === 'cancel') return;
+          storeSet(KEYS.backup, todayStr());
+          state.saved = how;
+          state.fileName = name || '';
+          state.error = '';
+          draw();
+        });
+      });
+      save.appendChild(el('span', 'sub', 'Mándesela a su WhatsApp o a su correo'));
+      s.appendChild(save);
+
+      if (state.saved === 'shared') {
+        s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
+          'Déjela en un lugar seguro, por ejemplo en un chat de WhatsApp consigo mismo.'));
+      } else if (state.saved === 'downloaded') {
+        s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
+          'Quedó en «Descargas» con el nombre ' + state.fileName + '.'));
+      }
+
+      s.appendChild(el('h2', 'title', '📥 Recuperar una copia'));
+      s.appendChild(el('p', 'lead', 'Si cambió de celular, toque aquí y elija el archivo «poliglota-copia…» que guardó.'));
+      s.appendChild(button('btn btn-primary', '📥 Abrir una copia', function () { input.click(); }));
+      if (state.error) s.appendChild(feedbackNode('soft', state.error));
+      return s;
+    })));
+  }
+
   /* ------------------------- Arranque ------------------------- */
 
   applyFont();
@@ -1376,6 +1657,14 @@
     show(s);
   } else {
     renderHome();
+  }
+
+  // Pide al navegador que no borre el avance por falta de espacio o por
+  // días sin uso. En Firefox eso abre una pregunta confusa: ahí no.
+  if (navigator.storage && navigator.storage.persist && !/Firefox\//.test(navigator.userAgent || '')) {
+    navigator.storage.persisted().then(function (yes) {
+      if (!yes) return navigator.storage.persist();
+    }).catch(function () { /* nada */ });
   }
 
   // Aplicación instalable y que funciona sin conexión (rutas relativas).
