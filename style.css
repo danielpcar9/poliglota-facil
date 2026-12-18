@@ -477,3 +477,9 @@ button { font: inherit; }
 }
 
 [hidden] { display: none !important; }
+
+/* Puertas grandes a las secciones sueltas (Crear oraciones / Crucigramas) */
+.pick-section { border-width: 3px; min-height: 96px; }
+.pick-section .name { font-size: 1.5rem; }
+.pick-sentences { background: var(--green-light); border-color: var(--green); }
+.pick-cross { background: var(--amber-light); border-color: var(--amber-bright); }

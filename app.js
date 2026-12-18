@@ -19,8 +19,11 @@
     progress: 'poliglota2.progress',
     done: 'poliglota2.done',
     srs: 'poliglota2.srs',
-    font: 'poliglota2.font'
+    font: 'poliglota2.font',
+    // Avance de «Crear oraciones», SEPARADO del progreso de la lección.
+    sentences: 'poliglota2.sentences'
   };
+  var EXTRA = window.POLIGLOTA_EXTRA || {};
   var INTERVALS = [1, 3, 7, 14]; // días del repaso inteligente
 
   var main = document.getElementById('app-main');
@@ -559,9 +562,23 @@
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress();
 
-    var intro = el('div', 'card center');
-    intro.appendChild(el('p', 'lead', 'Cada tema va paso a paso: palabras con audio, un jueguito, oraciones, una conversación y un crucigrama sin teclado.'));
-    s.appendChild(intro);
+    // Primero, sin bajar la pantalla: las dos secciones sueltas.
+    var secSent = pickCard('🧩', 'Crear oraciones',
+      'Arme frases tocando palabras, de las fáciles a las completas.',
+      el('span', 'arrow', '➜'),
+      function () { renderSectionThemes(lang, 'sentences'); });
+    secSent.className += ' pick-section pick-sentences';
+    s.appendChild(secSent);
+    var secCross = pickCard('✏️', 'Crucigramas',
+      'Un crucigrama por tema, sin teclado: solo toque la respuesta.',
+      el('span', 'arrow', '➜'),
+      function () { renderSectionThemes(lang, 'cross'); });
+    secCross.className += ' pick-section pick-cross';
+    s.appendChild(secCross);
+
+    s.appendChild(el('h2', 'title', '📖 Temas paso a paso'));
+    s.appendChild(el('p', 'footer-note',
+      'Cada tema va con calma: palabras con audio, un jueguito, oraciones, una conversación y su crucigrama.'));
 
     L.themes.forEach(function (theme) {
       var isSaved = progress && progress.lang === lang && progress.theme.id === theme.id;
@@ -665,9 +682,9 @@
     });
   }
 
-  function blankStep(ctx) {
-    var d = ctx.theme.blank;
-    var options = shuffleSeeded(d.options, ctx.lang + '|' + ctx.theme.id + '|blank');
+  function blankStep(ctx, data, seed) {
+    var d = data || ctx.theme.blank;
+    var options = shuffleSeeded(d.options, ctx.lang + '|' + ctx.theme.id + '|' + (seed || 'blank'));
     var tried = {}, solved = false, wrong = false;
     var full = d.before + d.answer + d.after;
 
@@ -704,10 +721,10 @@
     });
   }
 
-  function sentenceStep(ctx, d, kind) {
+  function sentenceStep(ctx, d, kind, seed) {
     var tokens = d.words.map(function (t, i) { return { id: i, t: t }; })
       .concat((d.distractors || []).map(function (t, i) { return { id: d.words.length + i, t: t }; }));
-    var pool = shuffleSeeded(tokens, ctx.lang + '|' + ctx.theme.id + '|' + kind);
+    var pool = shuffleSeeded(tokens, ctx.lang + '|' + ctx.theme.id + '|' + (seed || kind));
     // Que no salga ya armada de casualidad.
     if (pool.slice(0, d.words.length).map(function (x) { return x.t; }).join(' ') === d.target && pool.length > 1) {
       pool.push(pool.shift());
@@ -1131,6 +1148,151 @@
     else if (step.type === 'cross') s.appendChild(crossStep(ctx, step.i));
     else s.appendChild(closingStep(ctx));
 
+    show(s);
+  }
+
+
+  /* ------------------------- Secciones sueltas -------------------------
+     «Crear oraciones» y «Crucigramas» con puerta propia, para entrar
+     directo sin recorrer la lección. NUNCA tocan el progreso de la
+     lección guiada (KEYS.progress) ni el repaso: las oraciones guardan
+     su propio avance en KEYS.sentences y el crucigrama no guarda nada. */
+
+  function sentenceList(lang, theme) {
+    var extra = (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
+    var list = [];
+    function add(type, items, tag) {
+      (items || []).forEach(function (d, i) {
+        if (d) list.push({ type: type, d: d, seed: tag + '|' + i });
+      });
+    }
+    // En orden de dificultad: huecos, armar, completas.
+    add('blank', [theme.blank].concat(extra.blanks || []), 'sec-blank');
+    add('build', [theme.build].concat(extra.builds || []), 'sec-build');
+    add('complex', [theme.complex].concat(extra.complexes || []), 'sec-complex');
+    return list;
+  }
+
+  function sentenceSaved(lang, themeId) {
+    var all = storeGet(KEYS.sentences, {}) || {};
+    var n = all[lang + ':' + themeId];
+    return typeof n === 'number' && n > 0 ? n : 0;
+  }
+  function sentenceSave(lang, themeId, n) {
+    var all = storeGet(KEYS.sentences, {}) || {};
+    all[lang + ':' + themeId] = n;
+    storeSet(KEYS.sentences, all);
+  }
+
+  function renderSectionThemes(lang, section) {
+    var L = DATA[lang];
+    var isSent = section === 'sentences';
+    setHeader(isSent ? '🧩 Crear oraciones' : '✏️ Crucigramas',
+      L.flag + ' ' + L.name + ' · Toque un tema', L.flag,
+      function () { renderLang(lang); });
+    var s = stack();
+    s.appendChild(el('p', 'lead center', isSent
+      ? 'Primero la palabra que falta, luego armar la oración y al final las más completas. Su avance se guarda solo.'
+      : 'Solo toque la respuesta correcta. Sin teclado y sin prisas.'));
+    L.themes.forEach(function (theme) {
+      var right = el('span', 'arrow', '➜'), desc;
+      if (isSent) {
+        var total = sentenceList(lang, theme).length;
+        var saved = sentenceSaved(lang, theme.id);
+        desc = total + ' oraciones';
+        if (saved >= total && total) right = el('span', 'done-mark', '✓ Listo');
+        else if (saved > 0) right = el('span', 'saved-mark', '▶ Va en la ' + (saved + 1) + ' de ' + total);
+      } else {
+        desc = 'Crucigrama de ' + derivedFor(lang, theme).cross.placements.length + ' palabras';
+      }
+      s.appendChild(pickCard(theme.icon || '📖', theme.title, desc, right, function () {
+        if (isSent) {
+          var t = sentenceList(lang, theme).length;
+          var sv = sentenceSaved(lang, theme.id);
+          renderSentenceTheme(lang, theme.id, sv < t ? sv : 0);
+        } else renderCrossTheme(lang, theme.id, 0);
+      }));
+    });
+    show(s);
+  }
+
+  function themeById(lang, themeId) {
+    var theme = null;
+    DATA[lang].themes.forEach(function (t) { if (t.id === themeId) theme = t; });
+    return theme;
+  }
+
+  function renderSentenceTheme(lang, themeId, idx) {
+    var L = DATA[lang];
+    var theme = themeById(lang, themeId);
+    if (!theme) { renderHome(); return; }
+    var list = sentenceList(lang, theme);
+    setHeader('🧩 Crear oraciones', L.flag + ' ' + L.name + ' · ' + theme.title,
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences'); });
+
+    if (idx >= list.length) {
+      sentenceSave(lang, theme.id, list.length);
+      var done = stack();
+      var card = el('div', 'card celebrate');
+      card.appendChild(el('span', 'party', '🎉'));
+      card.appendChild(el('h2', 'title', '¡Todas las oraciones!'));
+      card.appendChild(el('p', 'lead',
+        'Terminó las ' + list.length + ' oraciones de «' + theme.title + '» en ' + L.name + '. Eso ya es formar frases de verdad.'));
+      done.appendChild(card);
+      done.appendChild(button('btn btn-green', '🧩 Otro tema de oraciones',
+        function () { renderSectionThemes(lang, 'sentences'); }));
+      done.appendChild(button('btn', '↺ Hacerlas otra vez',
+        function () { renderSentenceTheme(lang, themeId, 0); }));
+      done.appendChild(button('btn', '🏠 Inicio', renderHome));
+      show(done);
+      return;
+    }
+
+    idx = Math.max(0, idx);
+    sentenceSave(lang, theme.id, idx); // avance propio, no el de la lección
+    var item = list[idx];
+    var ctx = {
+      lang: lang, L: L, theme: theme,
+      next: function () { stopSpeaking(); renderSentenceTheme(lang, themeId, idx + 1); }
+    };
+    var s = stack();
+    s.appendChild(progressNode(idx + 1, list.length, 'Oración'));
+    if (item.type === 'blank') s.appendChild(blankStep(ctx, item.d, item.seed));
+    else s.appendChild(sentenceStep(ctx, item.d, item.type, item.seed));
+    show(s);
+  }
+
+  function renderCrossTheme(lang, themeId, i) {
+    var L = DATA[lang];
+    var theme = themeById(lang, themeId);
+    if (!theme) { renderHome(); return; }
+    var cross = derivedFor(lang, theme).cross;
+    setHeader('✏️ Crucigramas', L.flag + ' ' + L.name + ' · ' + theme.title,
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross'); });
+
+    if (i >= cross.placements.length) {
+      var done = stack();
+      var card = el('div', 'card celebrate');
+      card.appendChild(el('span', 'party', '🎉'));
+      card.appendChild(el('h2', 'title', '¡Crucigrama completo!'));
+      card.appendChild(el('p', 'lead', 'Así quedó el de «' + theme.title + '»:'));
+      done.appendChild(card);
+      var solvedSet = {};
+      cross.placements.forEach(function (_, pi) { solvedSet[pi] = true; });
+      done.appendChild(crossGridNode(cross, -1, solvedSet));
+      done.appendChild(button('btn btn-green', '✏️ Otro crucigrama',
+        function () { renderSectionThemes(lang, 'cross'); }));
+      done.appendChild(button('btn', '🏠 Inicio', renderHome));
+      show(done);
+      return;
+    }
+
+    var ctx = {
+      lang: lang, L: L, theme: theme,
+      next: function () { stopSpeaking(); renderCrossTheme(lang, themeId, i + 1); }
+    };
+    var s = stack();
+    s.appendChild(crossStep(ctx, i));
     show(s);
   }
 
