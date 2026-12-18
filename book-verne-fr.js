@@ -822,155 +822,329 @@
         }
       },
       {
-        id: 'verne-foret',
-        title: 'Paseo por el fondo del mar',
+        id: 'verne-chasse',
+        title: '4a. Una invitación de caza',
         icon: '🤿',
-        desc: 'Escafandras, bosques bajo el agua y una isla con sorpresas.',
+        desc: 'Capítulo 4, primera mitad (págs. 25 a 30): la carta de Nemo, una cacería en el mar, las escafandras y el paseo por la arena.',
         words: [
+          { w: 'Une invitation', pron: 'Un an-vi-ta-sión', es: 'Una invitación', emoji: '💌', cw: 'INVITATION' },
+          { w: 'La chasse', pron: 'La shas', es: 'La caza, la cacería', emoji: '🏹', cw: 'CHASSE' },
+          { w: 'La viande', pron: 'La viánd', es: 'La carne', emoji: '🥩', cw: 'VIANDE' },
+          { w: 'Un fusil', pron: 'An fu-sí', es: 'Un fusil', emoji: '🎯', cw: 'FUSIL' },
+          { w: "L'air", pron: 'Ler', es: 'El aire', emoji: '💨', cw: 'AIR' },
           { w: 'Le scaphandre', pron: 'Le sca-fándr', es: 'La escafandra', emoji: '🤿', cw: 'SCAPHANDRE' },
-          { w: 'Le poisson', pron: 'Le pua-són', es: 'El pez', emoji: '🐟', cw: 'POISSON' },
-          { w: 'La forêt', pron: 'La fo-ré', es: 'El bosque', emoji: '🌳', cw: 'FORÊT' },
-          { w: 'Le corail', pron: 'Le co-rái', es: 'El coral', emoji: '🪸', cw: 'CORAIL' },
-          { w: 'Marcher', pron: 'Mar-shé', es: 'Caminar', emoji: '🚶', cw: 'MARCHER' },
-          { w: "L'île", pron: 'Lil', es: 'La isla', emoji: '🏝️', cw: 'ÎLE' },
-          { w: 'Respirer', pron: 'Res-pi-ré', es: 'Respirar', emoji: '🫁', cw: 'RESPIRER' },
-          { w: 'La lumière', pron: 'La lu-miér', es: 'La luz', emoji: '💡', cw: 'LUMIÈRE' }
+          { w: 'Le sable', pron: 'Le sabl', es: 'La arena', emoji: '🏖️', cw: 'SABLE' },
+          { w: 'Les algues', pron: 'Le zalg', es: 'Las algas', emoji: '🌿', cw: 'ALGUES' }
         ],
         reading: {
-          title: 'Un paseo bajo el mar',
-          fr: "Le capitaine Nemo invite le professeur et Conseil. Ils mettent un scaphandre. Ils marchent sous la mer, dans une forêt d'algues. Il y a des poissons et du corail. C'est un monde silencieux et très beau.",
-          es: 'El capitán Nemo invita al profesor y a Conseil. Se ponen una escafandra. Caminan bajo el mar, en un bosque de algas. Hay peces y coral. Es un mundo silencioso y muy bonito.',
+          title: 'Una invitación',
+          fr: "Un jour, le professeur trouve une lettre dans sa cabine. Le capitaine Nemo l'invite à une chasse. Ned est content : il veut manger de la viande, pas du poisson ! Mais la chasse est dans la mer, à pied. Le capitaine explique : avec une provision d'air, on peut marcher sous l'eau pendant neuf ou dix heures. Les hommes mettent un scaphandre et prennent un fusil. Puis ils marchent sur le sable, au fond de la mer, au milieu des poissons et des algues.",
+          es: 'Un día, el profesor encuentra una carta en su camarote. El capitán Nemo lo invita a una cacería. Ned está contento: ¡quiere comer carne, no pescado! Pero la cacería es en el mar, a pie. El capitán explica: con una reserva de aire, se puede caminar bajo el agua nueve o diez horas. Los hombres se ponen una escafandra y toman un fusil. Luego caminan sobre la arena, en el fondo del mar, entre peces y algas.',
           questions: [
             {
-              q: '¿Qué se ponen para caminar bajo el mar?',
-              options: ['Un sombrero', 'Una escafandra', 'Un abrigo'],
-              answer: 'Una escafandra'
+              q: '¿Qué encuentra el profesor en su camarote?',
+              options: ['Una carta', 'Un regalo', 'Un mapa'],
+              answer: 'Una carta'
             },
             {
-              q: '¿Qué hay en el bosque?',
-              options: ['Peces y coral', 'Árboles de manzanas', 'Casas'],
-              answer: 'Peces y coral'
+              q: '¿Por qué está contento Ned?',
+              options: ['Quiere irse a su casa', 'Quiere comer carne y no pescado', 'Quiere dormir'],
+              answer: 'Quiere comer carne y no pescado'
             },
             {
-              q: '¿Cómo es ese mundo?',
-              options: ['Ruidoso y feo', 'Oscuro y triste', 'Silencioso y muy bonito'],
-              answer: 'Silencioso y muy bonito'
+              q: '¿Dónde es la cacería?',
+              options: ['En una isla', 'En un bosque de tierra firme', 'En el fondo del mar'],
+              answer: 'En el fondo del mar'
+            },
+            {
+              q: '¿Cuántas horas pueden caminar bajo el agua?',
+              options: ['Una hora', 'Nueve o diez horas', 'Dos días'],
+              answer: 'Nueve o diez horas'
+            },
+            {
+              q: '¿Sobre qué caminan?',
+              options: ['Sobre arena', 'Sobre hielo', 'Sobre piedras'],
+              answer: 'Sobre arena'
             }
           ]
         },
         blank: {
-          before: 'Avec le ',
-          after: ', on respire sous la mer.',
-          options: ['scaphandre', 'salon', 'bateau'],
-          answer: 'scaphandre',
-          es: 'Con la escafandra se respira bajo el mar.',
-          pron: 'A-véc le sca-fándr, on res-pír su la mer'
+          before: 'Ned veut manger de la ',
+          after: '.',
+          options: ['viande', 'chasse', 'sable'],
+          answer: 'viande',
+          es: 'Ned quiere comer carne.',
+          pron: 'Ned ve man-yé de la viánd'
         },
         build: {
-          es: 'Caminamos en un bosque bajo el mar.',
-          target: 'Nous marchons dans une forêt sous la mer.',
-          words: ['Nous', 'marchons', 'dans', 'une', 'forêt', 'sous', 'la', 'mer.'],
-          distractors: ['glace', 'harpon'],
-          pron: 'Nu mar-shón dan zun fo-ré su la mer'
+          es: 'El capitán invita al profesor.',
+          target: 'Le capitaine invite le professeur.',
+          words: ['Le', 'capitaine', 'invite', 'le', 'professeur.'],
+          distractors: ['perle', 'glace'],
+          pron: 'Le ca-pi-tén an-vít le pro-fe-sér'
         },
         complex: {
-          es: 'Los peces son de todos los colores y el coral es muy bonito.',
-          target: 'Les poissons sont de toutes les couleurs et le corail est très beau.',
-          words: ['Les', 'poissons', 'sont', 'de', 'toutes', 'les', 'couleurs', 'et', 'le', 'corail', 'est', 'très', 'beau.'],
-          distractors: ['glace', 'capitaine'],
-          pron: 'Le pua-són son de tut le cu-lér e le co-rái e tre bo',
-          tip: '«Très beau» (tre bo) = muy bonito. «Beau» va con palabras masculinas; con las femeninas se dice «belle» (bel).'
+          es: 'Con el aire de la escafandra se puede caminar bajo el agua.',
+          target: "Avec l'air du scaphandre, on peut marcher sous l'eau.",
+          words: ['Avec', "l'air", 'du', 'scaphandre,', 'on', 'peut', 'marcher', 'sous', "l'eau."],
+          distractors: ['perle', 'glace'],
+          pron: 'A-véc ler du sca-fándr, on pe mar-shé su lo',
+          tip: '«On peut» (on pe) = se puede. Le sirve mucho de viaje: «On peut payer par carte ?» (on pe pe-ié par cart) = ¿se puede pagar con tarjeta?'
         },
         conversation: {
-          title: 'Bajo el agua, con Conseil',
+          title: 'La carta de Nemo, con Ned',
           turns: [
             {
-              other: 'Monsieur, regardez ces poissons !',
-              otherEs: 'Señor, ¡mire esos peces!',
-              otherPron: 'Me-sié, re-gar-dé se pua-són!',
+              other: "Une lettre ? Qu'est-ce qu'elle dit, monsieur ?",
+              otherEs: '¿Una carta? ¿Qué dice, señor?',
+              otherPron: 'Un letr? Kes kel di, me-sié?',
               options: [
-                { t: 'Oui, ils sont magnifiques, Conseil !', es: 'Sí, ¡son magníficos, Conseil!' },
-                { t: "L'addition, s'il vous plaît.", es: 'La cuenta, por favor.' },
-                { t: 'Je pars demain en train.', es: 'Me voy mañana en tren.' }
+                { t: 'Le capitaine nous invite à une chasse.', es: 'El capitán nos invita a una cacería.' },
+                { t: 'La boulangerie est fermée.', es: 'La panadería está cerrada.' },
+                { t: 'Il est midi.', es: 'Es mediodía.' }
               ],
-              answer: 'Oui, ils sont magnifiques, Conseil !'
+              answer: 'Le capitaine nous invite à une chasse.'
             },
             {
-              other: "On peut respirer ici, c'est incroyable !",
-              otherEs: '¡Se puede respirar aquí, es increíble!',
-              otherPron: 'On pe res-pi-ré i-sí, se tan-cruá-iabl!',
+              other: 'Super ! Je veux manger de la viande.',
+              otherEs: '¡Qué bien! Quiero comer carne.',
+              otherPron: 'Su-pér! Ye ve man-yé de la viánd.',
               options: [
-                { t: 'Il fait froid à Paris.', es: 'Hace frío en París.' },
-                { t: 'Oui, grâce au scaphandre.', es: 'Sí, gracias a la escafandra.' },
-                { t: 'Une table pour deux, merci.', es: 'Una mesa para dos, gracias.' }
+                { t: 'Un aller simple pour Lyon.', es: 'Un boleto sencillo a Lyon.' },
+                { t: 'Mais Ned, la chasse est dans la mer !', es: '¡Pero Ned, la cacería es en el mar!' },
+                { t: "J'ai froid aux pieds.", es: 'Tengo frío en los pies.' }
               ],
-              answer: 'Oui, grâce au scaphandre.'
+              answer: 'Mais Ned, la chasse est dans la mer !'
             },
             {
-              other: 'Le capitaine nous appelle. On rentre ?',
-              otherEs: 'El capitán nos llama. ¿Regresamos?',
-              otherPron: 'Le ca-pi-tén nu za-pél. On rantr?',
+              other: 'Dans la mer ? Avec ce scaphandre ? Il est très lourd !',
+              otherEs: '¿En el mar? ¿Con esta escafandra? ¡Pesa mucho!',
+              otherPron: 'Dan la mer? A-véc se sca-fándr? Il e tre lur!',
               options: [
-                { t: 'Bonne nuit, madame.', es: 'Buenas noches, señora.' },
-                { t: 'Ça coûte combien ?', es: '¿Cuánto cuesta?' },
-                { t: 'Oui, on rentre au Nautilus.', es: 'Sí, regresamos al Nautilus.' }
+                { t: "Je voudrais de l'eau.", es: 'Quisiera agua.' },
+                { t: "C'est à droite.", es: 'Es a la derecha.' },
+                { t: "Dans l'eau, il ne pèse plus rien.", es: 'En el agua ya no pesa nada.' }
               ],
-              answer: 'Oui, on rentre au Nautilus.'
+              answer: "Dans l'eau, il ne pèse plus rien."
             }
           ]
         },
-        note: 'En la novela, Nemo invita a Aronnax a cazar en un bosque submarino cerca de la isla Crespo, con escafandras y armas eléctricas. Más tarde el Nautilus queda varado cerca de Nueva Guinea y los habitantes de una isla intentan subir: Nemo los aleja con una descarga eléctrica en la escalera, sin hacerles daño grave.',
+        note: 'La nota al pie explica «le scaphandre» (le sca-fándr): un casco y un traje para respirar bajo el agua. El fusil del capitán es un «fusil à vent» (fu-sí a ván), de aire y no de pólvora. Y fíjese en las fechas de la carta: «le 16 novembre», «le 17 novembre». En francés se dice el número normal, igual que en español; solo el día primero es distinto: «le premier» (le pre-mié).',
         extra: {
           blanks: [
             {
-              before: 'Il y a beaucoup de ',
-              after: ' dans la mer.',
-              options: ['poissons', 'livres', 'trains'],
-              answer: 'poissons',
-              es: 'Hay muchos peces en el mar.',
-              pron: 'Il i a bo-cú de pua-són dan la mer'
+              before: 'Ils marchent sur le ',
+              after: ' au fond de la mer.',
+              options: ['sable', 'fusil', 'air'],
+              answer: 'sable',
+              es: 'Caminan sobre la arena en el fondo del mar.',
+              pron: 'Il marsh sur le sabl o fon de la mer'
             },
             {
-              before: "Le Nautilus s'arrête près d'une ",
+              before: 'Chaque homme prend un ',
               after: '.',
-              options: ['île', 'gare', 'chambre'],
-              answer: 'île',
-              es: 'El Nautilus se detiene cerca de una isla.',
-              pron: 'Le No-ti-lús sa-rét pre dun il'
+              options: ['fusil', 'sable', 'repas'],
+              answer: 'fusil',
+              es: 'Cada hombre toma un fusil.',
+              pron: 'Shak om pran an fu-sí'
             }
           ],
           builds: [
             {
-              es: 'La luz del submarino es muy fuerte.',
-              target: 'La lumière du sous-marin est très forte.',
-              words: ['La', 'lumière', 'du', 'sous-marin', 'est', 'très', 'forte.'],
+              es: 'Ned ya no quiere pescado.',
+              target: 'Ned ne veut plus de poisson.',
+              words: ['Ned', 'ne', 'veut', 'plus', 'de', 'poisson.'],
               distractors: ['perle', 'glace'],
-              pron: 'La lu-miér du su-ma-rán e tre fort'
+              pron: 'Ned ne ve plu de pua-són'
             },
             {
-              es: 'Conseil camina detrás del profesor.',
-              target: 'Conseil marche derrière le professeur.',
-              words: ['Conseil', 'marche', 'derrière', 'le', 'professeur.'],
-              distractors: ['poulpe', 'glace'],
-              pron: 'Con-séi marsh de-riér le pro-fe-sér'
+              es: 'Caminamos en el fondo del mar.',
+              target: 'Nous marchons au fond de la mer.',
+              words: ['Nous', 'marchons', 'au', 'fond', 'de', 'la', 'mer.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Nu mar-shón o fon de la mer'
             }
           ],
           complexes: [
             {
-              es: 'No hablamos bajo el agua, pero nos entendemos con las manos.',
-              target: "On ne parle pas sous l'eau, mais on se comprend avec les mains.",
-              words: ['On', 'ne', 'parle', 'pas', 'sous', "l'eau,", 'mais', 'on', 'se', 'comprend', 'avec', 'les', 'mains.'],
-              distractors: ['harpon', 'glace'],
-              pron: 'On ne parl pa su lo, me on se com-prán a-véc le man',
-              tip: '«Sous l’eau» (su lo) = bajo el agua. «On» aquí quiere decir «nosotros».'
+              es: 'En la mañana, el capitán y el profesor desayunan juntos.',
+              target: 'Le matin, le capitaine et le professeur prennent le petit déjeuner ensemble.',
+              words: ['Le', 'matin,', 'le', 'capitaine', 'et', 'le', 'professeur', 'prennent', 'le', 'petit', 'déjeuner', 'ensemble.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Le ma-tán, le ca-pi-tén e le pro-fe-sér pren le pe-tí de-ye-né an-sámbl',
+              tip: '«Le petit déjeuner» (le pe-tí de-ye-né) = el desayuno. En el hotel le sirve preguntar: «Le petit déjeuner est à quelle heure ?» = ¿a qué hora es el desayuno?'
             },
             {
-              es: 'Después del paseo estamos cansados, pero muy contentos.',
-              target: 'Après la promenade, nous sommes fatigués mais très contents.',
-              words: ['Après', 'la', 'promenade,', 'nous', 'sommes', 'fatigués', 'mais', 'très', 'contents.'],
-              distractors: ['harpon', 'pôle'],
-              pron: 'A-pré la prom-nád, nu som fa-ti-gué me tre con-tán',
-              tip: '«Fatigué» (fa-ti-gué) = cansado. Útil también al final de un día de viaje.'
+              es: 'Bajo el agua, la escafandra ya no pesa nada.',
+              target: "Sous l'eau, le scaphandre ne pèse plus rien.",
+              words: ['Sous', "l'eau,", 'le', 'scaphandre', 'ne', 'pèse', 'plus', 'rien.'],
+              distractors: ['perle', 'requin'],
+              pron: 'Su lo, le sca-fándr ne pes plu rián',
+              tip: '«Ne… plus» (ne… plu) = ya no. «Il ne pleut plus» (il ne ple plu) = ya no llueve.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'verne-foret',
+        title: '4b. El bosque, la araña y los tiburones',
+        icon: '🌿',
+        desc: 'Capítulo 4, segunda mitad (págs. 30 a 32): el bosque de plantas marinas, la siesta, la araña de mar, la nutria y dos tiburones.',
+        words: [
+          { w: 'La forêt', pron: 'La fo-ré', es: 'El bosque', emoji: '🌳', cw: 'FORÊT' },
+          { w: 'Une plante', pron: 'Un plant', es: 'Una planta', emoji: '🪴', cw: 'PLANTE' },
+          { w: 'Se reposer', pron: 'Se re-po-sé', es: 'Descansar', emoji: '😌', cw: 'REPOSER' },
+          { w: 'Une araignée de mer', pron: 'Un a-re-ñé de mer', es: 'Una araña de mar (cangrejo de patas largas)', emoji: '🕷️', cw: 'ARAIGNÉE' },
+          { w: 'Une loutre de mer', pron: 'Un lutr de mer', es: 'Una nutria de mar', emoji: '🦦', cw: 'LOUTRE' },
+          { w: 'Un requin', pron: 'An re-kán', es: 'Un tiburón', emoji: '🦈', cw: 'REQUIN' },
+          { w: 'Se coucher', pron: 'Se cu-shé', es: 'Acostarse', emoji: '🛌', cw: 'COUCHER' },
+          { w: 'Le dîner', pron: 'Le di-né', es: 'La cena', emoji: '🍲', cw: 'DÎNER' }
+        ],
+        reading: {
+          title: 'El bosque bajo el mar',
+          fr: "Les hommes arrivent dans une forêt de plantes marines. À une heure, le capitaine dit : on se repose. Ils se couchent sur le sable et le professeur dort un peu. Quand il ouvre les yeux, il voit une énorme araignée de mer ! Un marin la tue avec son fusil. Sur le chemin du retour, le capitaine chasse une belle loutre de mer. Tout à coup, deux requins passent au-dessus d'eux. Les hommes se couchent par terre. Heureusement, les requins voient mal : ils passent sans les voir. Le soir, au Nautilus, ils dînent et ils vont dormir.",
+          es: 'Los hombres llegan a un bosque de plantas marinas. A la una, el capitán dice: vamos a descansar. Se acuestan sobre la arena y el profesor duerme un poco. Cuando abre los ojos, ¡ve una enorme araña de mar! Un marinero la mata con su fusil. En el camino de regreso, el capitán caza una bonita nutria de mar. De repente, dos tiburones pasan por encima de ellos. Los hombres se acuestan en el suelo. Por suerte, los tiburones ven mal: pasan sin verlos. En la noche, en el Nautilus, cenan y se van a dormir.',
+          questions: [
+            {
+              q: '¿Qué hacen a la una?',
+              options: ['Comen', 'Descansan sobre la arena', 'Regresan al barco'],
+              answer: 'Descansan sobre la arena'
+            },
+            {
+              q: '¿Qué ve el profesor al abrir los ojos?',
+              options: ['Una enorme araña de mar', 'Un tiburón', 'Un pulpo'],
+              answer: 'Una enorme araña de mar'
+            },
+            {
+              q: '¿Qué caza el capitán de regreso?',
+              options: ['Un pez espada', 'Una tortuga', 'Una nutria de mar'],
+              answer: 'Una nutria de mar'
+            },
+            {
+              q: '¿Qué hacen cuando pasan los tiburones?',
+              options: ['Corren', 'Se acuestan en el suelo', 'Les disparan'],
+              answer: 'Se acuestan en el suelo'
+            },
+            {
+              q: '¿Por qué los tiburones no los ven?',
+              options: ['Porque ven mal', 'Porque es de noche', 'Porque están dormidos'],
+              answer: 'Porque ven mal'
+            }
+          ]
+        },
+        blank: {
+          before: 'Une énorme ',
+          after: ' de mer regarde le professeur.',
+          options: ['araignée', 'plante', 'forêt'],
+          answer: 'araignée',
+          es: 'Una enorme araña de mar mira al profesor.',
+          pron: 'Un e-nórm a-re-ñé de mer re-gárd le pro-fe-sér'
+        },
+        build: {
+          es: 'Hay dos tiburones.',
+          target: 'Il y a deux requins.',
+          words: ['Il', 'y', 'a', 'deux', 'requins.'],
+          distractors: ['perle', 'glace'],
+          pron: 'Il ia de re-kán'
+        },
+        complex: {
+          es: 'Por suerte, los tiburones ven mal y pasan sin vernos.',
+          target: 'Heureusement, les requins voient mal et ils passent sans nous voir.',
+          words: ['Heureusement,', 'les', 'requins', 'voient', 'mal', 'et', 'ils', 'passent', 'sans', 'nous', 'voir.'],
+          distractors: ['perle', 'glace'],
+          pron: 'E-re-se-mán, le re-kán vuá mal e il pas san nu vuar',
+          tip: '«Heureusement» (e-re-se-mán) = por suerte, menos mal. Se usa muchísimo: «Heureusement, il fait beau !» = ¡menos mal que hace buen tiempo!'
+        },
+        conversation: {
+          title: 'En el bosque, con Conseil',
+          turns: [
+            {
+              other: 'Monsieur, regardez cette forêt ! Quelles belles plantes !',
+              otherEs: 'Señor, ¡mire este bosque! ¡Qué plantas tan bonitas!',
+              otherPron: 'Me-sié, re-gar-dé set fo-ré! Kel bel plant!',
+              options: [
+                { t: "Oui, Conseil, c'est magnifique !", es: '¡Sí, Conseil, es magnífico!' },
+                { t: "La gare est loin d'ici.", es: 'La estación está lejos de aquí.' },
+                { t: 'Je prends le menu du jour.', es: 'Quiero el menú del día.' }
+              ],
+              answer: "Oui, Conseil, c'est magnifique !"
+            },
+            {
+              other: 'Attention ! Une araignée de mer, derrière vous !',
+              otherEs: '¡Cuidado! ¡Una araña de mar detrás de usted!',
+              otherPron: 'A-tan-sión! Un a-re-ñé de mer, de-riér vu!',
+              options: [
+                { t: 'Bonne journée !', es: '¡Que tenga buen día!' },
+                { t: 'Au secours ! Elle est énorme !', es: '¡Auxilio! ¡Es enorme!' },
+                { t: "C'est trop cher.", es: 'Es demasiado caro.' }
+              ],
+              answer: 'Au secours ! Elle est énorme !'
+            },
+            {
+              other: "Des requins ! Qu'est-ce qu'on fait ?",
+              otherEs: '¡Tiburones! ¿Qué hacemos?',
+              otherPron: 'De re-kán! Kes kon fe?',
+              options: [
+                { t: 'On va au cinéma.', es: 'Vamos al cine.' },
+                { t: 'Il est neuf heures.', es: 'Son las nueve.' },
+                { t: 'Couchez-vous par terre, vite !', es: '¡Acuéstese en el suelo, rápido!' }
+              ],
+              answer: 'Couchez-vous par terre, vite !'
+            }
+          ]
+        },
+        note: 'Su libro marca con asterisco (*) «araignée de mer», «loutre de mer» y «requin». La araña de mar es un cangrejo de patas muy largas; la nutria de mar, un animal de pelo suave que vive en el agua. Los «tintoréas» del libro son una clase de tiburón. Y las notas al pie explican «la crosse» (la cros), la parte del fusil que se apoya en el hombro; «une masse» (un mas), una cosa enorme sin forma clara, y «vorace» (vo-rás): que come muchísimo.',
+        extra: {
+          blanks: [
+            {
+              before: 'À une heure, les hommes se ',
+              after: ' sur le sable.',
+              options: ['reposent', 'dînent', 'nagent'],
+              answer: 'reposent',
+              es: 'A la una, los hombres descansan sobre la arena.',
+              pron: 'A un ér, le zom se re-pós sur le sabl'
+            },
+            {
+              before: 'Le capitaine chasse une ',
+              after: ' de mer.',
+              options: ['loutre', 'forêt', 'plante'],
+              answer: 'loutre',
+              es: 'El capitán caza una nutria de mar.',
+              pron: 'Le ca-pi-tén shas un lutr de mer'
+            }
+          ],
+          builds: [
+            {
+              es: 'Me acuesto en el suelo.',
+              target: 'Je me couche par terre.',
+              words: ['Je', 'me', 'couche', 'par', 'terre.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Ye me cush par ter'
+            },
+            {
+              es: 'El profesor duerme un poco.',
+              target: 'Le professeur dort un peu.',
+              words: ['Le', 'professeur', 'dort', 'un', 'peu.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Le pro-fe-sér dor an pe'
+            }
+          ],
+          complexes: [
+            {
+              es: 'En la noche cenan bien y se van a dormir muy cansados.',
+              target: 'Le soir, ils dînent bien et ils vont dormir très fatigués.',
+              words: ['Le', 'soir,', 'ils', 'dînent', 'bien', 'et', 'ils', 'vont', 'dormir', 'très', 'fatigués.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Le suár, il din bián e il von dor-mír tre fa-ti-gué',
+              tip: '«Le soir» (le suár) = en la noche. Al llegar a un lugar de noche se saluda con «Bonsoir» (bon-suár) = buenas noches.'
+            },
+            {
+              es: 'En el bosque, las plantas son grandes como árboles.',
+              target: 'Dans la forêt, les plantes sont grandes comme des arbres.',
+              words: ['Dans', 'la', 'forêt,', 'les', 'plantes', 'sont', 'grandes', 'comme', 'des', 'arbres.'],
+              distractors: ['perle', 'glace'],
+              pron: 'Dan la fo-ré, le plant son grand com de zarbr',
+              tip: '«Comme» (com) = como, para comparar: «grand comme une maison» = grande como una casa.'
             }
           ]
         }
