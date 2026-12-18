@@ -224,7 +224,80 @@
   if (hasTTS) {
     try { window.speechSynthesis.getVoices(); } catch (e) { /* nada */ }
   }
+  /* ------------------------- Audio grabado -------------------------
+     Las frases van grabadas con voces neuronales (tools/make-audio.py)
+     en audio/<idioma>/<hash>.mp3; audio-index.js dice cuáles existen.
+     Si una falta o no carga, se usa la voz del celular como antes.
+     El mp3 se pide con fetch (y no directo en <audio>) para que el
+     service worker lo guarde completo y suene también sin internet. */
+  var AUDIO = window.POLIGLOTA_AUDIO || {};
+  var clipSets = {};
+  Object.keys(AUDIO).forEach(function (lang) {
+    var set = {};
+    (AUDIO[lang] || []).forEach(function (h) { set[h] = true; });
+    clipSets[lang] = set;
+  });
+  // FNV-1a de 32 bits sobre UTF-8: el mismo cálculo que tools/make-audio.py.
+  function audioHash(text) {
+    var bytes = unescape(encodeURIComponent(text));
+    var h = 0x811c9dc5;
+    for (var i = 0; i < bytes.length; i++) {
+      h ^= bytes.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function clipUrl(text, code) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var set = clipSets[lang];
+    if (!set || !text) return null;
+    var h = audioHash(text);
+    return set[h] ? 'audio/' + lang + '/' + h + '.mp3' : null;
+  }
+  function hasRecordedAudio(code) {
+    var set = clipSets[(code || '').split('-')[0].toLowerCase()];
+    return !!set && Object.keys(set).length > 0;
+  }
+  var player = null;
+  var playToken = 0;
+  var blobUrls = {};
+  function playClip(url, rate, fallback) {
+    var token = ++playToken;
+    var failed = false;
+    function fail() {
+      if (failed || token !== playToken) return;
+      failed = true;
+      fallback();
+    }
+    function start(src) {
+      if (token !== playToken) return;
+      try {
+        if (!player) player = new Audio();
+        player.pause();
+        player.onerror = fail;
+        player.src = src;
+        player.defaultPlaybackRate = rate;
+        player.playbackRate = rate;
+        player.preservesPitch = true;
+        player.webkitPreservesPitch = true;
+        var pr = player.play();
+        if (pr && pr.catch) pr.catch(fail);
+      } catch (e) { fail(); }
+    }
+    if (blobUrls[url]) { start(blobUrls[url]); return; }
+    if (!window.fetch || !window.URL || !URL.createObjectURL) { start(url); return; }
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('sin audio');
+      return r.blob();
+    }).then(function (blob) {
+      blobUrls[url] = URL.createObjectURL(blob);
+      start(blobUrls[url]);
+    }).catch(fail);
+  }
+
   function stopSpeaking() {
+    playToken++;
+    if (player) { try { player.pause(); } catch (e) { /* nada */ } }
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   }
   /* Elegir la voz más natural del celular para el idioma. Muchos
@@ -266,6 +339,18 @@
     return best;
   }
   function speak(text, code, rate) {
+    if (!text) return;
+    var url = clipUrl(text, code);
+    if (url) {
+      // 0.95 = normal, 0.65 = lento: la grabación ya va pausada, así que
+      // lo normal suena a su velocidad y lo lento un poco más despacio.
+      stopSpeaking();
+      playClip(url, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate); });
+      return;
+    }
+    speakTTS(text, code, rate);
+  }
+  function speakTTS(text, code, rate) {
     if (!hasTTS || !text) return;
     try {
       window.speechSynthesis.cancel();
@@ -314,6 +399,7 @@
   // sabe qué voces hay, espera a que avise y entonces decide.
   function voiceNotice(L) {
     var box = el('div');
+    if (hasRecordedAudio(L.code)) return box; // con audio grabado no hace falta la voz del celular
     function fill() {
       if (box.childNodes.length) return;
       var ok = hasVoiceFor(L.code);
@@ -346,7 +432,7 @@
     return box;
   }
   function audioRow(text, code) {
-    if (!hasTTS) { var none = el('div'); none.hidden = true; return none; }
+    if (!hasTTS && !clipUrl(text, code)) { var none = el('div'); none.hidden = true; return none; }
     var row = el('div', 'btn-row');
     row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { speak(text, code, 0.95); }));
     row.appendChild(button('btn', '🐢 Lento', function () { speak(text, code, 0.65); }));
@@ -772,7 +858,7 @@
     return mount(function (draw) {
       var s = stack();
       s.appendChild(el('p', 'instruction', '👂 Escuche y toque la imagen'));
-      if (hasTTS) {
+      if (hasTTS || clipUrl(word.w, ctx.L.code)) {
         s.appendChild(button('btn btn-primary btn-audio-huge', '🔊 Escuchar la palabra', function () {
           speak(word.w, ctx.L.code, 0.95);
         }));
@@ -1181,7 +1267,7 @@
         (cross.mode === 'grid' ? (placement.dir === 'H' ? ' · va acostada ➜' : ' · va parada ⬇') : '')));
       clue.appendChild(clueText);
       s.appendChild(clue);
-      if (hasTTS) {
+      if (hasTTS || clipUrl(word.w, ctx.L.code)) {
         s.appendChild(button('btn btn-primary', '🔊 Escuchar la palabra', function () {
           speak(word.w, ctx.L.code, 0.95);
         }));

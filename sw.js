@@ -7,7 +7,7 @@
    la persona no se quede mirando una pantalla en blanco. */
 'use strict';
 
-var CACHE = 'poliglota-facil-v2-4';
+var CACHE = 'poliglota-facil-v2-5';
 var FILES = [
   '.',
   'index.html',
@@ -19,6 +19,7 @@ var FILES = [
   'sentences-fr.js',
   'sentences-en.js',
   'sentences-it.js',
+  'audio-index.js',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
