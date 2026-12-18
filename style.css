@@ -475,3 +475,5 @@ button { font: inherit; }
   font-size: .95rem;
   margin: .4rem 0 0;
 }
+
+[hidden] { display: none !important; }
