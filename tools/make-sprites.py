@@ -31,6 +31,10 @@ BATCH_MAX, BATCH_CHARS = 12, 750
 SOLO_TEXTS = {
     'Merci, capitaine. Votre sous-marin est magnifique.',
     'Alors, nous sommes prisonniers ?',
+    # Cadena por compensación verificada con Whisper 2026-12-18 (libro nuevo)
+    'Enchanté ! Je suis le professeur Aronnax.',
+    'Oui, je suis français. Et vous ?',
+    'Oui, je vois une lumière dans la mer !',
 }
 
 
