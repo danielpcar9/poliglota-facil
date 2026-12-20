@@ -15,10 +15,11 @@ La clave va en el encabezado Authorization: Bearer. En la nube de Claude
 la pone el proxy (LUMENON_API_KEY puede quedar vacía); en otra máquina
 exporte LUMENON_API_KEY.
 
-Uso:
+Uso (francés: Sylvie y Ben, ritmo lento y claro):
   python3 tools/lumenon-sprites.py fr \\
     --main-voice kwluiD8dM3kyU2lZqMbf --other-voice chNcgR0wN8kOhhJgnDGM \\
-    --reader other
+    --reader other --speed 0.85 --tag=-F-v3-muy-claro \\
+    --prefix "[speaking very slowly, pronouncing each word clearly]"
 """
 import argparse, json, os, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -130,11 +131,11 @@ def clip(text, voice, model, speed, stability=0.5, prefix='', tag=''):
     return wav, dur, f'{cps:.1f} car/s'
 
 
-def build(lang, role, texts, voice, model, speed, workers, outdir):
+def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5, prefix='', tag=''):
     print(f'{lang}-{role}: {len(texts)} frases con la voz {voice}', flush=True)
     results, warnings = {}, []
     with ThreadPoolExecutor(workers) as ex:
-        futs = {ex.submit(clip, t, voice, model, speed): t for t in texts}
+        futs = {ex.submit(clip, t, voice, model, speed, stability, prefix, tag): t for t in texts}
         for n, f in enumerate(as_completed(futs), 1):
             t = futs[f]
             wav, dur, warn = f.result()
@@ -169,7 +170,15 @@ def build(lang, role, texts, voice, model, speed, workers, outdir):
     if abs(real - pos) > 1.0:
         raise RuntimeError(f'{out}: duración {real:.1f}s y se esperaban {pos:.1f}s')
     print(f'{lang}-{role}: {real:.1f}s, {os.path.getsize(out) / 1e6:.1f} MB', flush=True)
-    return f'audio/{lang}-{role}.mp3', times, warnings
+    # «?v=» con la huella del archivo: el celular nunca mezcla un índice
+    # nuevo con un audio viejo guardado en caché.
+    return versioned(f'audio/{lang}-{role}.mp3', out), times, warnings
+
+
+def versioned(url, path):
+    import hashlib
+    with open(path, 'rb') as f:
+        return url + '?v=' + hashlib.sha1(f.read()).hexdigest()[:8]
 
 
 def load_index():
@@ -199,6 +208,9 @@ def main():
     p.add_argument('--model', default='v3')
     p.add_argument('--speed', type=float, default=1.0)
     p.add_argument('--workers', type=int, default=12)
+    p.add_argument('--stability', type=float, default=0.5)
+    p.add_argument('--prefix', default='', help='indicación de tono al inicio, p. ej. [speaking slowly]')
+    p.add_argument('--tag', default='', help='sufijo de la carpeta de caché (una por estilo)')
     p.add_argument('--only', type=int, default=0, help='solo las primeras N frases (prueba)')
     a = p.parse_args()
 
@@ -223,7 +235,8 @@ def main():
     for role, voice in (('main', a.main_voice), ('other', a.other_voice)):
         outdir = os.path.join(WORK, 'prueba') if a.only else os.path.join(ROOT, 'audio')
         os.makedirs(outdir, exist_ok=True)
-        fname, times, w = build(a.lang, role, groups[role], voice, a.model, a.speed, a.workers, outdir)
+        fname, times, w = build(a.lang, role, groups[role], voice, a.model, a.speed, a.workers, outdir,
+                               a.stability, a.prefix, a.tag)
         idx = len(files)
         files.append(fname)
         for h, (ini, fin) in times.items():
