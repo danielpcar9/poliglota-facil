@@ -499,3 +499,26 @@ button { font: inherit; }
 .pick-book { background: #e3f1f3; border-color: #2a7f8a; }
 .reading-text { font-size: 1.25rem; font-weight: 700; color: var(--navy); line-height: 1.6; margin: 0; }
 .reading-es { font-weight: 600; line-height: 1.5; margin-top: .8rem; }
+
+/* Lector con avatar: el personaje lee y la palabra que dice se marca. */
+.reader-head { display: flex; align-items: center; gap: .9rem; margin-bottom: .9rem; }
+.reader-name strong { display: block; font-size: 1.15rem; color: var(--navy); }
+.avatar { flex: 0 0 auto; line-height: 0; }
+.avatar svg { width: 92px; height: 92px; display: block; }
+.avatar .pf-eyes { transform-box: fill-box; transform-origin: center; animation: pf-blink 4.6s infinite; }
+.avatar.talking svg { animation: pf-bob .5s ease-in-out infinite alternate; }
+@keyframes pf-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes pf-bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+.reader-text .rw { border-radius: .3em; padding: 0 .06em; cursor: pointer; transition: background-color .12s; }
+.reader-text .rw.on {
+  background: var(--amber-light);
+  box-shadow: 0 0 0 2px var(--amber-light);
+  text-decoration: underline;
+  text-decoration-thickness: .16em;
+  text-decoration-color: var(--amber-bright);
+  text-underline-offset: .22em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar .pf-eyes, .avatar.talking svg { animation: none; }
+  .reader-text .rw { transition: none; }
+}
