@@ -267,7 +267,9 @@
     if (!a || !a.clips || !text) return null;
     var c = a.clips[audioHash(text)];
     if (!c || !a.files[c[0]]) return null;
-    return { url: a.files[c[0]], ini: c[1], fin: c[2] };
+    // c[3] (opcional): inicio de cada palabra en segundos, contados desde
+    // el inicio del segmento; sirve para resaltar el texto exacto.
+    return { url: a.files[c[0]], ini: c[1], fin: c[2], words: Array.isArray(c[3]) ? c[3] : null };
   }
   function hasRecordedAudio(code) {
     var a = AUDIO[(code || '').split('-')[0].toLowerCase()];
@@ -387,20 +389,24 @@
     if (voices.length) voiceCache[code] = best; // sin lista aún: no se guarda
     return best;
   }
-  function speak(text, code, rate) {
+  /* speak(texto, idioma, velocidad, sigue): «sigue» es opcional y
+     recibe qué palabra se está diciendo (onWord), qué tan abierta va la
+     boca del avatar (onMouth, de 0 a 1) y cuándo termina (onEnd). */
+  function speak(text, code, rate, follow) {
     if (!text) return;
+    stopSpeaking();
     var clip = clipFor(text, code);
     if (clip) {
       // 0.95 = normal, 0.65 = lento: la grabación ya va pausada, así que
       // lo normal suena a su velocidad y lo lento un poco más despacio.
-      stopSpeaking();
-      playClip(clip, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate); });
+      if (follow) followClip(text, code, clip, follow);
+      playClip(clip, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate, follow); });
       return;
     }
-    speakTTS(text, code, rate);
+    speakTTS(text, code, rate, follow);
   }
-  function speakTTS(text, code, rate) {
-    if (!hasTTS || !text) return;
+  function speakTTS(text, code, rate, follow) {
+    if (!hasTTS || !text) { if (follow) endFollow(); return; }
     try {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
@@ -409,8 +415,142 @@
       u.pitch = 1;
       var voice = bestVoice(code);
       if (voice) u.voice = voice;
+      if (follow) followTTS(text, code, u, follow);
       window.speechSynthesis.speak(u);
     } catch (e) { /* el audio es ayuda, nunca debe tumbar la app */ }
+  }
+
+  /* ------------------------- Seguir la voz -------------------------
+     Para el lector con avatar: saber qué palabra va diciendo la voz.
+     Con audio grabado se mira el tiempo real del reproductor; con la
+     voz del celular, el tiempo desde que empezó (y, si el celular avisa
+     de cada palabra, se re-sincroniza con ese aviso). Si el índice de
+     audio no trae los tiempos de cada palabra, se reparten según las
+     sílabas y las pausas de la puntuación: en frases cortas cuadra bien
+     y en textos largos puede ir una palabra adelante o atrás. */
+  var VOWEL_GROUPS = /[aeiouyàâäéèêëîïôöùûüœæ]+/g;
+  function syllables(word, lang) {
+    var w = word.toLowerCase().replace(/[^a-zà-ÿœæ]/g, '');
+    var m = w.match(VOWEL_GROUPS);
+    var n = m ? m.length : 1;
+    // La «e» final casi no suena en francés ni en inglés (« lettre », « make »).
+    if ((lang === 'fr' || lang === 'en') && n > 1 && /[^aeiouyàâäéèêëîïôöùûü]es?$/.test(w)) n--;
+    return Math.max(1, n);
+  }
+  // Trozos del texto separados por espacios. Un trozo con letras o
+  // números es una palabra (la que se resalta); la puntuación suelta
+  // («:», «»», «!») solo cuenta como pausa.
+  function speechChunks(text, lang) {
+    var out = [], re = /\S+/g, m;
+    while ((m = re.exec(text))) {
+      var t = m[0];
+      var isWord = /[0-9A-Za-zÀ-ÿœŒæÆ]/.test(t);
+      var pause = /[.!?…]["»”)]*$/.test(t) ? 1.6 : /[,;:]["»”)]*$/.test(t) ? 0.9 : 0;
+      out.push({ text: t, at: m.index, word: isWord, syl: isWord ? syllables(t, lang) : 0, pause: pause });
+    }
+    return out;
+  }
+  // Reparte «total» segundos entre las palabras: [[inicio, fin], …].
+  function estimateTimes(chunks, total) {
+    var units = 0;
+    chunks.forEach(function (c) { units += c.syl + c.pause; });
+    var k = total / Math.max(units, 1), t = 0, out = [];
+    chunks.forEach(function (c) {
+      if (c.word) { out.push([t, t + c.syl * k]); t += c.syl * k; }
+      t += c.pause * k;
+    });
+    return out;
+  }
+  function wordSyllables(chunks) {
+    return chunks.filter(function (c) { return c.word; }).map(function (c) { return c.syl; });
+  }
+  var following = null;
+  function endFollow() {
+    var f = following;
+    following = null;
+    if (f) { f.follow.onMouth(0); f.follow.onEnd(); }
+  }
+  // Bucle de dibujo: en cada cuadro pregunta el tiempo (now) y avisa de
+  // la palabra y de la boca. Se detiene si cambia el audio (playToken).
+  function runFollow(f) {
+    if (following && following !== f) following = null; // el anterior se calla sin avisar
+    following = f;
+    var last = -2;
+    var startedAt = Date.now();
+    function frame() {
+      if (following !== f) return;
+      if (f.token !== playToken || f.done() || Date.now() - startedAt > f.maxMs) { endFollow(); return; }
+      var t = f.now();
+      if (t != null) {
+        var i = -1, mouth = 0;
+        for (var j = 0; j < f.times.length && t >= f.times[j][0]; j++) i = j;
+        if (i >= 0 && t < f.times[i][1]) {
+          var w = f.times[i];
+          var ph = (t - w[0]) / Math.max(w[1] - w[0], 0.05) * (f.syl[i] || 1);
+          mouth = Math.abs(Math.sin(Math.PI * ph));
+        }
+        if (i !== last) { last = i; f.follow.onWord(i); }
+        f.follow.onMouth(mouth);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function followClip(text, code, clip, follow) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var chunks = speechChunks(text, lang);
+    var dur = clip.fin - clip.ini;
+    var times;
+    var n = wordSyllables(chunks).length;
+    if (clip.words && clip.words.length === n) {
+      times = clip.words.map(function (st, i) {
+        var next = i + 1 < n ? clip.words[i + 1] : dur;
+        return [st, Math.max(st + 0.05, next - 0.04)];
+      });
+    } else {
+      // El segmento trae un poco de silencio al principio y al final.
+      times = estimateTimes(chunks, Math.max(dur - 0.2, 0.2)).map(function (w) {
+        return [w[0] + 0.08, w[1] + 0.08];
+      });
+    }
+    var started = false;
+    runFollow({
+      token: playToken, follow: follow, times: times, syl: wordSyllables(chunks),
+      maxMs: (dur / 0.75 + 15) * 1000,
+      now: function () {
+        if (!player || playerSrc == null) return null;
+        var t = player.currentTime - clip.ini;
+        if (t < -0.05 || t > dur + 0.3) return null; // aún no llega al segmento
+        if (!player.paused) started = true;
+        return started ? t : null;
+      },
+      done: function () { return started && (player.paused || player.currentTime >= clip.fin); }
+    });
+  }
+  function followTTS(text, code, u, follow) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var chunks = speechChunks(text, lang);
+    // Unas 4.6 sílabas por segundo a velocidad normal (0.95).
+    var units = 0;
+    chunks.forEach(function (c) { units += c.syl + c.pause; });
+    var total = units / (4.6 * (u.rate / 0.95));
+    var times = estimateTimes(chunks, total);
+    var wordAt = chunks.filter(function (c) { return c.word; }).map(function (c) { return c.at; });
+    var t0 = Date.now(), ended = false;
+    u.onstart = function () { t0 = Date.now(); };
+    u.onend = u.onerror = function () { ended = true; };
+    u.onboundary = function (e) {
+      if (e.name && e.name !== 'word') return;
+      var i = -1;
+      for (var j = 0; j < wordAt.length && wordAt[j] <= e.charIndex; j++) i = j;
+      if (i >= 0) t0 = Date.now() - times[i][0] * 1000; // re-sincroniza
+    };
+    runFollow({
+      token: playToken, follow: follow, times: times, syl: wordSyllables(chunks),
+      maxMs: (total * 2 + 6) * 1000,
+      now: function () { return (Date.now() - t0) / 1000; },
+      done: function () { return ended; }
+    });
   }
   /* ¿Tiene el celular una voz para este idioma? null = todavía no se
      sabe (algunos navegadores cargan la lista de voces un poco después). */
