@@ -267,7 +267,9 @@
     if (!a || !a.clips || !text) return null;
     var c = a.clips[audioHash(text)];
     if (!c || !a.files[c[0]]) return null;
-    return { url: a.files[c[0]], ini: c[1], fin: c[2] };
+    // c[3] (opcional): inicio de cada palabra en segundos, contados desde
+    // el inicio del segmento; sirve para resaltar el texto exacto.
+    return { url: a.files[c[0]], ini: c[1], fin: c[2], words: Array.isArray(c[3]) ? c[3] : null };
   }
   function hasRecordedAudio(code) {
     var a = AUDIO[(code || '').split('-')[0].toLowerCase()];
@@ -387,20 +389,24 @@
     if (voices.length) voiceCache[code] = best; // sin lista aún: no se guarda
     return best;
   }
-  function speak(text, code, rate) {
+  /* speak(texto, idioma, velocidad, sigue): «sigue» es opcional y
+     recibe qué palabra se está diciendo (onWord), qué tan abierta va la
+     boca del avatar (onMouth, de 0 a 1) y cuándo termina (onEnd). */
+  function speak(text, code, rate, follow) {
     if (!text) return;
+    stopSpeaking();
     var clip = clipFor(text, code);
     if (clip) {
       // 0.95 = normal, 0.65 = lento: la grabación ya va pausada, así que
       // lo normal suena a su velocidad y lo lento un poco más despacio.
-      stopSpeaking();
-      playClip(clip, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate); });
+      playClip(clip, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(text, code, rate, follow); });
+      if (follow) followClip(text, code, clip, follow); // después: playClip cambia playToken
       return;
     }
-    speakTTS(text, code, rate);
+    speakTTS(text, code, rate, follow);
   }
-  function speakTTS(text, code, rate) {
-    if (!hasTTS || !text) return;
+  function speakTTS(text, code, rate, follow) {
+    if (!hasTTS || !text) { if (follow) endFollow(); return; }
     try {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
@@ -409,8 +415,145 @@
       u.pitch = 1;
       var voice = bestVoice(code);
       if (voice) u.voice = voice;
+      if (follow) followTTS(text, code, u, follow);
       window.speechSynthesis.speak(u);
     } catch (e) { /* el audio es ayuda, nunca debe tumbar la app */ }
+  }
+
+  /* ------------------------- Seguir la voz -------------------------
+     Para el lector con avatar: saber qué palabra va diciendo la voz.
+     Con audio grabado se mira el tiempo real del reproductor; con la
+     voz del celular, el tiempo desde que empezó (y, si el celular avisa
+     de cada palabra, se re-sincroniza con ese aviso). Si el índice de
+     audio no trae los tiempos de cada palabra, se reparten según las
+     sílabas y las pausas de la puntuación: en frases cortas cuadra bien
+     y en textos largos puede ir una palabra adelante o atrás. */
+  var VOWEL_GROUPS = /[aeiouyàâäéèêëîïôöùûüœæ]+/g;
+  function syllables(word, lang) {
+    // Las cifras se dicen largas: «1866» = «mille huit cent soixante-six».
+    var digits = (word.match(/[0-9]/g) || []).length;
+    if (digits) return Math.max(1, Math.round(digits * 1.5));
+    var w = word.toLowerCase().replace(/[^a-zà-ÿœæ]/g, '');
+    var m = w.match(VOWEL_GROUPS);
+    var n = m ? m.length : 1;
+    // La «e» final casi no suena en francés ni en inglés (« lettre », « make »).
+    if ((lang === 'fr' || lang === 'en') && n > 1 && /[^aeiouyàâäéèêëîïôöùûü]es?$/.test(w)) n--;
+    return Math.max(1, n);
+  }
+  // Trozos del texto separados por espacios. Un trozo con letras o
+  // números es una palabra (la que se resalta); la puntuación suelta
+  // («:», «»», «!») solo cuenta como pausa.
+  function speechChunks(text, lang) {
+    var out = [], re = /\S+/g, m;
+    while ((m = re.exec(text))) {
+      var t = m[0];
+      var isWord = /[0-9A-Za-zÀ-ÿœŒæÆ]/.test(t);
+      var pause = /[.!?…]["»”)]*$/.test(t) ? 1.6 : /[,;:]["»”)]*$/.test(t) ? 0.9 : 0;
+      out.push({ text: t, at: m.index, word: isWord, syl: isWord ? syllables(t, lang) : 0, pause: pause });
+    }
+    return out;
+  }
+  // Reparte «total» segundos entre las palabras: [[inicio, fin], …].
+  function estimateTimes(chunks, total) {
+    var units = 0;
+    chunks.forEach(function (c) { units += c.syl + c.pause; });
+    var k = total / Math.max(units, 1), t = 0, out = [];
+    chunks.forEach(function (c) {
+      if (c.word) { out.push([t, t + c.syl * k]); t += c.syl * k; }
+      t += c.pause * k;
+    });
+    return out;
+  }
+  function wordSyllables(chunks) {
+    return chunks.filter(function (c) { return c.word; }).map(function (c) { return c.syl; });
+  }
+  var following = null;
+  function endFollow() {
+    var f = following;
+    following = null;
+    if (f) { f.follow.onMouth(0); f.follow.onEnd(); }
+  }
+  // Bucle de dibujo: en cada cuadro pregunta el tiempo (now) y avisa de
+  // la palabra y de la boca. Se detiene si cambia el audio (playToken).
+  function runFollow(f) {
+    if (following && following !== f) following = null; // el anterior se calla sin avisar
+    following = f;
+    var last = -2;
+    var startedAt = Date.now();
+    function frame() {
+      if (following !== f) return;
+      if (f.token !== playToken || f.done() || Date.now() - startedAt > f.maxMs) { endFollow(); return; }
+      var t = f.now();
+      if (t != null) {
+        var i = -1, mouth = 0;
+        for (var j = 0; j < f.times.length && t >= f.times[j][0]; j++) i = j;
+        if (i >= 0 && t < f.times[i][1]) {
+          var w = f.times[i];
+          var ph = (t - w[0]) / Math.max(w[1] - w[0], 0.05) * (f.syl[i] || 1);
+          mouth = Math.abs(Math.sin(Math.PI * ph));
+        }
+        if (i !== last) { last = i; f.follow.onWord(i); }
+        f.follow.onMouth(mouth);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function followClip(text, code, clip, follow) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var chunks = speechChunks(text, lang);
+    var dur = clip.fin - clip.ini;
+    var times;
+    var n = wordSyllables(chunks).length;
+    if (clip.words && clip.words.length === n) {
+      times = clip.words.map(function (st, i) {
+        var next = i + 1 < n ? clip.words[i + 1] : dur;
+        return [st, Math.max(st + 0.05, next - 0.04)];
+      });
+    } else {
+      // El segmento trae un poco de silencio al principio y al final.
+      times = estimateTimes(chunks, Math.max(dur - 0.2, 0.2)).map(function (w) {
+        return [w[0] + 0.08, w[1] + 0.08];
+      });
+    }
+    var started = false;
+    runFollow({
+      token: playToken, follow: follow, times: times, syl: wordSyllables(chunks),
+      maxMs: (dur / 0.75 + 15) * 1000,
+      now: function () {
+        if (!player || playerSrc == null) return null;
+        var t = player.currentTime - clip.ini;
+        if (t < -0.05 || t > dur + 0.3) return null; // aún no llega al segmento
+        if (!player.paused) started = true;
+        return started ? t : null;
+      },
+      done: function () { return started && (player.paused || player.currentTime >= clip.fin); }
+    });
+  }
+  function followTTS(text, code, u, follow) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var chunks = speechChunks(text, lang);
+    // Unas 4.6 sílabas por segundo a velocidad normal (0.95).
+    var units = 0;
+    chunks.forEach(function (c) { units += c.syl + c.pause; });
+    var total = units / (4.6 * (u.rate / 0.95));
+    var times = estimateTimes(chunks, total);
+    var wordAt = chunks.filter(function (c) { return c.word; }).map(function (c) { return c.at; });
+    var t0 = Date.now(), ended = false;
+    u.onstart = function () { t0 = Date.now(); };
+    u.onend = u.onerror = function () { ended = true; };
+    u.onboundary = function (e) {
+      if (e.name && e.name !== 'word') return;
+      var i = -1;
+      for (var j = 0; j < wordAt.length && wordAt[j] <= e.charIndex; j++) i = j;
+      if (i >= 0) t0 = Date.now() - times[i][0] * 1000; // re-sincroniza
+    };
+    runFollow({
+      token: playToken, follow: follow, times: times, syl: wordSyllables(chunks),
+      maxMs: (total * 2 + 6) * 1000,
+      now: function () { return (Date.now() - t0) / 1000; },
+      done: function () { return ended; }
+    });
   }
   /* ¿Tiene el celular una voz para este idioma? null = todavía no se
      sabe (algunos navegadores cargan la lista de voces un poco después). */
@@ -1653,17 +1796,166 @@
 
   // Lectura corta: texto con audio, traducción a pedido y preguntas de
   // comprensión, una por una. Sirve en la lección y suelta.
+  /* ------------------------- Lector con avatar -------------------------
+     Un personaje dibujado lee el texto en voz alta: mueve la boca al
+     ritmo de la voz y la palabra que va diciendo se marca en el texto,
+     como karaoke. Tocar una palabra la dice sola. Todo es local: no
+     necesita internet ni servicios de pago. */
+  var AVATAR_SVG =
+    '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" focusable="false">' +
+    '<defs><clipPath id="pf-av-clip"><circle cx="60" cy="60" r="56.5"/></clipPath>' +
+    '<clipPath id="pf-shirt"><path d="M16 122 C18 100 36 92 60 92 C84 92 102 100 104 122 Z"/></clipPath></defs>' +
+    '<circle cx="60" cy="60" r="58" fill="#e3f1f3" stroke="#2a7f8a" stroke-width="3"/>' +
+    '<g clip-path="url(#pf-av-clip)">' +
+      '<path d="M16 122 C18 100 36 92 60 92 C84 92 102 100 104 122 Z" fill="#fff"/>' +
+      '<g clip-path="url(#pf-shirt)" stroke="#1e3a5f" stroke-width="4">' +
+        '<line x1="0" y1="102" x2="120" y2="102"/><line x1="0" y1="111" x2="120" y2="111"/>' +
+        '<line x1="0" y1="120" x2="120" y2="120"/></g>' +
+      '<rect x="52" y="78" width="16" height="16" fill="#e8b48c"/>' +
+      '<path d="M51 92 L60 102 L69 92 Z" fill="#e8b48c"/>' +
+      '<circle cx="35" cy="62" r="5.5" fill="#f3c9a0"/><circle cx="85" cy="62" r="5.5" fill="#f3c9a0"/>' +
+      '<ellipse cx="60" cy="61" rx="25" ry="27" fill="#f3c9a0"/>' +
+      '<path d="M35 56 C35 44 44 40 60 40 C76 40 85 44 85 56 C81 49 72 46 60 46 C48 46 39 49 35 56 Z" fill="#5b3a24"/>' +
+      '<rect x="34" y="36" width="52" height="9" rx="4" fill="#1e3a5f"/>' +
+      '<ellipse cx="60" cy="34" rx="28" ry="8" fill="#fff" stroke="#1e3a5f" stroke-width="2"/>' +
+      '<circle cx="60" cy="25" r="6" fill="#d33a2c"/>' +
+      '<path d="M44 53 Q50 49.5 55 52.5" stroke="#5b3a24" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M65 52.5 Q70 49.5 76 53" stroke="#5b3a24" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<g class="pf-eyes"><ellipse cx="50" cy="60" rx="3.3" ry="4.2" fill="#1c2b3a"/>' +
+        '<ellipse cx="70" cy="60" rx="3.3" ry="4.2" fill="#1c2b3a"/>' +
+        '<circle cx="51.2" cy="58.6" r="1.1" fill="#fff"/><circle cx="71.2" cy="58.6" r="1.1" fill="#fff"/></g>' +
+      '<path d="M60 62 Q63.5 68 59 70" stroke="#c98b62" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="43" cy="72" r="5" fill="#f19c9c" opacity=".45"/><circle cx="77" cy="72" r="5" fill="#f19c9c" opacity=".45"/>' +
+      '<path class="pf-smile" d="M51 77 Q60 84.5 69 77" stroke="#8a2f2f" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+      '<g class="pf-mouth" transform="translate(60 78) scale(1 0) translate(-60 -78)">' +
+        '<ellipse cx="60" cy="79" rx="8.5" ry="6" fill="#7a1f2b"/>' +
+        '<ellipse cx="60" cy="82.5" rx="4.8" ry="2.2" fill="#e57b7b"/></g>' +
+    '</g></svg>';
+
+  // Estado del lector, aparte del DOM: si la pantalla se vuelve a
+  // pintar (traducción, preguntas) mientras habla, sigue marcando.
+  function readerState() {
+    var st = { cur: -1, tap: -1, mouth: 0, talking: false, spans: [], av: null, mouthEl: null, smileEl: null };
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function mark(i, on) { if (st.spans[i]) st.spans[i].classList.toggle('on', on); }
+    function keepVisible(span) {
+      if (!span || !span.getBoundingClientRect) return;
+      var r = span.getBoundingClientRect();
+      var header = document.getElementById('app-header');
+      var top = header ? header.getBoundingClientRect().bottom : 0;
+      if (r.top < top + 8 || r.bottom > window.innerHeight - 24) {
+        try { span.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
+        catch (e) { span.scrollIntoView(); }
+      }
+    }
+    function paintMouth() {
+      if (!st.mouthEl) return;
+      var m = st.mouth;
+      st.mouthEl.setAttribute('transform', 'translate(60 78) scale(1 ' + m.toFixed(2) + ') translate(-60 -78)');
+      st.smileEl.style.opacity = m > 0.12 ? '0' : '1';
+    }
+    st.attach = function (spans, av) {
+      st.spans = spans;
+      st.av = av;
+      st.mouthEl = av.querySelector('.pf-mouth');
+      st.smileEl = av.querySelector('.pf-smile');
+      mark(st.cur, true);
+      mark(st.tap, true);
+      av.classList.toggle('talking', st.talking);
+      paintMouth();
+    };
+    st.follow = {
+      onWord: function (i) {
+        if (!st.talking) { st.talking = true; if (st.av) st.av.classList.add('talking'); }
+        mark(st.cur, false);
+        st.cur = i;
+        mark(i, true);
+        if (i >= 0) keepVisible(st.spans[i]);
+      },
+      onMouth: function (m) {
+        st.mouth = st.mouth * 0.45 + m * 0.55;
+        if (m === 0 && st.mouth < 0.05) st.mouth = 0;
+        paintMouth();
+      },
+      onEnd: function () {
+        mark(st.cur, false);
+        st.cur = -1;
+        st.talking = false;
+        st.mouth = 0;
+        if (st.av) st.av.classList.remove('talking');
+        paintMouth();
+      }
+    };
+    st.tapWord = function (i, text, code) {
+      st.follow.onEnd();          // si estaba leyendo, se corta la lectura
+      mark(st.tap, false);
+      st.tap = i;
+      mark(i, true);
+      var mine = i;
+      speak(text, code, 0.8, {
+        onWord: function () {}, onMouth: st.follow.onMouth,
+        onEnd: function () { st.follow.onMouth(0); }
+      });
+      setTimeout(function () { if (st.tap === mine) { mark(mine, false); st.tap = -1; } }, 1400);
+    };
+    return st;
+  }
+  function cleanWord(t) {
+    return t.replace(/^[«"“(¿¡]+/, '').replace(/[»"”),.;:!?…]+$/, '');
+  }
+  function readerCard(text, code, who, st, extra) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var card = el('div', 'card reader');
+    var head = el('div', 'reader-head');
+    var av = el('div', 'avatar');
+    av.setAttribute('aria-hidden', 'true');
+    av.innerHTML = AVATAR_SVG;
+    head.appendChild(av);
+    var name = el('div', 'reader-name');
+    name.appendChild(el('strong', null, who));
+    name.appendChild(el('span', 'soft small', 'Toque una palabra para oírla sola.'));
+    head.appendChild(name);
+    card.appendChild(head);
+    var body = el('div', 'reader-body');
+    var p = el('p', 'reading-text reader-text');
+    p.lang = code;
+    var spans = [];
+    speechChunks(text, lang).forEach(function (c, k) {
+      if (k) p.appendChild(document.createTextNode(' '));
+      if (!c.word) { p.appendChild(document.createTextNode(c.text)); return; }
+      var s = el('span', 'rw', c.text);
+      var wi = spans.length;
+      var said = cleanWord(c.text);
+      if (hasTTS || clipFor(said, code)) {
+        s.addEventListener('click', function () { st.tapWord(wi, said, code); });
+      }
+      spans.push(s);
+      p.appendChild(s);
+    });
+    body.appendChild(p);
+    if (extra) body.appendChild(extra);
+    card.appendChild(body);
+    st.attach(spans, av);
+    return card;
+  }
+  function readerButtons(text, code, st) {
+    if (!hasTTS && !clipFor(text, code)) { var none = el('div'); none.hidden = true; return none; }
+    var row = el('div', 'btn-row');
+    row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { speak(text, code, 0.95, st.follow); }));
+    row.appendChild(button('btn', '🐢 Lento', function () { speak(text, code, 0.65, st.follow); }));
+    return row;
+  }
+
   function readingStep(ctx, r) {
     var qi = 0, tried = {}, solved = false, wrong = false, showEs = false;
     var questions = r.questions || [];
+    var rd = readerState();
     return mount(function (draw) {
       var s = stack();
       s.appendChild(el('p', 'instruction', '📖 Lea con calma: ' + r.title));
-      var card = el('div', 'card reading-card');
-      card.appendChild(el('p', 'reading-text', r.fr));
-      if (showEs) card.appendChild(el('p', 'translation reading-es', '🇲🇽 ' + r.es));
-      s.appendChild(card);
-      s.appendChild(audioRow(r.fr, ctx.L.code));
+      var es = showEs ? el('p', 'translation reading-es', '🇲🇽 ' + r.es) : null;
+      s.appendChild(readerCard(r.fr, ctx.L.code, ctx.reader || 'Conseil le lee', rd, es));
+      s.appendChild(readerButtons(r.fr, ctx.L.code, rd));
       if (!showEs) {
         s.appendChild(button('btn', '👀 Ver la traducción', function () { showEs = true; draw(); }));
       }
