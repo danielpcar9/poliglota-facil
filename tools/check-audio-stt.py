@@ -66,7 +66,7 @@ def main():
             w = words(t)
             expected += w
             owner += [n] * len(w)
-        got = words(transcribe(os.path.join(ROOT, fname), a.lang)['text'])
+        got = words(transcribe(os.path.join(ROOT, fname.split('?')[0]), a.lang)['text'])
         sm = difflib.SequenceMatcher(None, expected, got, autojunk=False)
         hit = [0] * len(clips)
         for blk in sm.get_matching_blocks():
