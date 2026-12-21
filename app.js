@@ -1221,6 +1221,21 @@
     head.appendChild(el('p', 'soft', c.artist));
     if (c.version) head.appendChild(el('p', 'soft small', c.version));
     s.appendChild(head);
+    if (c.video) {
+      // El video se ve aquí mismo (reproductor de YouTube incrustado, sin
+      // cookies). Necesita internet; se carga cuando llega a la pantalla.
+      var vbox = el('div', 'song-video');
+      var fr = document.createElement('iframe');
+      fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.video) + '?rel=0&playsinline=1';
+      fr.title = c.title + ' — ' + (c.version || c.artist);
+      fr.loading = 'lazy';
+      fr.allow = 'encrypted-media; picture-in-picture; fullscreen';
+      fr.setAttribute('allowfullscreen', '');
+      fr.referrerPolicy = 'strict-origin-when-cross-origin';
+      vbox.appendChild(fr);
+      s.appendChild(vbox);
+      s.appendChild(el('p', 'footer-note', '▶️ Toque el video para escucharla. Necesita internet.'));
+    }
     s.appendChild(el('div', 'tip-card', '💡 ' + c.note));
     s.appendChild(el('h2', 'title', '🔑 Palabras de la canción'));
     s.appendChild(el('p', 'footer-note', 'Toque una palabra para oírla.'));
