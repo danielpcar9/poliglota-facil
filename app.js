@@ -428,6 +428,40 @@
       window.speechSynthesis.speak(u);
     } catch (e) { /* el audio es ayuda, nunca debe tumbar la app */ }
   }
+  /* Pausa del lector. pauseSpeaking() calla la voz y devuelve en qué
+     segundo iba la grabación (null si era la voz del celular).
+     speakFrom() sigue desde ahí: con grabación, desde ese segundo; con
+     la voz del celular, desde la palabra «fromWord» (la voz del celular
+     no sabe pausar bien en Android, así que vuelve a empezar desde esa
+     palabra y el resaltado se corre para que cuadre). */
+  function pauseSpeaking() {
+    var at = null;
+    if (player && playerSrc != null && !player.paused) at = player.currentTime;
+    stopSpeaking();
+    return at;
+  }
+  function speakFrom(text, code, rate, follow, fromTime, fromWord) {
+    stopSpeaking();
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var words = speechChunks(text, lang).filter(function (c) { return c.word; });
+    var w = words[fromWord > 0 ? fromWord : 0];
+    var offset = w ? fromWord : 0;
+    var rest = w ? text.slice(w.at) : text;
+    var shifted = follow && {
+      onWord: function (i) { follow.onWord(i >= 0 ? i + offset : i); },
+      onMouth: follow.onMouth, onEnd: follow.onEnd
+    };
+    var clip = clipFor(text, code);
+    if (clip) {
+      var from = fromTime != null && fromTime > clip.ini && fromTime < clip.fin
+        ? Math.max(clip.ini, fromTime - 0.15) : clip.ini;
+      var part = { url: clip.url, ini: from, fin: clip.fin, words: clip.words };
+      playClip(part, rate && rate < 0.8 ? 0.75 : 1, function () { speakTTS(rest, code, rate, shifted); });
+      if (follow) followClip(text, code, clip, follow); // el resaltado mira el segundo real
+      return;
+    }
+    speakTTS(rest, code, rate, shifted);
+  }
 
   /* ------------------------- Seguir la voz -------------------------
      Para el lector con avatar: saber qué palabra va diciendo la voz.
@@ -1389,8 +1423,29 @@
     return 34;
   }
 
+  /* Tamaño del cuadrito: el de siempre, pero si la pantalla es angosta
+     (o la letra está en grande) se achica para que quepa la fila entera
+     y el último cuadrito no se salga de la pantalla. */
+  function fitCellSize(cols, extra) {
+    var size = cellSize(cols);
+    var main = document.getElementById('app-main');
+    if (!main || !main.clientWidth) return size;
+    var cs = window.getComputedStyle(main);
+    var avail = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      - 12 /* margen de .cross-scroll */ - (extra || 0);
+    var fit = Math.floor((avail - (cols - 1) * 3) / cols);
+    return Math.max(24, Math.min(size, fit));
+  }
+
   function crossGridNode(cross, current, solvedSet) {
-    var size = cellSize(cross.cols) + 'px';
+    var longest = 0;
+    cross.placements.forEach(function (p) { longest = Math.max(longest, p.cw.length); });
+    var rowNumW = 0;
+    if (cross.mode === 'rows') {
+      var fsz = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+      rowNumW = 1.3 * fsz + 3;
+    }
+    var size = fitCellSize(cross.mode === 'rows' ? longest : cross.cols, rowNumW) + 'px';
 
     if (cross.mode === 'rows') {
       var rowsBox = el('div', 'cross-rows');
@@ -1846,7 +1901,9 @@
   // Estado del lector, aparte del DOM: si la pantalla se vuelve a
   // pintar (traducción, preguntas) mientras habla, sigue marcando.
   function readerState() {
-    var st = { cur: -1, tap: -1, mouth: 0, talking: false, spans: [], av: null, mouthEl: null, smileEl: null };
+    var st = { cur: -1, tap: -1, mouth: 0, talking: false, spans: [], av: null, mouthEl: null, smileEl: null,
+      mode: 'idle', lastWord: 0, rate: 0.95, pausedAt: null, onMode: null };
+    st.setMode = function (m) { st.mode = m; if (st.onMode) st.onMode(); };
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function mark(i, on) { if (st.spans[i]) st.spans[i].classList.toggle('on', on); }
     function keepVisible(span) {
@@ -1881,7 +1938,7 @@
         mark(st.cur, false);
         st.cur = i;
         mark(i, true);
-        if (i >= 0) keepVisible(st.spans[i]);
+        if (i >= 0) { st.lastWord = i; keepVisible(st.spans[i]); }
       },
       onMouth: function (m) {
         st.mouth = st.mouth * 0.45 + m * 0.55;
@@ -1889,8 +1946,11 @@
         paintMouth();
       },
       onEnd: function () {
+        if (st.mode === 'playing') st.setMode('idle');
         mark(st.cur, false);
-        st.cur = -1;
+        // En pausa la palabra donde se quedó sigue marcada, para saber dónde va.
+        st.cur = st.mode === 'paused' ? st.lastWord : -1;
+        mark(st.cur, true);
         st.talking = false;
         st.mouth = 0;
         if (st.av) st.av.classList.remove('talking');
@@ -1951,9 +2011,35 @@
   }
   function readerButtons(text, code, st) {
     if (!hasTTS && !clipFor(text, code)) { var none = el('div'); none.hidden = true; return none; }
-    var row = el('div', 'btn-row');
-    row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { speak(text, code, 0.95, st.follow); }));
-    row.appendChild(button('btn', '🐢 Lento', function () { speak(text, code, 0.65, st.follow); }));
+    var row = el('div', 'btn-row reader-controls');
+    function play(rate) {
+      st.rate = rate; st.lastWord = 0; st.pausedAt = null;
+      st.setMode('playing');
+      speak(text, code, rate, st.follow);
+    }
+    function render() {
+      row.innerHTML = '';
+      // Mientras lee, «Pausar» queda fijo abajo: el texto se va
+      // desplazando y el botón no debe quedarse fuera de la pantalla.
+      row.classList.toggle('reading-now', st.mode === 'playing');
+      if (st.mode === 'playing') {
+        row.appendChild(button('btn btn-primary btn-pause', '⏸ Pausar', function () {
+          st.setMode('paused');
+          st.pausedAt = pauseSpeaking();
+        }));
+      } else if (st.mode === 'paused') {
+        row.appendChild(button('btn btn-primary', '▶️ Seguir leyendo', function () {
+          st.setMode('playing');
+          speakFrom(text, code, st.rate, st.follow, st.pausedAt, st.lastWord);
+        }));
+        row.appendChild(button('btn', '↺ Desde el inicio', function () { play(st.rate); }));
+      } else {
+        row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { play(0.95); }));
+        row.appendChild(button('btn', '🐢 Lento', function () { play(0.65); }));
+      }
+    }
+    st.onMode = render;
+    render();
     return row;
   }
 

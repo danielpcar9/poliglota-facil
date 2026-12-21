@@ -625,3 +625,12 @@ html.fs-3 .pick .desc { margin-top: .1rem; }
 html.fs-3 .btn-next { font-size: 1.05rem; padding-left: .6rem; padding-right: .6rem; }
 .next-bar.inline { position: static; padding-top: .2rem; background: none; }
 .next-bar.inline .btn-next { min-height: 60px; font-size: 1.1rem; animation: none; }
+.reader-controls .btn-pause { grid-column: 1 / -1; }
+.reader-controls.reading-now {
+  position: sticky;
+  bottom: 0;
+  z-index: 11;
+  margin: 0 -.9rem;
+  padding: 1.2rem .9rem calc(.8rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, rgba(250, 246, 240, 0), var(--cream) 1.2rem);
+}
