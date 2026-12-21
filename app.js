@@ -182,7 +182,10 @@
   function setHeader(title, subtitle, badge, back) {
     headerTitle.textContent = title;
     headerSubtitle.textContent = subtitle || '';
-    headerBadge.textContent = badge || '🌍';
+    // El dibujo junto a «A+ Letra» parecía un botón que no hacía nada:
+    // ya no se muestra arriba (cada pantalla lo lleva en su contenido).
+    headerBadge.textContent = '';
+    headerBadge.hidden = true;
     backHandler = back || null;
     backBtn.hidden = !back;
     document.getElementById('app-header').classList.toggle('has-back', !!back);
@@ -234,7 +237,7 @@
   function applyFont() {
     document.documentElement.classList.remove('fs-2', 'fs-3');
     if (fontLevel > 1) document.documentElement.classList.add('fs-' + fontLevel);
-    fontBtn.textContent = fontLevel === 3 ? 'A' : 'A+';
+    fontBtn.textContent = fontLevel === 3 ? 'A Letra' : 'A+ Letra';
     fontBtn.setAttribute('aria-label', fontButtonLabel());
     var homeBtn = document.getElementById('btn-font-home');
     if (homeBtn) homeBtn.textContent = fontButtonLabel();
@@ -947,7 +950,7 @@
     welcome.appendChild(el('h2', 'title', '¡Qué gusto verlo! 👋'));
     welcome.appendChild(el('p', 'lead', progress
       ? 'Puede seguir donde iba o empezar algo nuevo. Usted manda.'
-      : 'Toque el idioma que quiera practicar hoy. Una cosa a la vez, con calma.'));
+      : 'Toque abajo el idioma que quiera practicar.'));
     s.appendChild(welcome);
 
     if (progress) {
@@ -961,16 +964,19 @@
       s.appendChild(resume);
     }
 
-    var reviewLabel = due.length
-      ? '🔁 Repasar — le ' + (due.length === 1 ? 'toca 1 palabra' : 'tocan ' + Math.min(due.length, 15) + ' palabras') + ' hoy'
-      : '🔁 Repasar';
-    s.appendChild(button('btn btn-amber', reviewLabel, renderReview));
-    if (!due.length && entries.length) {
-      s.appendChild(el('p', 'footer-note', 'Hoy no le toca ninguna palabra. Si quiere, puede practicar un ratito igual.'));
+    // La primera vez no hay nada que repasar: ni «Repasar» ni contador,
+    // para que los idiomas se vean sin bajar la pantalla.
+    if (entries.length) {
+      var reviewLabel = due.length
+        ? '🔁 Repasar — le ' + (due.length === 1 ? 'toca 1 palabra' : 'tocan ' + Math.min(due.length, 15) + ' palabras') + ' hoy'
+        : '🔁 Repasar';
+      s.appendChild(button('btn btn-amber', reviewLabel, renderReview));
+      if (!due.length) {
+        s.appendChild(el('p', 'footer-note', 'Hoy no le toca ninguna palabra. Si quiere, puede practicar un ratito igual.'));
+      }
+      s.appendChild(el('div', 'counter-card',
+        '🌱 Palabras que ya sabe: ' + knownCount + (knownCount === 0 ? ' — hoy empezamos' : '')));
     }
-
-    s.appendChild(el('div', 'counter-card',
-      '🌱 Palabras que ya sabe: ' + knownCount + (knownCount === 0 ? ' — hoy empezamos' : '')));
 
     s.appendChild(el('h2', 'title', '¿Qué idioma quiere practicar?'));
     langKeys().forEach(function (key) {
@@ -1008,11 +1014,26 @@
   function renderLang(lang) {
     preloadAudio(lang);
     var L = DATA[lang];
-    setHeader(L.name, 'Toque un tema para empezar', L.flag, renderHome);
+    setHeader(L.flag + ' ' + L.name, 'Toque el botón verde para empezar', L.flag, renderHome);
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress();
     s.appendChild(voiceNotice(L));
+    // Lo primero que ve: un solo botón grande que dice por dónde seguir.
+    var here = progress && progress.lang === lang ? progress.theme : null;
+    var next = here || L.themes.filter(function (t) { return !done[lang + ':' + t.id]; })[0];
+    if (next) {
+      var anyDone = L.themes.some(function (t) { return done[lang + ':' + t.id]; });
+      var startLabel = here ? '▶ Seguir con este tema' : anyDone ? '▶ Siguiente tema' : '▶ Empezar aquí';
+      var startBtn = button('btn btn-huge btn-start', startLabel, function () {
+        renderLesson(lang, next.id, here ? progress.step : 0);
+      });
+      startBtn.appendChild(el('span', 'sub', (next.icon || '📖') + ' ' + next.title +
+        (here ? ' · Paso ' + (progress.step + 1) + ' de ' + progress.total
+              : ' · Tema ' + (L.themes.indexOf(next) + 1) + ' de ' + L.themes.length)));
+      s.appendChild(startBtn);
+      s.appendChild(el('h2', 'title', 'O elija qué practicar'));
+    }
     booksFor(lang).forEach(function (book) {
       var bc = pickCard(book.icon || '📚', 'Su libro: ' + book.title,
         book.author + ' · Lecturas, crucigramas y oraciones de la historia.',
@@ -1215,12 +1236,29 @@
     setHeader(c.title, L.flag + ' ' + L.name + ' · Canciones', c.icon || '🎵',
       function () { renderSongs(lang); });
     var s = stack();
-    var head = el('div', 'card center');
-    head.appendChild(el('p', 'party', c.icon || '🎵'));
-    head.appendChild(el('h3', 'title', c.title));
-    head.appendChild(el('p', 'soft', c.artist));
-    if (c.version) head.appendChild(el('p', 'soft small', c.version));
+    // Encabezado corto: así el video se ve sin bajar la pantalla.
+    var head = el('div', 'song-head');
+    head.appendChild(el('span', 'song-head-icon', c.icon || '🎵'));
+    var ht = el('div');
+    ht.appendChild(el('p', 'song-head-artist', c.artist));
+    if (c.version) ht.appendChild(el('p', 'song-head-version', c.version));
+    head.appendChild(ht);
     s.appendChild(head);
+    if (c.video) {
+      // El video se ve aquí mismo (reproductor de YouTube incrustado, sin
+      // cookies). Necesita internet; se carga cuando llega a la pantalla.
+      var vbox = el('div', 'song-video');
+      var fr = document.createElement('iframe');
+      fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.video) + '?rel=0&playsinline=1';
+      fr.title = c.title + ' — ' + (c.version || c.artist);
+      fr.loading = 'lazy';
+      fr.allow = 'encrypted-media; picture-in-picture; fullscreen';
+      fr.setAttribute('allowfullscreen', '');
+      fr.referrerPolicy = 'strict-origin-when-cross-origin';
+      vbox.appendChild(fr);
+      s.appendChild(vbox);
+      s.appendChild(el('p', 'footer-note', '▶️ Toque el video para escuchar la canción. Necesita internet.'));
+    }
     s.appendChild(el('div', 'tip-card', '💡 ' + c.note));
     s.appendChild(el('h2', 'title', '🔑 Palabras de la canción'));
     s.appendChild(el('p', 'footer-note', 'Toque una palabra para oírla.'));

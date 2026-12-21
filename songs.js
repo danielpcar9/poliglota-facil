@@ -10,7 +10,8 @@
    cada palabra va a tiempo.
 
    «card» es una canción con derechos de autor: no lleva letra, solo sus
-   palabras clave con audio. Todo se queda dentro de la app (no hay
+   palabras clave con audio y, si tiene «video», el video de YouTube
+   dentro de la misma pantalla. Todo se queda dentro de la app (no hay
    enlaces que la saquen a otro lado). */
 (function (g) {
   function L(t, es, pron) { return { t: t, es: es, pron: pron }; }
@@ -102,7 +103,9 @@
           id: 'la-mer', icon: '🌊', title: 'La Mer',
           artist: 'Charles Trenet (1946)',
           version: 'Versión de Tatiana Eva-Marie y Avalon Jazz Band',
-          note: 'La letra completa no viene aquí porque tiene derechos de autor. Aprenda estas palabras con calma y búsquelas la próxima vez que oiga la canción.',
+          // El video de YouTube que escucha el papá; se ve dentro de la app.
+          video: 'a5Za8pKGT2E',
+          note: 'La letra completa no viene aquí porque tiene derechos de autor. Escuche la canción arriba, aprenda estas palabras con calma y búsquelas la próxima vez que la oiga.',
           words: [
             L('la mer', 'el mar', 'la mer'),
             L('danser', 'bailar', 'dan-sé'),
