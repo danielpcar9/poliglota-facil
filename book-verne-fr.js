@@ -299,7 +299,7 @@
               target: 'Ned et le professeur sont amis.',
               words: ['Ned', 'et', 'le', 'professeur', 'sont', 'amis.'],
               distractors: ['glace', 'perle'],
-              pron: 'Ned e le pro-fe-sér son a-mí'
+              pron: 'Ned e le pro-fe-sér son ta-mí'
             },
             {
               es: 'El barco busca al monstruo.',
@@ -396,7 +396,7 @@
           target: "Le monstre n'est pas un animal, c'est un bateau en acier.",
           words: ['Le', 'monstre', "n'est", 'pas', 'un', 'animal,', "c'est", 'un', 'bateau', 'en', 'acier.'],
           distractors: ['perle', 'glace'],
-          pron: 'Le monstr ne pa zan a-ni-mál, se tan ba-tó an a-sié',
+          pron: 'Le monstr ne pa zan na-ni-mál, se tan ba-tó an na-sié',
           tip: 'Para decir de qué está hecha una cosa, el francés usa «en»: «en acier» (an a-sié) = de acero, «en bois» (an buá) = de madera.'
         },
         conversation: {
@@ -487,7 +487,7 @@
               target: 'Le matin, huit hommes arrivent et les font entrer dans le sous-marin.',
               words: ['Le', 'matin,', 'huit', 'hommes', 'arrivent', 'et', 'les', 'font', 'entrer', 'dans', 'le', 'sous-marin.'],
               distractors: ['perle', 'glace'],
-              pron: 'Le ma-tán, ui tom a-rív e le fon an-tré dan le su-ma-rán',
+              pron: 'Le ma-tán, ui tom a-rív e le fon tan-tré dan le su-ma-rán',
               tip: '«Huit» (uit) = ocho. Antes de «hommes» se dice todo junto: «ui tom».'
             }
           ]
@@ -643,7 +643,7 @@
               target: 'Les trois hommes dorment presque vingt-quatre heures.',
               words: ['Les', 'trois', 'hommes', 'dorment', 'presque', 'vingt-quatre', 'heures.'],
               distractors: ['glace', 'perle'],
-              pron: 'Le trua zom dorm presk van-katr ér',
+              pron: 'Le trua zom dorm presk van-ka-trér',
               tip: '«Presque» (presk) = casi. «Vingt-quatre heures» (van-katr ér) = veinticuatro horas, un día entero.'
             },
             {
@@ -668,9 +668,9 @@
           { w: 'La liberté', pron: 'La li-ber-té', es: 'La libertad', emoji: '🕊️', cw: 'LIBERTÉ' },
           { w: 'La bibliothèque', pron: 'La bi-blio-ték', es: 'La biblioteca', emoji: '📚', cw: 'BIBLIOTHÈQUE' },
           { w: 'Un livre', pron: 'An livr', es: 'Un libro', emoji: '📖', cw: 'LIVRE' },
-          { w: 'Un orgue', pron: 'An org', es: 'Un órgano (el instrumento)', emoji: '🎹', cw: 'ORGUE' },
-          { w: 'Un coquillage', pron: 'An co-ki-iásh', es: 'Una concha de mar', emoji: '🐚', cw: 'COQUILLAGE' },
-          { w: 'Le musée', pron: 'Le mu-sé', es: 'El museo', emoji: '🏛️', cw: 'MUSÉE' }
+          { w: 'Un orgue', pron: 'An norg', es: 'Un órgano (el instrumento)', emoji: '🎹', cw: 'ORGUE' },
+          { w: 'Un coquillage', pron: 'An co-ki-yásh', es: 'Una concha de mar', emoji: '🐚', cw: 'COQUILLAGE' },
+          { w: 'Le musée', pron: 'Le mu-zé', es: 'El museo', emoji: '🏛️', cw: 'MUSÉE' }
         ],
         reading: {
           title: 'El capitán Nemo',
@@ -717,7 +717,7 @@
           target: 'Je suis le capitaine Nemo.',
           words: ['Je', 'suis', 'le', 'capitaine', 'Nemo.'],
           distractors: ['perle', 'glace'],
-          pron: 'Ye swi le ca-pi-tén Ne-mó'
+          pron: 'Ye suí le ca-pi-tén Ne-mó'
         },
         complex: {
           es: 'Somos libres en el barco, pero no podemos irnos.',
@@ -774,7 +774,7 @@
               options: ['musée', 'orgue', 'livre'],
               answer: 'musée',
               es: 'El capitán tiene un pequeño museo de conchas.',
-              pron: 'Le ca-pi-tén a an pe-tí mu-sé de co-ki-iásh'
+              pron: 'Le ca-pi-tén a an pe-tí mu-sé de co-ki-yásh'
             },
             {
               before: 'Les trois hommes sont ',
@@ -1052,7 +1052,7 @@
           target: 'Heureusement, les requins voient mal et ils passent sans nous voir.',
           words: ['Heureusement,', 'les', 'requins', 'voient', 'mal', 'et', 'ils', 'passent', 'sans', 'nous', 'voir.'],
           distractors: ['perle', 'glace'],
-          pron: 'E-re-se-mán, le re-kán vuá mal e il pas san nu vuar',
+          pron: 'E-re-ze-mán, le re-kán vuá mal e il pas san nu vuar',
           tip: '«Heureusement» (e-re-se-mán) = por suerte, menos mal. Se usa muchísimo: «Heureusement, il fait beau !» = ¡menos mal que hace buen tiempo!'
         },
         conversation: {
@@ -1315,7 +1315,7 @@
           { w: "L'air", pron: 'Ler', es: 'El aire', emoji: '💨', cw: 'AIR' },
           { w: 'Le drapeau', pron: 'Le dra-pó', es: 'La bandera', emoji: '🏴', cw: 'DRAPEAU' },
           { w: 'Le soleil', pron: 'Le so-léi', es: 'El sol', emoji: '☀️', cw: 'SOLEIL' },
-          { w: 'Creuser', pron: 'Cre-sé', es: 'Excavar', emoji: '⛏️', cw: 'CREUSER' },
+          { w: 'Creuser', pron: 'Cre-zé', es: 'Excavar', emoji: '⛏️', cw: 'CREUSER' },
           { w: "L'eau chaude", pron: 'Lo shod', es: 'El agua caliente', emoji: '♨️', cw: 'CHAUDE' }
         ],
         reading: {
@@ -1434,7 +1434,7 @@
               target: 'Les hommes creusent la glace jour et nuit.',
               words: ['Les', 'hommes', 'creusent', 'la', 'glace', 'jour', 'et', 'nuit.'],
               distractors: ['perle', 'salon'],
-              pron: 'Le zom creus la glas yur e nuí'
+              pron: 'Le zom crez la glas yur e nuí'
             }
           ],
           complexes: [
@@ -1443,7 +1443,7 @@
               target: "Le capitaine utilise de l'eau chaude pour arrêter la glace.",
               words: ['Le', 'capitaine', 'utilise', 'de', "l'eau", 'chaude', 'pour', 'arrêter', 'la', 'glace.'],
               distractors: ['perle', 'requin'],
-              pron: 'Le ca-pi-tén u-ti-lís de lo shod pur a-re-té la glas',
+              pron: 'Le ca-pi-tén u-ti-líz de lo shod pur a-re-té la glas',
               tip: '«Pour» (pur) + verbo = para. Pour arrêter = para detener.'
             },
             {
@@ -1451,7 +1451,7 @@
               target: "Conseil donne son air au professeur parce que c'est un bon ami.",
               words: ['Conseil', 'donne', 'son', 'air', 'au', 'professeur', 'parce', 'que', "c'est", 'un', 'bon', 'ami.'],
               distractors: ['requin', 'salon'],
-              pron: 'Con-séi don son er o pro-fe-sér pars ke se tan bon a-mí',
+              pron: 'Con-séi don son ner o pro-fe-sér pars ke se tan bo-na-mí',
               tip: '«Un bon ami» (an bon a-mí) = un buen amigo. La n de «bon» se une con «ami».'
             }
           ]
