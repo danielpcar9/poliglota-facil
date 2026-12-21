@@ -702,3 +702,8 @@ html.fs-3 .btn-next { font-size: 1.05rem; padding-left: .6rem; padding-right: .6
   box-shadow: var(--shadow);
 }
 .song-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Ficha de canción con derechos: encabezado corto en una fila. */
+.song-head { display: flex; align-items: center; gap: .8rem; }
+.song-head-icon { font-size: 2.4rem; line-height: 1; }
+.song-head-artist { margin: 0; font-weight: 800; color: var(--navy); }
+.song-head-version { margin: .1rem 0 0; color: var(--ink-soft, #4a5568); font-size: .95rem; }
