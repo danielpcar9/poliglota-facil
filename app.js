@@ -290,7 +290,7 @@
     var a = AUDIO[lang];
     if (!a || !window.fetch) return;
     (a.files || []).forEach(function (url) {
-      if (blobUrls[url]) return;
+      if (blobUrls[url] || url.indexOf('-songs.') !== -1) return; // las canciones, al entrar a ellas
       fetch(url).then(function (r) { return r.ok ? r.blob() : null; })
         .then(function (b) { if (b) blobUrls[url] = URL.createObjectURL(b); })
         .catch(function () { /* sin internet: queda la voz del celular */ });
@@ -1034,6 +1034,14 @@
       function () { renderSectionThemes(lang, 'cross'); });
     secCross.className += ' pick-section pick-cross';
     s.appendChild(secCross);
+    if (songsFor(lang)) {
+      var secSongs = pickCard('🎵', 'Aprender con canciones',
+        'Escuche la canción y siga la letra: se va marcando cada palabra.',
+        el('span', 'arrow', '➜'),
+        function () { renderSongs(lang); });
+      secSongs.className += ' pick-section pick-songs';
+      s.appendChild(secSongs);
+    }
 
     s.appendChild(el('h2', 'title', '📖 Temas paso a paso'));
     s.appendChild(el('p', 'footer-note',
@@ -1049,6 +1057,166 @@
         renderLesson(lang, theme.id, isSaved ? progress.step : 0);
       }));
     });
+    show(s);
+  }
+
+  /* ------------------------- Aprender con canciones -------------------------
+     Canciones de dominio público con la letra completa: se escuchan
+     recitadas (la voz no canta) y se va marcando cada palabra, con
+     pausa. Las que tienen derechos de autor («cards») no llevan letra:
+     botón para escucharlas en YouTube y sus palabras clave. */
+
+  var SONGS = window.POLIGLOTA_SONGS || {};
+  function songsFor(lang) {
+    var d = SONGS[lang];
+    return d && ((d.songs || []).length || (d.cards || []).length) ? d : null;
+  }
+  function youtubeLink(query) {
+    var a = el('a', 'btn btn-youtube', '▶️ Escucharla cantada en YouTube');
+    a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+  // El archivo de canciones solo se baja al entrar aquí, no con el idioma.
+  function preloadSongs(lang) {
+    var a = AUDIO[lang];
+    if (!a || !window.fetch) return;
+    (a.files || []).forEach(function (url) {
+      if (url.indexOf('-songs.') === -1 || blobUrls[url]) return;
+      fetch(url).then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (b) { if (b) blobUrls[url] = URL.createObjectURL(b); })
+        .catch(function () { /* sin internet: queda la voz del celular */ });
+    });
+  }
+
+  function renderSongs(lang) {
+    preloadSongs(lang);
+    var L = DATA[lang], d = songsFor(lang);
+    setHeader('🎵 Canciones', L.flag + ' ' + L.name, '🎵', function () { renderLang(lang); });
+    var s = stack();
+    s.appendChild(el('p', 'footer-note',
+      'Toque una canción. La voz la dice despacio y la letra se va marcando; puede pausarla cuando quiera.'));
+    (d.cards || []).forEach(function (c) {
+      var b = pickCard(c.icon || '🎶', c.title, c.artist + ' · Sus palabras clave y el enlace para oírla.',
+        el('span', 'arrow', '➜'), function () { renderSongCard(lang, c.id); });
+      b.className += ' pick-section pick-songs';
+      s.appendChild(b);
+    });
+    (d.songs || []).forEach(function (song) {
+      s.appendChild(pickCard(song.icon || '🎶', song.title, song.desc || '',
+        el('span', 'arrow', '➜'), function () { renderSong(lang, song.id); }));
+    });
+    show(s);
+  }
+
+  // La letra por líneas, con la traducción y la pronunciación debajo
+  // si se piden. Las palabras se numeran igual que speechChunks() sobre
+  // el texto completo, para que el resaltado de la voz caiga en su lugar.
+  function songLyrics(song, code, st, showEs, showPron) {
+    var lang = (code || '').split('-')[0].toLowerCase();
+    var card = el('div', 'card reader song-card');
+    var badge = el('div', 'song-badge', '🎵');
+    badge.setAttribute('aria-hidden', 'true');
+    var head = el('div', 'reader-head');
+    head.appendChild(badge);
+    var name = el('div', 'reader-name');
+    name.appendChild(el('strong', null, 'Siga la letra'));
+    name.appendChild(el('span', 'soft small', 'Toque una palabra para oírla sola.'));
+    head.appendChild(name);
+    card.appendChild(head);
+    var box = el('div', 'reading-text reader-text song-lines');
+    box.lang = code;
+    var spans = [];
+    song.stanzas.forEach(function (stanza) {
+      var sb = el('div', 'song-stanza');
+      stanza.forEach(function (line) {
+        var ln = el('p', 'song-line');
+        speechChunks(line.t, lang).forEach(function (c, k) {
+          if (k) ln.appendChild(document.createTextNode(' '));
+          if (!c.word) { ln.appendChild(document.createTextNode(c.text)); return; }
+          var w = el('span', 'rw', c.text);
+          var wi = spans.length, said = cleanWord(c.text);
+          if (hasTTS || clipFor(said, code)) {
+            w.addEventListener('click', function () { st.tapWord(wi, said, code); });
+          }
+          spans.push(w);
+          ln.appendChild(w);
+        });
+        sb.appendChild(ln);
+        if (showPron && line.pron) sb.appendChild(el('p', 'song-pron', '«' + line.pron + '»'));
+        if (showEs && line.es) sb.appendChild(el('p', 'song-es', '🇲🇽 ' + line.es));
+      });
+      box.appendChild(sb);
+    });
+    card.appendChild(box);
+    st.attach(spans, badge);
+    return card;
+  }
+
+  function renderSong(lang, id) {
+    preloadSongs(lang);
+    var L = DATA[lang], d = songsFor(lang);
+    var song = (d.songs || []).filter(function (x) { return x.id === id; })[0];
+    if (!song) { renderSongs(lang); return; }
+    var text = window.POLIGLOTA_SONG_TEXT(song);
+    setHeader(song.title, L.flag + ' ' + L.name + ' · Canciones', song.icon || '🎵',
+      function () { renderSongs(lang); });
+    var showEs = false, showPron = false;
+    var rd = readerState();
+    show(mount(function (draw) {
+      var s = stack();
+      s.appendChild(el('p', 'instruction', '🎵 Escuche y siga la letra'));
+      s.appendChild(songLyrics(song, L.code, rd, showEs, showPron));
+      s.appendChild(readerButtons(text, L.code, rd));
+      var row = el('div', 'btn-row');
+      row.appendChild(button('btn', showEs ? '🙈 Quitar traducción' : '👀 Ver traducción',
+        function () { showEs = !showEs; draw(); }));
+      row.appendChild(button('btn', showPron ? '🙈 Quitar pronunciación' : '🗣️ Cómo se pronuncia',
+        function () { showPron = !showPron; draw(); }));
+      s.appendChild(row);
+      s.appendChild(youtubeLink(song.listen || song.title));
+      s.appendChild(el('p', 'footer-note',
+        'Aquí la voz la dice despacio, sin música, para entender cada palabra. En YouTube la oye cantada.'));
+      return s;
+    }));
+  }
+
+  function renderSongCard(lang, id) {
+    preloadSongs(lang);
+    var L = DATA[lang], d = songsFor(lang);
+    var c = (d.cards || []).filter(function (x) { return x.id === id; })[0];
+    if (!c) { renderSongs(lang); return; }
+    setHeader(c.title, L.flag + ' ' + L.name + ' · Canciones', c.icon || '🎵',
+      function () { renderSongs(lang); });
+    var s = stack();
+    var head = el('div', 'card center');
+    head.appendChild(el('p', 'party', c.icon || '🎵'));
+    head.appendChild(el('h3', 'title', c.title));
+    head.appendChild(el('p', 'soft', c.artist));
+    if (c.version) head.appendChild(el('p', 'soft small', c.version));
+    s.appendChild(head);
+    s.appendChild(youtubeLink(c.listen || c.title));
+    s.appendChild(el('div', 'tip-card', '💡 ' + c.note));
+    s.appendChild(el('h2', 'title', '🔑 Palabras de la canción'));
+    s.appendChild(el('p', 'footer-note', 'Toque una palabra para oírla.'));
+    var list = el('div', 'song-words');
+    c.words.forEach(function (w) {
+      var b = el('button', 'song-word');
+      b.type = 'button';
+      b.lang = L.code;
+      b.appendChild(el('span', 'song-word-fr', '🔊 ' + w.t));
+      b.appendChild(el('span', 'song-word-pron', '«' + w.pron + '»'));
+      b.appendChild(el('span', 'song-word-es', w.es));
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(list.querySelectorAll('.song-word.on'), function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        speak(w.t, L.code, 0.95, { onWord: function () {}, onMouth: function () {},
+          onEnd: function () { b.classList.remove('on'); } });
+      });
+      list.appendChild(b);
+    });
+    s.appendChild(list);
     show(s);
   }
 
