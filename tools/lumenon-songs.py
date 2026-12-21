@@ -29,6 +29,16 @@ spec.loader.exec_module(ls)
 LINE_GAP, STANZA_GAP, SONG_GAP, WORD_GAP = 0.55, 1.1, 1.2, 0.4
 PREFIX = '[speaking very slowly, pronouncing each word clearly]'
 TAG = '-F-v3-muy-claro'
+# Una palabra sola con la indicación en inglés puede salir con
+# pronunciación de otro idioma: «infini» salió en alemán («in-fi-ni»,
+# según la transcripción). Para las palabras de las fichas la indicación
+# va en el idioma de la palabra.
+WORD_PREFIX = {
+    'fr': '[parle très lentement, en français, en articulant chaque mot]',
+    'it': '[parla molto lentamente, in italiano, articolando ogni parola]',
+    'en': '[speaking very slowly, in English, pronouncing each word clearly]',
+}
+WORD_TAG = '-F-v3-palabra-idioma'
 
 # Igual que speechChunks() y syllables() de app.js.
 WORD_RE = re.compile(r'[0-9A-Za-zÀ-ÿœŒæÆ]')
@@ -166,9 +176,15 @@ def main():
     print(f'{a.lang}: {len(unique)} líneas y palabras con la voz {a.voice}', flush=True)
 
     from concurrent.futures import ThreadPoolExecutor
+    word_set = set(words) - set(lines)
+
+    def rec(t):
+        if t in word_set:
+            return ls.clip(t, a.voice, a.model, a.speed, 0.5, WORD_PREFIX.get(a.lang, PREFIX), WORD_TAG)
+        return ls.clip(t, a.voice, a.model, a.speed, 0.5, PREFIX, TAG)
+
     with ThreadPoolExecutor(a.workers) as ex:
-        res = dict(zip(unique, ex.map(
-            lambda t: ls.clip(t, a.voice, a.model, a.speed, 0.5, PREFIX, TAG), unique)))
+        res = dict(zip(unique, ex.map(rec, unique)))
     for t, (_, _, warn) in res.items():
         if warn:
             print(f'REVISAR ({warn}): {t}')
