@@ -1423,8 +1423,29 @@
     return 34;
   }
 
+  /* Tamaño del cuadrito: el de siempre, pero si la pantalla es angosta
+     (o la letra está en grande) se achica para que quepa la fila entera
+     y el último cuadrito no se salga de la pantalla. */
+  function fitCellSize(cols, extra) {
+    var size = cellSize(cols);
+    var main = document.getElementById('app-main');
+    if (!main || !main.clientWidth) return size;
+    var cs = window.getComputedStyle(main);
+    var avail = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      - 12 /* margen de .cross-scroll */ - (extra || 0);
+    var fit = Math.floor((avail - (cols - 1) * 3) / cols);
+    return Math.max(24, Math.min(size, fit));
+  }
+
   function crossGridNode(cross, current, solvedSet) {
-    var size = cellSize(cross.cols) + 'px';
+    var longest = 0;
+    cross.placements.forEach(function (p) { longest = Math.max(longest, p.cw.length); });
+    var rowNumW = 0;
+    if (cross.mode === 'rows') {
+      var fsz = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+      rowNumW = 1.3 * fsz + 3;
+    }
+    var size = fitCellSize(cross.mode === 'rows' ? longest : cross.cols, rowNumW) + 'px';
 
     if (cross.mode === 'rows') {
       var rowsBox = el('div', 'cross-rows');
