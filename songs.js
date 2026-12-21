@@ -9,8 +9,9 @@
    y se juntan, así se sabe cuándo empieza cada línea y el resaltado de
    cada palabra va a tiempo.
 
-   «card» es una canción con derechos de autor: no lleva letra, solo un
-   botón para escucharla y sus palabras clave. */
+   «card» es una canción con derechos de autor: no lleva letra, solo sus
+   palabras clave con audio. Todo se queda dentro de la app (no hay
+   enlaces que la saquen a otro lado). */
 (function (g) {
   function L(t, es, pron) { return { t: t, es: es, pron: pron }; }
 
@@ -20,7 +21,6 @@
         {
           id: 'au-clair-de-la-lune', icon: '🌙', title: 'Au clair de la lune',
           desc: 'Canción tradicional (siglo XVIII). Pierrot y su pluma, a la luz de la luna.',
-          listen: 'Au clair de la lune chanson traditionnelle',
           stanzas: [
             [
               L('Au clair de la lune,', 'A la luz de la luna,', 'O cler de la lun'),
@@ -47,7 +47,6 @@
         {
           id: 'a-la-claire-fontaine', icon: '⛲', title: 'À la claire fontaine',
           desc: 'Canción tradicional muy querida en Francia y en Quebec.',
-          listen: 'À la claire fontaine chanson traditionnelle',
           stanzas: [
             [
               L('À la claire fontaine', 'En la fuente clara', 'A la cler fon-tén'),
@@ -70,7 +69,6 @@
         {
           id: 'sur-le-pont-d-avignon', icon: '🌉', title: 'Sur le pont d\'Avignon',
           desc: 'Canción tradicional para bailar en ronda sobre el famoso puente.',
-          listen: 'Sur le pont d\'Avignon chanson traditionnelle',
           stanzas: [
             [
               L('Sur le pont d\'Avignon,', 'En el puente de Aviñón,', 'Sur le pon da-vi-ñón'),
@@ -89,7 +87,6 @@
         {
           id: 'frere-jacques', icon: '🔔', title: 'Frère Jacques',
           desc: 'La de «Martinillo, ¿dónde estás?», en su versión francesa original.',
-          listen: 'Frère Jacques chanson traditionnelle',
           stanzas: [
             [
               L('Frère Jacques, frère Jacques,', 'Hermano Jacques, hermano Jacques,', 'Frer Yak, frer Yak'),
@@ -105,8 +102,7 @@
           id: 'la-mer', icon: '🌊', title: 'La Mer',
           artist: 'Charles Trenet (1946)',
           version: 'Versión de Tatiana Eva-Marie y Avalon Jazz Band',
-          listen: 'La Mer Tatiana Eva-Marie Avalon Jazz Band',
-          note: 'La letra completa no viene aquí porque tiene derechos de autor. Escúchela una vez solo por gusto; después aprenda estas palabras y búsquelas la siguiente vez que la oiga. En Spotify o Apple Music a veces se puede ver la letra mientras suena.',
+          note: 'La letra completa no viene aquí porque tiene derechos de autor. Aprenda estas palabras con calma y búsquelas la próxima vez que oiga la canción.',
           words: [
             L('la mer', 'el mar', 'la mer'),
             L('danser', 'bailar', 'dan-sé'),
@@ -139,7 +135,6 @@
         {
           id: 'santa-lucia', icon: '⛵', title: 'Santa Lucia',
           desc: 'Canción napolitana de 1849, en su versión en italiano.',
-          listen: 'Santa Lucia canzone',
           stanzas: [
             [
               L('Sul mare luccica', 'Sobre el mar brilla', 'sul má-re lút-chi-ca'),
@@ -164,7 +159,6 @@
         {
           id: 'fra-martino', icon: '🔔', title: 'Fra Martino',
           desc: 'La de «Martinillo, ¿dónde estás?», como la cantan en Italia.',
-          listen: 'Fra Martino campanaro canzone',
           stanzas: [
             [
               L('Fra Martino campanaro,', 'Fray Martín, el campanero,', 'fra mar-tí-no cam-pa-ná-ro'),
@@ -177,7 +171,6 @@
         {
           id: 'giro-giro-tondo', icon: '🌍', title: 'Giro giro tondo',
           desc: 'La ronda que cantan todos los niños de Italia. Corta y fácil.',
-          listen: 'Giro giro tondo canzone',
           stanzas: [
             [
               L('Giro giro tondo,', 'Gira, gira la ronda,', 'dyí-ro dyí-ro tón-do'),
@@ -196,7 +189,6 @@
         {
           id: 'my-bonnie', icon: '🌊', title: 'My Bonnie Lies over the Ocean',
           desc: 'Canción escocesa tradicional: alguien extraña a su amor al otro lado del mar.',
-          listen: 'My Bonnie Lies over the Ocean song',
           stanzas: [
             [
               L('My Bonnie lies over the ocean,', 'Mi Bonnie está al otro lado del océano,', 'Mai Bó-ni láis óu-ver di óu-shan'),
@@ -215,7 +207,6 @@
         {
           id: 'amazing-grace', icon: '🕊️', title: 'Amazing Grace',
           desc: 'Himno inglés de 1779, de los más cantados en el mundo.',
-          listen: 'Amazing Grace hymn',
           stanzas: [
             [
               L('Amazing grace! How sweet the sound', '¡Gracia asombrosa! Qué dulce el sonido', 'A-méi-zing gréis! Jáu suit da sáund'),
@@ -234,7 +225,6 @@
         {
           id: 'home-on-the-range', icon: '🦬', title: 'Home on the Range',
           desc: 'Canción del oeste de Estados Unidos (1870): la vida en la pradera.',
-          listen: 'Home on the Range song',
           stanzas: [
             [
               L('Oh, give me a home where the buffalo roam,', 'Ay, denme un hogar donde anden los búfalos,', 'Ou, guiv mi a jóum uer da bá-fa-lou róum'),
