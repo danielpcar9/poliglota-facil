@@ -246,6 +246,16 @@ def main():
         print('prueba: no se toca audio-index.js')
     else:
         index = load_index()
+        # Las canciones (tools/lumenon-songs.py) van en su propio archivo:
+        # se conservan, con sus clips, al final de la lista.
+        old = index.get(a.lang) or {'files': [], 'clips': {}}
+        for i, f in enumerate(old['files']):
+            if '-songs.mp3' in f:
+                ni = len(files)
+                files.append(f)
+                for h, c in old['clips'].items():
+                    if c[0] == i and h not in clips:
+                        clips[h] = [ni] + c[1:]
         index[a.lang] = {'files': files, 'clips': clips}
         save_index(index)
         print(f'audio-index.js: {a.lang} con {len(clips)} frases')

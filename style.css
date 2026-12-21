@@ -634,3 +634,52 @@ html.fs-3 .btn-next { font-size: 1.05rem; padding-left: .6rem; padding-right: .6
   padding: 1.2rem .9rem calc(.8rem + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to bottom, rgba(250, 246, 240, 0), var(--cream) 1.2rem);
 }
+
+/* ---------- Aprender con canciones ---------- */
+.pick-songs { background: #f3e8f7; border-color: #b58ac7; --edge: #b58ac7; }
+a.btn { text-decoration: none; }
+.btn-youtube { background: #fff; border-color: #b3261e; color: #8a1c16; --key: #b3261e; }
+.song-badge {
+  flex: 0 0 auto;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem;
+  background: #f3e8f7;
+  border: 2px solid #b58ac7;
+}
+.song-badge.talking { animation: pf-bob .5s ease-in-out infinite alternate; }
+.song-lines .song-stanza + .song-stanza { margin-top: 1.1rem; }
+.song-line {
+  margin: 0;
+  padding: .1rem .35rem;
+  border-radius: 10px;
+  transition: background-color .15s;
+}
+/* La línea que se está diciendo, marcada entera además de la palabra. */
+.song-line:has(.rw.on) { background: #fdf6e3; }
+.song-pron { margin: 0 .35rem; color: var(--amber); font-weight: 800; font-size: 1rem; line-height: 1.35; }
+.song-es { margin: 0 .35rem .45rem; color: var(--ink-soft); font-weight: 600; font-size: 1rem; line-height: 1.35; }
+.song-words { display: grid; gap: .6rem; }
+.song-word {
+  display: grid;
+  gap: .15rem;
+  text-align: left;
+  font: inherit;
+  padding: .75rem 1rem;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--line);
+}
+.song-word:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.song-word.on { border-color: var(--amber-bright); background: var(--amber-light); box-shadow: 0 3px 0 var(--amber-bright); }
+.song-word-fr { font-size: 1.3rem; font-weight: 800; }
+.song-word-pron { color: var(--amber); font-weight: 800; }
+.song-word-es { color: var(--ink-soft); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .song-badge.talking { animation: none; }
+  .song-line { transition: none; }
+}
