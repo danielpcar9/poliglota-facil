@@ -105,7 +105,7 @@
           target: 'On se voit demain à dix heures.',
           words: ['On', 'se', 'voit', 'demain', 'à', 'dix', 'heures.'],
           distractors: ['gare', 'fromage'],
-          pron: 'On se vuá de-mán a di-sér'
+          pron: 'On se vuá de-mán a di-zér'
         },
         complex: {
           es: 'El lunes no puedo, pero el martes estoy libre toda la tarde.',
@@ -316,7 +316,7 @@
           { w: 'La clé', pron: 'La clé', es: 'La llave', emoji: '🔑', cw: 'CLÉ' },
           { w: "L'ascenseur", pron: 'La-san-sér', es: 'El elevador', emoji: '🛗', cw: 'ASCENSEUR' },
           { w: 'Le petit déjeuner', pron: 'Le pe-tí de-ye-né', es: 'El desayuno', emoji: '🍳', cw: 'DÉJEUNER' },
-          { w: 'La valise', pron: 'La va-lís', es: 'La maleta', emoji: '🧳', cw: 'VALISE' },
+          { w: 'La valise', pron: 'La va-líz', es: 'La maleta', emoji: '🧳', cw: 'VALISE' },
           { w: 'Le passeport', pron: 'Le pas-pór', es: 'El pasaporte', emoji: '🛂', cw: 'PASSEPORT' },
           { w: 'Le mot de passe du wifi', pron: 'Le mo de pas du ui-fí', es: 'La clave del wifi', emoji: '📶', cw: 'WIFI' }
         ],
@@ -612,7 +612,7 @@
           { w: 'La gare', pron: 'La gar', es: 'La estación de tren', emoji: '🏢', cw: 'GARE' },
           { w: 'Le quai', pron: 'Le ke', es: 'El andén', emoji: '🛤️', cw: 'QUAI' },
           { w: 'Le retard', pron: 'Le re-tár', es: 'El retraso', emoji: '⏳', cw: 'RETARD' },
-          { w: 'Un aller-retour', pron: 'An a-lé re-túr', es: 'Un boleto de ida y vuelta', emoji: '↔️', cw: 'RETOUR' },
+          { w: 'Un aller-retour', pron: 'An na-lé re-túr', es: 'Un boleto de ida y vuelta', emoji: '↔️', cw: 'RETOUR' },
           { w: 'La Tour Eiffel', pron: 'La tur e-fél', es: 'La Torre Eiffel', emoji: '🗼', cw: 'EIFFEL' },
           { w: 'Une place côté fenêtre', pron: 'Un plas co-té fe-nétr', es: 'Un asiento junto a la ventana', emoji: '🪟', cw: 'FENÊTRE' }
         ],
@@ -627,14 +627,14 @@
           target: "Un aller-retour pour Paris, s'il vous plaît.",
           words: ['Un', 'aller-retour', 'pour', 'Paris,', "s'il", 'vous', 'plaît.'],
           distractors: ['fromage', 'hier'],
-          pron: 'An a-lé re-túr pur Pa-rí, sil vu plé'
+          pron: 'An na-lé re-túr pur Pa-rí, sil vu plé'
         },
         complex: {
           es: 'Cuando llega el tren, me subo con mi maleta.',
           target: 'Quand le train arrive, je monte avec ma valise.',
           words: ['Quand', 'le', 'train', 'arrive,', 'je', 'monte', 'avec', 'ma', 'valise.'],
           distractors: ['demain', 'musée'],
-          pron: 'Can le tran a-rív, ye mont a-véc ma va-lís',
+          pron: 'Can le tran a-rív, ye mont a-véc ma va-líz',
           tip: 'quand = cuando. En la estación le sirve para todo: «quand le train arrive», cuando llega el tren.'
         },
         conversation: {
@@ -681,7 +681,7 @@
         id: 'conversar', title: 'Conversar y opinar', icon: '💬',
         desc: 'Dar su opinión, estar de acuerdo y platicar de verdad.',
         words: [
-          { w: 'À mon avis', pron: 'A mon a-ví', es: 'En mi opinión', emoji: '💭', cw: 'AVIS' },
+          { w: 'À mon avis', pron: 'A mon na-ví', es: 'En mi opinión', emoji: '💭', cw: 'AVIS' },
           { w: 'Parce que', pron: 'Pars ke', es: 'Porque', emoji: '💡', cw: 'PARCEQUE' },
           { w: 'Pourtant', pron: 'Pur-tán', es: 'Sin embargo', emoji: '🤔', cw: 'POURTANT' },
           { w: 'En revanche', pron: 'An re-vánsh', es: 'En cambio', emoji: '⚖️', cw: 'REVANCHE' },
@@ -694,7 +694,7 @@
           before: 'À mon ', after: ', Paris est magnifique au printemps.',
           options: ['avis', 'train', 'kilo'], answer: 'avis',
           es: 'En mi opinión, París es precioso en primavera.',
-          pron: 'A mon a-ví, Pa-rí e ma-ñi-fíc o pran-tán'
+          pron: 'A mon na-ví, Pa-rí e ma-ñi-fíc o pran-tán'
         },
         build: {
           es: 'Estoy de acuerdo con usted, es verdad.',

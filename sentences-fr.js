@@ -154,7 +154,7 @@
           target: "Ma valise est près de l'ascenseur.",
           words: ['Ma', 'valise', 'est', 'près', 'de', "l'ascenseur."],
           distractors: ['clé', 'chambre'],
-          pron: 'Ma va-lís e pre de la-san-sér'
+          pron: 'Ma va-líz e pre de la-san-sér'
         },
         {
           es: 'Quisiera una habitación tranquila, por favor.',
@@ -484,7 +484,7 @@
           target: 'À mon avis, il faut parler doucement.',
           words: ['À', 'mon', 'avis,', 'il', 'faut', 'parler', 'doucement.'],
           distractors: ['pourtant', 'enfin'],
-          pron: 'A mon a-ví, il fo par-lé dus-mán'
+          pron: 'A mon na-ví, il fo par-lé dus-mán'
         },
         {
           es: '¡Por fin estamos en casa!',
@@ -554,7 +554,7 @@
           target: "Il est trois heures et demie de l'après-midi.",
           words: ['Il', 'est', 'trois', 'heures', 'et', 'demie', 'de', "l'après-midi."],
           distractors: ['gare', 'quai'],
-          pron: 'Il e truá-ser e de-mí de la-pre-mi-dí'
+          pron: 'Il e truá-zér e de-mí de la-pre-mi-dí'
         },
         {
           es: 'Hoy es lunes, mañana es martes.',
@@ -570,7 +570,7 @@
           target: "Le musée ouvre à dix heures, alors d'abord on prend le petit-déjeuner tranquillement.",
           words: ['Le', 'musée', 'ouvre', 'à', 'dix', 'heures,', 'alors', "d'abord", 'on', 'prend', 'le', 'petit-déjeuner', 'tranquillement.'],
           distractors: ['quai', 'billet'],
-          pron: 'Le mu-sé uvr a di-sér, a-lór da-bór on pran le pe-tí de-ye-né tran-kil-mán',
+          pron: 'Le mu-zé uvr a di-zér, a-lór da-bór on pran le pe-tí de-ye-né tran-kil-mán',
           tip: '«On» (on) se usa muchísimo para decir «nosotros»: «on prend» = tomamos.'
         },
         {
@@ -578,7 +578,7 @@
           target: 'Si le train part à huit heures, je dois me lever à six heures.',
           words: ['Si', 'le', 'train', 'part', 'à', 'huit', 'heures,', 'je', 'dois', 'me', 'lever', 'à', 'six', 'heures.'],
           distractors: ['fromage', 'valise'],
-          pron: 'Si le tran par a uí-ter, ye duá me le-vé a si-sér',
+          pron: 'Si le tran par a uí-ter, ye duá me le-vé a si-zér',
           tip: '«Je dois» (ye duá) = tengo que. Con eso organiza todo el día: je dois partir, je dois manger…'
         }
       ]
