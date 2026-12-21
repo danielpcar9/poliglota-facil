@@ -1063,21 +1063,20 @@
   /* ------------------------- Aprender con canciones -------------------------
      Canciones de dominio público con la letra completa: se escuchan
      recitadas (la voz no canta) y se va marcando cada palabra, con
-     pausa. Las que tienen derechos de autor («cards») no llevan letra:
-     botón para escucharlas en YouTube y sus palabras clave. */
+     pausa, y si se quiere, la pronunciación de la línea que va sonando,
+     en grande, como karaoke. Las que tienen derechos de autor («cards»)
+     no llevan letra, solo sus palabras clave. Todo se queda en la app:
+     sin enlaces que la saquen a otro lado. */
 
   var SONGS = window.POLIGLOTA_SONGS || {};
   function songsFor(lang) {
     var d = SONGS[lang];
     return d && ((d.songs || []).length || (d.cards || []).length) ? d : null;
   }
-  function youtubeLink(query) {
-    var a = el('a', 'btn btn-youtube', '▶️ Escucharla cantada en YouTube');
-    a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
-    a.target = '_blank';
-    a.rel = 'noopener';
-    return a;
-  }
+  // Karaoke: mientras suena, la pronunciación de la línea va en grande.
+  // Se recuerda si la persona lo apagó.
+  var KARAOKE_KEY = 'poliglota2.karaoke';
+  function karaokeOn() { return storeGet(KARAOKE_KEY, true) !== false; }
   // El archivo de canciones solo se baja al entrar aquí, no con el idioma.
   function preloadSongs(lang) {
     var a = AUDIO[lang];
@@ -1098,7 +1097,7 @@
     s.appendChild(el('p', 'footer-note',
       'Toque una canción. La voz la dice despacio y la letra se va marcando; puede pausarla cuando quiera.'));
     (d.cards || []).forEach(function (c) {
-      var b = pickCard(c.icon || '🎶', c.title, c.artist + ' · Sus palabras clave y el enlace para oírla.',
+      var b = pickCard(c.icon || '🎶', c.title, c.artist + ' · Sus palabras clave, con audio.',
         el('span', 'arrow', '➜'), function () { renderSongCard(lang, c.id); });
       b.className += ' pick-section pick-songs';
       s.appendChild(b);
@@ -1128,15 +1127,20 @@
     var box = el('div', 'reading-text reader-text song-lines');
     box.lang = code;
     var spans = [];
+    st.lineOf = [];   // para cada palabra, su línea
+    st.lines = [];
     song.stanzas.forEach(function (stanza) {
       var sb = el('div', 'song-stanza');
       stanza.forEach(function (line) {
+        var lineNo = st.lines.length;
+        st.lines.push(line);
         var ln = el('p', 'song-line');
         speechChunks(line.t, lang).forEach(function (c, k) {
           if (k) ln.appendChild(document.createTextNode(' '));
           if (!c.word) { ln.appendChild(document.createTextNode(c.text)); return; }
           var w = el('span', 'rw', c.text);
           var wi = spans.length, said = cleanWord(c.text);
+          st.lineOf.push(lineNo);
           if (hasTTS || clipFor(said, code)) {
             w.addEventListener('click', function () { st.tapWord(wi, said, code); });
           }
@@ -1168,16 +1172,37 @@
       var s = stack();
       s.appendChild(el('p', 'instruction', '🎵 Escuche y siga la letra'));
       s.appendChild(songLyrics(song, L.code, rd, showEs, showPron));
+      // Recuadro de karaoke: va arriba de «Pausar», fijo abajo mientras suena.
+      var kara = el('div', 'karaoke');
+      kara.setAttribute('aria-live', 'polite');
+      var kPron = el('p', 'karaoke-pron');
+      var kLine = el('p', 'karaoke-line');
+      kLine.lang = L.code;
+      kara.appendChild(kPron);
+      kara.appendChild(kLine);
+      var shownLine = -1;
+      function paintKaraoke(i) {
+        var n = i >= 0 ? rd.lineOf[i] : -1;
+        if (n == null || n < 0 || n === shownLine) return;
+        shownLine = n;
+        var line = rd.lines[n];
+        kPron.textContent = line.pron || line.t;
+        kLine.textContent = line.t;
+      }
+      rd.onWordHook = paintKaraoke;
+      rd.topPanel = karaokeOn() ? kara : null;
+      paintKaraoke(rd.mode !== 'idle' ? rd.lastWord : 0);
       s.appendChild(readerButtons(text, L.code, rd));
+      s.appendChild(button('btn', karaokeOn() ? '🎤 Pronunciación al ir sonando: Sí' : '🎤 Pronunciación al ir sonando: No',
+        function () { storeSet(KARAOKE_KEY, !karaokeOn()); draw(); }));
       var row = el('div', 'btn-row');
       row.appendChild(button('btn', showEs ? '🙈 Quitar traducción' : '👀 Ver traducción',
         function () { showEs = !showEs; draw(); }));
       row.appendChild(button('btn', showPron ? '🙈 Quitar pronunciación' : '🗣️ Cómo se pronuncia',
         function () { showPron = !showPron; draw(); }));
       s.appendChild(row);
-      s.appendChild(youtubeLink(song.listen || song.title));
       s.appendChild(el('p', 'footer-note',
-        'Aquí la voz la dice despacio, sin música, para entender cada palabra. En YouTube la oye cantada.'));
+        'La voz la dice despacio y sin música, para entender cada palabra.'));
       return s;
     }));
   }
@@ -1196,7 +1221,6 @@
     head.appendChild(el('p', 'soft', c.artist));
     if (c.version) head.appendChild(el('p', 'soft small', c.version));
     s.appendChild(head);
-    s.appendChild(youtubeLink(c.listen || c.title));
     s.appendChild(el('div', 'tip-card', '💡 ' + c.note));
     s.appendChild(el('h2', 'title', '🔑 Palabras de la canción'));
     s.appendChild(el('p', 'footer-note', 'Toque una palabra para oírla.'));
@@ -2107,6 +2131,7 @@
         st.cur = i;
         mark(i, true);
         if (i >= 0) { st.lastWord = i; keepVisible(st.spans[i]); }
+        if (st.onWordHook) st.onWordHook(i);
       },
       onMouth: function (m) {
         st.mouth = st.mouth * 0.45 + m * 0.55;
@@ -2190,6 +2215,7 @@
       // Mientras lee, «Pausar» queda fijo abajo: el texto se va
       // desplazando y el botón no debe quedarse fuera de la pantalla.
       row.classList.toggle('reading-now', st.mode === 'playing');
+      if (st.topPanel && st.mode !== 'idle') row.appendChild(st.topPanel);
       if (st.mode === 'playing') {
         row.appendChild(button('btn btn-primary btn-pause', '⏸ Pausar', function () {
           st.setMode('paused');
