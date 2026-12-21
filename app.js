@@ -198,8 +198,17 @@
     if (detail) f.appendChild(el('p', 'detail', detail));
     return f;
   }
-  function nextButton(label, onClick) {
-    return button('btn btn-green', label || 'Siguiente ➜', onClick);
+  /* Botón para avanzar: queda fijo abajo de la pantalla, así se ve
+     aunque la felicitación o la ayuda empujen el contenido hacia abajo.
+     Sin etiqueta propia es «terminó el ejercicio»: lo dice con letras.
+     opts.done === false quita ese aviso; opts.inline lo deja en su lugar
+     (para «Saltar», que no debe tapar el ejercicio que sigue abierto). */
+  function nextButton(label, onClick, opts) {
+    opts = opts || {};
+    var bar = el('div', opts.inline ? 'next-bar inline' : 'next-bar');
+    if (!label && opts.done !== false) bar.appendChild(el('p', 'next-done', '✅ Ejercicio terminado'));
+    bar.appendChild(button('btn btn-green btn-next', label || 'Siguiente ejercicio\u00a0➜', onClick));
+    return bar;
   }
   function progressNode(current, total, word) {
     var wrap = el('div', 'progress-wrap');
@@ -1353,7 +1362,9 @@
       }
 
       if (feedback) s.appendChild(feedbackNode(feedback.kind, feedback.text, feedback.detail));
-      s.appendChild(nextButton(attempted || !SR ? 'Seguir ➜' : 'Saltar y seguir ➜', ctx.next));
+      if (attempted) s.appendChild(nextButton(null, ctx.next));
+      else if (!SR) s.appendChild(nextButton(null, ctx.next, { done: false }));
+      else s.appendChild(nextButton('Saltar y seguir ➜', ctx.next, { inline: true }));
       return s;
     });
   }
@@ -1365,7 +1376,7 @@
     note.appendChild(el('p', null, ctx.theme.note));
     s.appendChild(note);
     s.appendChild(el('p', 'footer-note', 'Esto no viene en los libros, pero es lo que de verdad se oye.'));
-    s.appendChild(nextButton(null, ctx.next));
+    s.appendChild(nextButton(null, ctx.next, { done: false }));
     return s;
   }
 
@@ -1960,7 +1971,7 @@
         s.appendChild(button('btn', '👀 Ver la traducción', function () { showEs = true; draw(); }));
       }
       var q = questions[qi];
-      if (!q) { s.appendChild(nextButton(null, ctx.next)); return s; }
+      if (!q) { s.appendChild(nextButton(null, ctx.next, { done: false })); return s; }
 
       var qc = el('div', 'card');
       qc.appendChild(el('p', 'soft small', 'Pregunta ' + (qi + 1) + ' de ' + questions.length));
