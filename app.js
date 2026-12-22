@@ -46,6 +46,20 @@
     return out;
   }
   var INTERVALS = [1, 3, 7, 14]; // días del repaso inteligente
+  // Niveles del Marco Europeo. Un tema sin «level» es A1.
+  var LEVELS = [
+    { id: 'A1', icon: '🌱', name: 'Nivel A1 · Principiante', desc: 'Lo básico para el día a día.' },
+    { id: 'A2', icon: '🌿', name: 'Nivel A2 · Básico', desc: 'Contar lo que hizo, lo que hará y lo que necesita.' },
+    { id: 'B1', icon: '🌳', name: 'Nivel B1 · Intermedio', desc: 'Opinar, aconsejar y platicar con soltura.' }
+  ];
+  function levelOf(theme) { return theme.level || 'A1'; }
+  function levelInfo(id) { return LEVELS.filter(function (l) { return l.id === id; })[0] || LEVELS[0]; }
+  function levelsOf(lang) {
+    var ths = (DATA[lang] && DATA[lang].themes) || [];
+    return LEVELS.map(function (lv) {
+      return { info: lv, themes: ths.filter(function (t) { return levelOf(t) === lv.id; }) };
+    }).filter(function (x) { return x.themes.length; });
+  }
 
   var main = document.getElementById('app-main');
   var headerTitle = document.getElementById('header-title');
@@ -845,11 +859,11 @@
     })(0, []);
     return out;
   }
-  function buildCrossword(theme) {
+  function buildCrossword(theme, max) {
     var words = theme.words.map(function (w, i) {
       return { wi: i, cw: String(w.cw || '').toUpperCase().replace(/[^\p{L}]/gu, '') };
     }).filter(function (x) { return x.cw.length >= 2; });
-    var want = Math.min(5, words.length);
+    var want = Math.min(max || 5, words.length);
     var best = null, bestScore = Infinity;
 
     combinations(words, want).forEach(function (combo) {
@@ -888,7 +902,10 @@
     var indices = theme.words.map(function (_, i) { return i; });
     var derived = {
       quiz: shuffleSeeded(indices, key + '|quiz').slice(0, Math.min(4, indices.length)),
-      cross: buildCrossword(theme)
+      cross: buildCrossword(theme),
+      // En la lección, un crucigrama corto (3 palabras) para no alargar el
+      // final; el completo queda en la sección «Crucigramas».
+      crossLesson: buildCrossword(theme, 3)
     };
     derivedCache[key] = derived;
     return derived;
@@ -899,6 +916,7 @@
     var steps = [];
     theme.words.forEach(function (_, i) { steps.push({ type: 'card', i: i }); });
     d.quiz.forEach(function (wi) { steps.push({ type: 'quiz', i: wi }); });
+    if (theme.grammar) steps.push({ type: 'grammar' });
     if (theme.reading) steps.push({ type: 'reading' });
     if (theme.blank) steps.push({ type: 'blank' });
     if (theme.build) steps.push({ type: 'build' });
@@ -908,7 +926,7 @@
       steps.push({ type: 'mic' });
     }
     if (theme.note) steps.push({ type: 'note' });
-    d.cross.placements.forEach(function (_, i) { steps.push({ type: 'cross', i: i }); });
+    d.crossLesson.placements.forEach(function (_, i) { steps.push({ type: 'cross', i: i }); });
     steps.push({ type: 'closing' });
     return steps;
   }
@@ -984,7 +1002,10 @@
     langKeys().forEach(function (key) {
       var L = DATA[key];
       var listos = L.themes.filter(function (t) { return done[key + ':' + t.id]; }).length;
+      var lv = levelsOf(key);
+      var cur = lv.filter(function (g) { return g.themes.some(function (t) { return !done[key + ':' + t.id]; }); })[0];
       var status = progress && progress.lang === key ? 'Va en: ' + progress.theme.title
+        : lv.length > 1 && cur ? 'Nivel ' + cur.info.id + ' · ' + cur.themes.filter(function (t) { return done[key + ':' + t.id]; }).length + ' de ' + cur.themes.length + ' temas'
         : listos ? listos + ' de ' + L.themes.length + ' temas listos'
         : L.themes.length + ' temas';
       var card = pickCard(L.flag, L.name, status, el('span', 'arrow', '➜'),
@@ -1027,13 +1048,20 @@
     var next = here || L.themes.filter(function (t) { return !done[lang + ':' + t.id]; })[0];
     if (next) {
       var anyDone = L.themes.some(function (t) { return done[lang + ':' + t.id]; });
-      var startLabel = here ? '▶ Seguir con este tema' : anyDone ? '▶ Siguiente tema' : '▶ Empezar aquí';
+      var firstOfLevel = !here && levelOf(next) !== 'A1' &&
+        L.themes.filter(function (t) { return levelOf(t) === levelOf(next); })[0] === next;
+      var startLabel = here ? '▶ Seguir con este tema'
+        : firstOfLevel ? '▶ Empezar el nivel ' + levelOf(next)
+        : anyDone ? '▶ Siguiente tema' : '▶ Empezar aquí';
       var startBtn = button('btn btn-huge btn-start', startLabel, function () {
         renderLesson(lang, next.id, here ? progress.step : 0);
       });
+      var lvThemes = L.themes.filter(function (t) { return levelOf(t) === levelOf(next); });
+      var multi = levelsOf(lang).length > 1;
       startBtn.appendChild(el('span', 'sub', (next.icon || '📖') + ' ' + next.title +
         (here ? ' · Paso ' + (progress.step + 1) + ' de ' + progress.total
-              : ' · Tema ' + (L.themes.indexOf(next) + 1) + ' de ' + L.themes.length)));
+              : ' · ' + (multi ? 'Nivel ' + levelOf(next) + ', tema ' : 'Tema ') +
+                (lvThemes.indexOf(next) + 1) + ' de ' + lvThemes.length)));
       s.appendChild(startBtn);
       s.appendChild(el('h2', 'title', 'O elija qué practicar'));
     }
@@ -1067,11 +1095,8 @@
       s.appendChild(secSongs);
     }
 
-    s.appendChild(el('h2', 'title', '📖 Temas paso a paso'));
-    s.appendChild(el('p', 'footer-note',
-      'Cada tema va con calma: palabras con audio, un jueguito, oraciones, una conversación y su crucigrama.'));
-
-    L.themes.forEach(function (theme) {
+    var groups = levelsOf(lang);
+    function themeCard(theme) {
       var isSaved = progress && progress.lang === lang && progress.theme.id === theme.id;
       var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
         : done[lang + ':' + theme.id] ? el('span', 'done-mark', '✓ Listo')
@@ -1080,7 +1105,24 @@
         // Si era el guardado, reanuda; si es otro, empieza ese sin regañar.
         renderLesson(lang, theme.id, isSaved ? progress.step : 0);
       }));
-    });
+    }
+    if (groups.length === 1) {
+      s.appendChild(el('h2', 'title', '📖 Temas paso a paso'));
+      s.appendChild(el('p', 'footer-note',
+        'Cada tema va con calma: palabras con audio, un jueguito, oraciones, una conversación y su crucigrama.'));
+      L.themes.forEach(themeCard);
+    } else {
+      // Un nivel tras otro; cada uno dice cuántos temas lleva listos.
+      groups.forEach(function (g) {
+        var listos = g.themes.filter(function (t) { return done[lang + ':' + t.id]; }).length;
+        var head = el('div', 'level-head');
+        head.appendChild(el('h2', 'title', g.info.icon + ' ' + g.info.name));
+        head.appendChild(el('p', 'level-sub', g.info.desc + ' ' +
+          (listos === g.themes.length ? '✓ ¡Nivel terminado!' : listos + ' de ' + g.themes.length + ' temas listos.')));
+        s.appendChild(head);
+        g.themes.forEach(themeCard);
+      });
+    }
     show(s);
   }
 
@@ -1537,7 +1579,9 @@
       if (turn.otherPron) bubble.appendChild(el('p', 'pron', 'Se pronuncia: «' + turn.otherPron + '»'));
       bubble.appendChild(el('p', 'translation', '🇲🇽 ' + turn.otherEs));
       s.appendChild(bubble);
-      s.appendChild(audioRow(turn.other, ctx.L.code));
+      var ar = audioRow(turn.other, ctx.L.code);
+      ar.className += ' compact';
+      s.appendChild(ar);
       s.appendChild(el('p', 'instruction', '¿Qué responde usted?'));
 
       if (solved) {
@@ -1634,6 +1678,28 @@
       else s.appendChild(nextButton('Saltar y seguir ➜', ctx.next, { inline: true }));
       return s;
     });
+  }
+
+  /* Una regla en español sencillo, con ejemplos que se pueden oír. */
+  function grammarStep(ctx) {
+    var g = ctx.theme.grammar;
+    var s = stack();
+    s.appendChild(el('p', 'instruction', '💡 Cómo se dice'));
+    var card = el('div', 'grammar-card');
+    card.appendChild(el('h3', 'title', g.title));
+    // La regla en renglones cortos, uno por idea.
+    [].concat(g.text).forEach(function (line) { card.appendChild(el('p', null, line)); });
+    s.appendChild(card);
+    (g.examples || []).forEach(function (ex) {
+      var b = button('option-btn left grammar-ex', '🔊 ' + ex.t, function () { speak(ex.t, ctx.L.code, 0.95); });
+      if (ex.pron) b.appendChild(el('span', 'pron', '«' + ex.pron + '»'));
+      b.appendChild(el('span', 'opt-es', ex.es));
+      s.appendChild(b);
+    });
+    s.appendChild(el('p', 'footer-note', 'Toque cada ejemplo para oírlo.'));
+    // En su lugar, después de los ejemplos: así no tapa la regla.
+    s.appendChild(nextButton(null, ctx.next, { done: false, inline: true }));
+    return s;
   }
 
   function noteStep(ctx) {
@@ -1735,7 +1801,7 @@
   }
 
   function crossStep(ctx, i) {
-    var cross = derivedFor(ctx.lang, ctx.theme).cross;
+    var cross = ctx.cross || derivedFor(ctx.lang, ctx.theme).cross;
     var placement = cross.placements[i];
     var word = ctx.theme.words[placement.wi];
     var seed = ctx.lang + '|' + ctx.theme.id;
@@ -1808,6 +1874,20 @@
       ctx.theme.words.map(function (w) { return w.emoji || ''; }).join(' ')));
     card.appendChild(el('p', 'soft', 'Sus palabras quedaron guardadas. Las que marcó para repasar vuelven mañana, solitas.'));
     s.appendChild(card);
+    if (!ctx.theme.bookId && levelsOf(ctx.lang).length > 1) {
+      var doneMap = storeGet(KEYS.done, {}) || {};
+      var lvId = levelOf(ctx.theme);
+      var mates = ctx.L.themes.filter(function (t) { return levelOf(t) === lvId; });
+      if (mates.every(function (t) { return doneMap[ctx.lang + ':' + t.id]; })) {
+        var lvCard = el('div', 'note-card level-done');
+        lvCard.appendChild(el('p', 'note-title', '🏅 ¡Terminó el ' + levelInfo(lvId).name + '!'));
+        var nextLv = LEVELS[LEVELS.indexOf(levelInfo(lvId)) + 1];
+        lvCard.appendChild(el('p', null, nextLv && levelsOf(ctx.lang).some(function (g) { return g.info.id === nextLv.id; })
+          ? 'Ya puede pasar al ' + nextLv.name + '. Lo encuentra con el botón verde.'
+          : 'Completó todos los temas de este nivel. ¡Felicidades!'));
+        s.appendChild(lvCard);
+      }
+    }
     s.appendChild(button('btn btn-green', ctx.theme.bookId ? '📚 Otra parte del libro' : '📖 Otro tema',
       function () { backToThemes(ctx.lang, ctx.theme); }));
     s.appendChild(button('btn', '🏠 Inicio', renderHome));
@@ -1841,6 +1921,8 @@
 
     var ctx = {
       lang: lang, L: L, theme: theme,
+      cross: derivedFor(lang, theme).crossLesson,
+      reader: theme.bookId ? null : '🔊 Lectura en voz alta',
       next: function () { stopSpeaking(); renderLesson(lang, themeId, stepIndex + 1); }
     };
 
@@ -1850,7 +1932,7 @@
 
     if (step.type === 'card') {
       var word = theme.words[step.i];
-      s.appendChild(el('p', 'instruction', '📖 Palabra ' + (step.i + 1) + ' de ' + theme.words.length));
+      s.appendChild(el('p', 'instruction', '📖 Palabra nueva'));
       s.appendChild(wordCard({
         L: L, word: word, colorIndex: step.i,
         onKnow: function () { markWord(lang, theme, word, true, true); ctx.next(); },
@@ -1863,6 +1945,7 @@
     else if (step.type === 'turn') s.appendChild(turnStep(ctx, step.i));
     else if (step.type === 'mic') s.appendChild(micStep(ctx));
     else if (step.type === 'note') s.appendChild(noteStep(ctx));
+    else if (step.type === 'grammar') s.appendChild(grammarStep(ctx));
     else if (step.type === 'reading') s.appendChild(readingStep(ctx, theme.reading));
     else if (step.type === 'cross') s.appendChild(crossStep(ctx, step.i));
     else s.appendChild(closingStep(ctx));

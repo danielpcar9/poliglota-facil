@@ -7,13 +7,14 @@
    la persona no se quede mirando una pantalla en blanco. */
 'use strict';
 
-var CACHE = 'poliglota-facil-v3-16';
+var CACHE = 'poliglota-facil-v3-17';
 var FILES = [
   '.',
   'index.html',
   'style.css',
   'app.js',
   'data-fr.js',
+  'levels-fr.js',
   'data-en.js',
   'data-it.js',
   'sentences-fr.js',

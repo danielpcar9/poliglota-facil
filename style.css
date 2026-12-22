@@ -731,3 +731,28 @@ html.fs-3 .pick.pick-lang .big-icon { width: 2.8rem; height: 2.8rem; font-size: 
   html.fs-2 .pick.pick-lang, html.fs-3 .pick.pick-lang { grid-template-areas: "icon name" "desc desc"; }
 }
 .btn-quiet { font-size: 1rem; min-height: 56px; }
+/* Niveles en la pantalla del idioma. */
+.level-head { margin-top: .6rem; }
+.level-head .title { margin: 0; }
+.level-sub { margin: .25rem 0 0; color: var(--ink-soft); font-weight: 600; line-height: 1.35; }
+/* «Cómo se dice»: la regla en un recuadro azul y los ejemplos para oír. */
+.grammar-card {
+  background: #e8eff7;
+  border: 2px solid var(--navy-light);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+.grammar-card .title { margin: 0 0 .4rem; }
+.grammar-card p { margin: 0; line-height: 1.45; font-size: 1.08rem; }
+.grammar-ex .pron { display: block; margin-top: .2rem; font-size: .95rem; }
+.level-done { border-color: var(--green, #2e7d32); }
+/* Conversación: más compacta para que las respuestas asomen sin bajar. */
+.speech-bubble { padding: .85rem 1rem; }
+.speech-bubble .speaker { margin-bottom: .15rem; }
+.speech-bubble .phrase { margin: 0 0 .25rem; }
+.speech-bubble .pron, .speech-bubble .translation { margin: .15rem 0 0; }
+.grammar-card p + p { margin-top: .5rem; }
+/* Botones de audio en una sola línea, más bajitos (conversación). */
+.btn-row.compact .btn { min-height: 54px; padding: .45rem .6rem; white-space: nowrap; }
+.speech-bubble .phrase { font-size: 1.25rem; }
+.speech-bubble .pron, .speech-bubble .translation { font-size: 1rem; line-height: 1.3; }
