@@ -19,7 +19,9 @@ Uso (francés: Sylvie y Ben, ritmo lento y claro):
   python3 tools/lumenon-sprites.py fr \\
     --main-voice kwluiD8dM3kyU2lZqMbf --other-voice chNcgR0wN8kOhhJgnDGM \\
     --reader other --speed 0.85 --tag=-F-v3-muy-claro \\
-    --prefix "[speaking very slowly, pronouncing each word clearly]"
+    --prefix "[speaking very slowly, pronouncing each word clearly]" \\
+    --word-prefix "[parle très lentement, en français, en articulant chaque mot]" \\
+    --word-tag=-F-v3-palabra-idioma
 """
 import argparse, json, os, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -131,11 +133,25 @@ def clip(text, voice, model, speed, stability=0.5, prefix='', tag=''):
     return wav, dur, f'{cps:.1f} car/s'
 
 
-def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5, prefix='', tag=''):
+def single_word(text):
+    return len(text.split()) == 1
+
+
+def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5, prefix='', tag='',
+          word_prefix='', word_tag=''):
     print(f'{lang}-{role}: {len(texts)} frases con la voz {voice}', flush=True)
     results, warnings = {}, []
+
+    # Una palabra sola, con la indicación en inglés, puede salir con sonidos
+    # de otro idioma («infini» sonó alemán): esas van con la indicación en
+    # su propio idioma (--word-prefix) y en su propia caché (--word-tag).
+    def style(t):
+        if word_prefix and single_word(t):
+            return word_prefix, word_tag or tag + '-palabra'
+        return prefix, tag
+
     with ThreadPoolExecutor(workers) as ex:
-        futs = {ex.submit(clip, t, voice, model, speed, stability, prefix, tag): t for t in texts}
+        futs = {ex.submit(clip, t, voice, model, speed, stability, *style(t)): t for t in texts}
         for n, f in enumerate(as_completed(futs), 1):
             t = futs[f]
             wav, dur, warn = f.result()
@@ -212,6 +228,8 @@ def main():
     p.add_argument('--prefix', default='', help='indicación de tono al inicio, p. ej. [speaking slowly]')
     p.add_argument('--tag', default='', help='sufijo de la carpeta de caché (una por estilo)')
     p.add_argument('--only', type=int, default=0, help='solo las primeras N frases (prueba)')
+    p.add_argument('--word-prefix', default='', help='indicación para las palabras sueltas, en su idioma')
+    p.add_argument('--word-tag', default='', help='caché de las palabras sueltas')
     a = p.parse_args()
 
     data = json.loads(subprocess.check_output(
@@ -236,7 +254,7 @@ def main():
         outdir = os.path.join(WORK, 'prueba') if a.only else os.path.join(ROOT, 'audio')
         os.makedirs(outdir, exist_ok=True)
         fname, times, w = build(a.lang, role, groups[role], voice, a.model, a.speed, a.workers, outdir,
-                               a.stability, a.prefix, a.tag)
+                               a.stability, a.prefix, a.tag, a.word_prefix, a.word_tag)
         idx = len(files)
         files.append(fname)
         for h, (ini, fin) in times.items():

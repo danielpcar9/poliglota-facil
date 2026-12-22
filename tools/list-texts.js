@@ -8,6 +8,7 @@ global.window = globalThis;
 const root = path.join(__dirname, '..');
 for (const l of ['fr', 'en', 'it']) {
   require(path.join(root, `data-${l}.js`));
+  try { require(path.join(root, `levels-${l}.js`)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   require(path.join(root, `sentences-${l}.js`));
 }
 require(path.join(root, 'book-verne-fr.js'));
@@ -24,6 +25,7 @@ for (const [lang, L] of Object.entries(globalThis.POLIGLOTA_DATA)) {
   for (const t of themes) {
     t.words.forEach((w) => add(w.w));
     if (t.reading) add(t.reading.fr);
+    ((t.grammar && t.grammar.examples) || []).forEach((ex) => add(ex.t));
     const ex = t.extra || extra[t.id] || {};
     [t.blank].concat(ex.blanks || []).forEach((b) => b && add(b.before + b.answer + b.after));
     [t.build, t.complex].concat(ex.builds || [], ex.complexes || []).forEach((s) => s && add(s.target));
