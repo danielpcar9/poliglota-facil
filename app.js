@@ -24,6 +24,8 @@
     sentences: 'poliglota2.sentences',
     // Prueba de cada nivel: veces que la hizo y su mejor resultado.
     tests: 'poliglota2.tests',
+    // Crucigramas, lecturas del libro y canciones ya terminados.
+    finished: 'poliglota2.finished',
     // Fecha de la última copia guardada (no viaja dentro de la copia).
     backup: 'poliglota2.lastBackup'
   };
@@ -946,6 +948,21 @@
 
   /* ------------------------- Pantalla de inicio ------------------------- */
 
+  // «✓ Listo» para los ejercicios que no son la lección guiada:
+  // kind es 'cross', 'read', 'song' o 'card'.
+  function isFinished(kind, lang, id) {
+    return !!(storeGet(KEYS.finished, {}) || {})[kind + ':' + lang + ':' + id];
+  }
+  function markFinished(kind, lang, id) {
+    var f = storeGet(KEYS.finished, {}) || {};
+    if (f[kind + ':' + lang + ':' + id]) return;
+    f[kind + ':' + lang + ':' + id] = true;
+    storeSet(KEYS.finished, f);
+  }
+  function arrowOrDone(kind, lang, id) {
+    return isFinished(kind, lang, id) ? el('span', 'done-mark', '✓ Listo') : el('span', 'arrow', '➜');
+  }
+
   function pickCard(icon, name, desc, right, onClick) {
     var b = el('button', 'pick');
     b.type = 'button';
@@ -1168,13 +1185,13 @@
       'Toque una canción. La voz la dice despacio y la letra se va marcando; puede pausarla cuando quiera.'));
     (d.cards || []).forEach(function (c) {
       var b = pickCard(c.icon || '🎶', c.title, c.artist + ' · Sus palabras clave, con audio.',
-        el('span', 'arrow', '➜'), function () { renderSongCard(lang, c.id); });
+        arrowOrDone('card', lang, c.id), function () { renderSongCard(lang, c.id); });
       b.className += ' pick-section pick-songs';
       s.appendChild(b);
     });
     (d.songs || []).forEach(function (song) {
       s.appendChild(pickCard(song.icon || '🎶', song.title, song.desc || '',
-        el('span', 'arrow', '➜'), function () { renderSong(lang, song.id); }));
+        arrowOrDone('song', lang, song.id), function () { renderSong(lang, song.id); }));
     });
     show(s);
   }
@@ -1259,7 +1276,11 @@
         kPron.textContent = line.pron || line.t;
         kLine.textContent = line.t;
       }
-      rd.onWordHook = paintKaraoke;
+      rd.onWordHook = function (i) {
+        paintKaraoke(i);
+        // Llegó a la última palabra: la canción queda escuchada completa.
+        if (i >= 0 && i === rd.lineOf.length - 1) markFinished('song', lang, song.id);
+      };
       rd.topPanel = karaokeOn() ? kara : null;
       paintKaraoke(rd.mode !== 'idle' ? rd.lastWord : 0);
       s.appendChild(readerButtons(text, L.code, rd));
@@ -1312,7 +1333,8 @@
     s.appendChild(el('h2', 'title', '🔑 Palabras de la canción'));
     s.appendChild(el('p', 'footer-note', 'Toque una palabra para oírla.'));
     var list = el('div', 'song-words');
-    c.words.forEach(function (w) {
+    var heard = {}, nHeard = 0;
+    c.words.forEach(function (w, wi) {
       var b = el('button', 'song-word');
       b.type = 'button';
       b.lang = L.code;
@@ -1322,6 +1344,9 @@
       b.addEventListener('click', function () {
         Array.prototype.forEach.call(list.querySelectorAll('.song-word.on'), function (x) { x.classList.remove('on'); });
         b.classList.add('on');
+        // Al oír todas las palabras clave, la tarjeta queda terminada.
+        if (!heard[wi]) { heard[wi] = true; nHeard++; }
+        if (nHeard === c.words.length) markFinished('card', lang, c.id);
         speak(w.t, L.code, 0.95, { onWord: function () {}, onMouth: function () {},
           onEnd: function () { b.classList.remove('on'); } });
       });
@@ -1916,7 +1941,7 @@
       renderLevelTest(lang, levelId);
     });
     b.appendChild(el('span', 'sub', rec.best != null
-      ? 'Su mejor resultado: ' + rec.best + ' de ' + TEST_SIZE
+      ? (rec.best >= TEST_PASS ? '✓ Aprobada · ' : '') + 'Su mejor resultado: ' + rec.best + ' de ' + TEST_SIZE
       : TEST_SIZE + ' preguntas, sin prisas'));
     return b;
   }
@@ -2164,6 +2189,7 @@
         else if (saved > 0) right = el('span', 'saved-mark', '▶ Va en la ' + (saved + 1) + ' de ' + total);
       } else {
         desc = 'Crucigrama de ' + derivedFor(lang, theme).cross.placements.length + ' palabras';
+        if (isFinished('cross', lang, theme.id)) right = el('span', 'done-mark', '✓ Listo');
       }
       s.appendChild(pickCard(theme.icon || '📖', theme.title, desc, right, function () {
         if (isSent) {
@@ -2231,6 +2257,7 @@
       theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross', theme.bookId); });
 
     if (i >= cross.placements.length) {
+      markFinished('cross', lang, theme.id);
       var done = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
@@ -2619,7 +2646,7 @@
     book.parts.forEach(function (part) {
       if (!part.reading) return;
       s.appendChild(pickCard(part.icon || '📖', part.title, '«' + part.reading.title + '» · ' +
-        part.reading.questions.length + ' preguntas', el('span', 'arrow', '➜'),
+        part.reading.questions.length + ' preguntas', arrowOrDone('read', lang, part.id),
         function () { renderReading(lang, part.id); }));
     });
     show(s);
@@ -2636,6 +2663,7 @@
       lang: lang, L: L, theme: part,
       next: function () {
         stopSpeaking();
+        markFinished('read', lang, part.id);
         var s = stack();
         var card = el('div', 'card celebrate');
         card.appendChild(el('span', 'party', '🎉'));
