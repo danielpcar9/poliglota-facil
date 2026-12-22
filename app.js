@@ -182,6 +182,7 @@
   function setHeader(title, subtitle, badge, back) {
     headerTitle.textContent = title;
     headerSubtitle.textContent = subtitle || '';
+    headerSubtitle.hidden = !subtitle;
     // El dibujo junto a «A+ Letra» parecía un botón que no hacía nada:
     // ya no se muestra arriba (cada pantalla lo lleva en su contenido).
     headerBadge.textContent = '';
@@ -939,33 +940,32 @@
   }
 
   function renderHome() {
-    setHeader('Políglota Fácil', 'Idiomas a su ritmo, sin prisas', '🌍', null);
+    setHeader('Políglota Fácil', '', '', null);
     var s = stack();
     var entries = srsEntries();
     var due = dueEntries(entries);
     var knownCount = entries.filter(function (e) { return e.rec && e.rec.known; }).length;
     var progress = getProgress();
+    var done = storeGet(KEYS.done, {}) || {};
 
-    var welcome = el('div', 'card center');
-    welcome.appendChild(el('h2', 'title', '¡Qué gusto verlo! 👋'));
-    welcome.appendChild(el('p', 'lead', progress
-      ? 'Puede seguir donde iba o empezar algo nuevo. Usted manda.'
-      : 'Toque abajo el idioma que quiera practicar.'));
-    s.appendChild(welcome);
+    // Un saludo corto y una sola pregunta: nada que leer dos veces.
+    var hello = el('div', 'home-hello');
+    hello.appendChild(el('h2', 'title', '¡Qué gusto verlo! 👋'));
+    if (!progress) hello.appendChild(el('p', 'lead', '¿Qué idioma quiere practicar? Toque uno.'));
+    s.appendChild(hello);
 
     if (progress) {
-      var L = DATA[progress.lang];
+      var PL = DATA[progress.lang];
       var resume = button('btn btn-huge', '▶ Seguir donde iba', function () {
         renderLesson(progress.lang, progress.theme.id, progress.step);
       });
       resume.appendChild(el('span', 'sub',
-        L.flag + ' ' + L.name + ' · ' + progress.theme.title +
+        PL.flag + ' ' + PL.name + ' · ' + progress.theme.title +
         ' · Paso ' + (progress.step + 1) + ' de ' + progress.total));
       s.appendChild(resume);
     }
 
-    // La primera vez no hay nada que repasar: ni «Repasar» ni contador,
-    // para que los idiomas se vean sin bajar la pantalla.
+    // La primera vez no hay nada que repasar: ni «Repasar» ni contador.
     if (entries.length) {
       var reviewLabel = due.length
         ? '🔁 Repasar — le ' + (due.length === 1 ? 'toca 1 palabra' : 'tocan ' + Math.min(due.length, 15) + ' palabras') + ' hoy'
@@ -978,13 +978,19 @@
         '🌱 Palabras que ya sabe: ' + knownCount + (knownCount === 0 ? ' — hoy empezamos' : '')));
     }
 
-    s.appendChild(el('h2', 'title', '¿Qué idioma quiere practicar?'));
+    if (progress) s.appendChild(el('h2', 'title', 'O elija un idioma'));
+    // Cada idioma en una fila corta: los tres caben en la pantalla, y cada
+    // uno dice cómo va.
     langKeys().forEach(function (key) {
       var L = DATA[key];
-      s.appendChild(pickCard(L.flag, L.name,
-        L.themes.length + ' temas, paso a paso',
-        el('span', 'arrow', '➜'),
-        function () { renderLang(key); }));
+      var listos = L.themes.filter(function (t) { return done[key + ':' + t.id]; }).length;
+      var status = progress && progress.lang === key ? 'Va en: ' + progress.theme.title
+        : listos ? listos + ' de ' + L.themes.length + ' temas listos'
+        : L.themes.length + ' temas';
+      var card = pickCard(L.flag, L.name, status, el('span', 'arrow', '➜'),
+        function () { renderLang(key); });
+      card.className += ' pick-lang';
+      s.appendChild(card);
     });
 
     var lastBackup = storeGet(KEYS.backup, null);
@@ -999,12 +1005,9 @@
       remind.appendChild(rb);
       s.appendChild(remind);
     } else {
-      s.appendChild(button('btn', '💾 Guardar o recuperar mi avance', renderBackup));
+      s.appendChild(button('btn btn-quiet', '💾 Guardar o recuperar mi avance', renderBackup));
     }
-
-    var fb = button('btn', fontButtonLabel(), cycleFont);
-    fb.id = 'btn-font-home';
-    s.appendChild(fb);
+    // La letra se agranda con «A+ Letra», arriba: un solo botón para eso.
     s.appendChild(el('p', 'footer-note', 'Sin prisas y a su ritmo.'));
     show(s);
   }

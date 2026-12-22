@@ -707,3 +707,27 @@ html.fs-3 .btn-next { font-size: 1.05rem; padding-left: .6rem; padding-right: .6
 .song-head-icon { font-size: 2.4rem; line-height: 1; }
 .song-head-artist { margin: 0; font-weight: 800; color: var(--navy); }
 .song-head-version { margin: .1rem 0 0; color: var(--ink-soft, #4a5568); font-size: .95rem; }
+/* Inicio: saludo sin recuadro y los idiomas en filas cortas. */
+.home-hello { text-align: center; padding: .2rem 0 .1rem; }
+.home-hello .title { margin: 0; }
+.home-hello .lead { margin: .35rem 0 0; }
+.pick.pick-lang {
+  grid-template-areas: "icon name go" "icon desc go";
+  row-gap: .15rem;
+}
+.pick.pick-lang .big-icon { width: 3.4rem; height: 3.4rem; font-size: 2.1rem; }
+.pick.pick-lang .name { font-size: 1.45rem; }
+.pick.pick-lang .desc { margin-top: 0; }
+/* Con letra grande no cabe a un lado: el nombre junto a la bandera y
+   la explicación debajo, a todo lo ancho. */
+html.fs-2 .pick.pick-lang,
+html.fs-3 .pick.pick-lang { grid-template-columns: auto 1fr; grid-template-areas: "icon name" "desc desc"; row-gap: .4rem; }
+html.fs-2 .pick.pick-lang .arrow,
+html.fs-3 .pick.pick-lang .arrow { display: none; }
+html.fs-2 .pick.pick-lang .big-icon,
+html.fs-3 .pick.pick-lang .big-icon { width: 2.8rem; height: 2.8rem; font-size: 1.7rem; }
+@media (max-width: 380px) {
+  .pick.pick-lang { grid-template-areas: "icon name go" "icon desc go"; }
+  html.fs-2 .pick.pick-lang, html.fs-3 .pick.pick-lang { grid-template-areas: "icon name" "desc desc"; }
+}
+.btn-quiet { font-size: 1rem; min-height: 56px; }
