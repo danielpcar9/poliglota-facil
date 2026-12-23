@@ -368,29 +368,70 @@
     var a = AUDIO[(code || '').split('-')[0].toLowerCase()];
     return !!a && !!a.clips && Object.keys(a.clips).length > 0;
   }
+  /* Bajar un sprite: una sola descarga por archivo. Si «Escuchar» llega
+     mientras la descarga adelantada sigue en camino, espera esa misma en
+     vez de pedir el archivo otra vez (el de francés pesa casi 30 MB). */
+  var blobUrls = {};       // archivo → ObjectURL ya listo
+  var downloads = {};      // archivo → promesa de la descarga en curso
+  function setBlob(url, blob) {
+    var old = blobUrls[url];
+    blobUrls[url] = URL.createObjectURL(blob);
+    if (old) URL.revokeObjectURL(old); // el anterior ya no lo usa nadie
+    return blobUrls[url];
+  }
+  function loadSprite(url) {
+    if (blobUrls[url]) return Promise.resolve(blobUrls[url]);
+    if (downloads[url]) return downloads[url];
+    function finished() { delete downloads[url]; }
+    downloads[url] = fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('sin audio');
+      return r.blob();
+    }).then(function (blob) { return setBlob(url, blob); });
+    downloads[url].then(finished, finished); // si falló, el próximo toque reintenta
+    return downloads[url];
+  }
   // Al entrar a un idioma se van bajando sus dos sprites en segundo
   // plano, para que el primer «Escuchar» no se quede esperando.
   function preloadAudio(lang) {
     var a = AUDIO[lang];
     if (!a || !window.fetch) return;
     (a.files || []).forEach(function (url) {
-      if (blobUrls[url] || url.indexOf('-songs.') !== -1) return; // las canciones, al entrar a ellas
-      fetch(url).then(function (r) { return r.ok ? r.blob() : null; })
-        .then(function (b) { if (b) blobUrls[url] = URL.createObjectURL(b); })
-        .catch(function () { /* sin internet: queda la voz del celular */ });
+      if (url.indexOf('-songs.') !== -1) return; // las canciones, al entrar a ellas
+      loadSprite(url).catch(function () { /* sin internet: queda la voz del celular */ });
     });
   }
   var player = null;
   var playerSrc = null;
   var playToken = 0;
   var stopTimer = null;
-  var blobUrls = {};
+  // Si la grabación tarda en empezar, se avisa: así no parece que el
+  // botón no hizo nada. Se quita en cuanto suena, falla o se detiene.
+  var AUDIO_WAIT_MS = 300;
+  var waitTimer = null;
+  var waitNote = null;
+  function showAudioWait() {
+    hideAudioWait();
+    waitTimer = setTimeout(function () {
+      if (!waitNote) {
+        waitNote = el('div', 'audio-wait');
+        waitNote.setAttribute('role', 'status');
+        document.body.appendChild(waitNote);
+      }
+      waitNote.textContent = '⏳ Cargando audio…';
+      waitNote.hidden = false;
+    }, AUDIO_WAIT_MS);
+  }
+  function hideAudioWait() {
+    if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+    if (waitNote) waitNote.hidden = true;
+  }
   function playClip(clip, rate, fallback) {
     var token = ++playToken;
     var failed = false;
     function fail() {
       if (failed || token !== playToken) return;
       failed = true;
+      hideAudioWait();
       fallback();
     }
     function seekAndPlay() {
@@ -419,6 +460,7 @@
         if (!player) player = new Audio();
         player.pause();
         player.onerror = fail;
+        player.onplaying = function () { if (token === playToken) hideAudioWait(); };
         if (playerSrc !== src) {
           playerSrc = src;
           player.onloadedmetadata = function () { player.onloadedmetadata = null; seekAndPlay(); };
@@ -428,18 +470,14 @@
         }
       } catch (e) { fail(); }
     }
+    showAudioWait();
     if (blobUrls[clip.url]) { start(blobUrls[clip.url]); return; }
     if (!window.fetch || !window.URL || !URL.createObjectURL) { start(clip.url); return; }
-    fetch(clip.url).then(function (r) {
-      if (!r.ok) throw new Error('sin audio');
-      return r.blob();
-    }).then(function (blob) {
-      blobUrls[clip.url] = URL.createObjectURL(blob);
-      start(blobUrls[clip.url]);
-    }).catch(fail);
+    loadSprite(clip.url).then(start).catch(fail);
   }
   function stopSpeaking() {
     playToken++;
+    hideAudioWait();
     if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
     if (player) { try { player.pause(); } catch (e) { /* nada */ } }
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
@@ -1272,10 +1310,8 @@
     var a = AUDIO[lang];
     if (!a || !window.fetch) return;
     (a.files || []).forEach(function (url) {
-      if (url.indexOf('-songs.') === -1 || blobUrls[url]) return;
-      fetch(url).then(function (r) { return r.ok ? r.blob() : null; })
-        .then(function (b) { if (b) blobUrls[url] = URL.createObjectURL(b); })
-        .catch(function () { /* sin internet: queda la voz del celular */ });
+      if (url.indexOf('-songs.') === -1) return;
+      loadSprite(url).catch(function () { /* sin internet: queda la voz del celular */ });
     });
   }
 

@@ -746,6 +746,24 @@ html.fs-3 .pick.pick-lang .big-icon { width: 2.8rem; height: 2.8rem; font-size: 
 .grammar-card p { margin: 0; line-height: 1.45; font-size: 1.08rem; }
 .grammar-ex .pron { display: block; margin-top: .2rem; font-size: .95rem; }
 .level-done { border-color: var(--green, #2e7d32); }
+/* Aviso mientras baja la grabación. No estorba: no recibe toques. */
+.audio-wait {
+  position: fixed;
+  left: 0; right: 0; top: 28%;
+  z-index: 40;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0 auto;
+  padding: .8rem 1.3rem;
+  border-radius: 999px;
+  background: var(--navy-deep);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(19, 43, 73, .45);
+  pointer-events: none;
+}
 /* Conversación: más compacta para que las respuestas asomen sin bajar. */
 .speech-bubble { padding: .85rem 1rem; }
 .speech-bubble .speaker { margin-bottom: .15rem; }
