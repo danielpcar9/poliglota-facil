@@ -838,7 +838,7 @@
   function srsKey(lang, themeId, cw) { return lang + '|' + themeId + '|' + cw; }
 
   /* known=false  → mañana, desde cero.
-     known en lección → sabida, vuelve en 7 días (sin bajar lo ya avanzado).
+     known en lección → sabida, vuelve mañana (sin bajar lo ya avanzado).
      known en repaso  → sube un escalón: 1 → 3 → 7 → 14 días. */
   function markWord(lang, theme, word, known, fromLesson) {
     var srs = getSRS();
@@ -848,12 +848,25 @@
     if (!known) {
       stage = 0;
     } else if (fromLesson) {
-      stage = Math.max(old ? (old.stage || 0) : 0, 2);
+      stage = old ? (old.stage || 0) : 0;
     } else {
       stage = Math.min((old ? (old.stage || 0) : 0) + 1, INTERVALS.length - 1);
     }
     srs[key] = { stage: stage, due: inDays(INTERVALS[stage]), known: !!known };
     storeSet(KEYS.srs, srs);
+  }
+
+  /* Falló la palabra en el quiz de imagen o en el crucigrama: vuelve
+     mañana, desde cero, aunque estuviera para dentro de 14 días. Si ya le
+     tocaba hoy (o estaba atrasada), se queda en lo de hoy. */
+  function missWord(lang, theme, word) {
+    var old = getSRS()[srsKey(lang, theme.id, word.cw)];
+    markWord(lang, theme, word, false, false);
+    if (old && old.due && old.due < inDays(1)) {
+      var srs = getSRS();
+      srs[srsKey(lang, theme.id, word.cw)].due = old.due;
+      storeSet(KEYS.srs, srs);
+    }
   }
 
   function srsEntries() {
@@ -1623,7 +1636,7 @@
           theme.words[oi].emoji || '💬', function () {
             if (solved) return;
             if (oi === wi) { solved = true; wrong = false; }
-            else { tried[oi] = true; wrong = true; }
+            else { tried[oi] = true; wrong = true; missWord(ctx.lang, theme, word); }
             draw();
           });
         if (tried[oi] || solved) b.disabled = true;
@@ -2114,7 +2127,7 @@
         options.forEach(function (opt) {
           var b = button('option-btn' + (tried[opt.cw] ? ' tried' : ''), opt.cw, function () {
             if (opt.wi === placement.wi) { solved = true; wrong = false; }
-            else { tried[opt.cw] = true; wrong = true; }
+            else { tried[opt.cw] = true; wrong = true; missWord(ctx.lang, ctx.theme, word); }
             draw();
             revealCross(box, cross);
           });
@@ -2374,9 +2387,9 @@
   /* ------------------------- Secciones sueltas -------------------------
      «Crear oraciones» y «Crucigramas» con puerta propia, para entrar
      directo sin recorrer la lección. NUNCA tocan el progreso de la
-     lección guiada ni el repaso: las oraciones guardan su propio avance
+     lección guiada: las oraciones guardan su propio avance
      en KEYS.sentences (y su lugar aparte en KEYS.progress, para «Seguir
-     donde iba») y el crucigrama no guarda nada. */
+     donde iba») y el crucigrama solo manda al repaso lo que se falla. */
 
   function sentenceList(lang, theme) {
     var extra = theme.extra || (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
