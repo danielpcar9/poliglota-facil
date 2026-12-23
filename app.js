@@ -288,8 +288,13 @@
     if (!hasHistory) return;
     try {
       window.history.scrollRestoration = 'manual';
-      window.history.replaceState({ pf: 0 }, '');
-      navPos = 0;
+      // Tras recargar adentro de una pantalla se conserva la posición real
+      // e Inicio regresa a la entrada 0. Si aquí se escribiera 0, quedarían
+      // entradas viejas detrás y Atrás necesitaría toques de más para salir.
+      if (!window.history.state || typeof window.history.state.pf !== 'number') {
+        window.history.replaceState({ pf: 0 }, '');
+      }
+      navPos = historyPos();
     } catch (e) { hasHistory = false; return; }
     window.addEventListener('popstate', function () {
       navPos = historyPos();
@@ -861,7 +866,7 @@
   function srsKey(lang, themeId, cw) { return lang + '|' + themeId + '|' + cw; }
 
   /* known=false  → mañana, desde cero.
-     known en lección → sabida, vuelve en 3 días (sin bajar lo ya avanzado).
+     known en lección → sabida, vuelve mañana (sin bajar lo ya avanzado).
      known en repaso  → sube un escalón: 1 → 3 → 7 → 14 días. */
   function markWord(lang, theme, word, known, fromLesson) {
     var srs = getSRS();
@@ -871,7 +876,7 @@
     if (!known) {
       stage = 0;
     } else if (fromLesson) {
-      stage = Math.max(old ? (old.stage || 0) : 0, 1);
+      stage = old ? (old.stage || 0) : 0;
     } else {
       stage = Math.min((old ? (old.stage || 0) : 0) + 1, INTERVALS.length - 1);
     }
@@ -883,7 +888,8 @@
      mañana, desde cero, aunque estuviera para dentro de 14 días. Si ya le
      tocaba hoy (o estaba atrasada), se queda en lo de hoy.
      Con soft=true (crucigramas sueltos), una palabra ya dominada
-     (7 o 14 días) baja dos escalones sin quitarla de «ya sabe». */
+     (7 o 14 días) baja dos escalones sin quitarla de «ya sabe». Se llama
+     una vez por pregunta: un segundo toque equivocado no baja más. */
   function missWord(lang, theme, word, soft) {
     var key = srsKey(lang, theme.id, word.cw);
     var old = getSRS()[key];
@@ -2126,7 +2132,7 @@
     var options = shuffleSeeded(
       [{ wi: placement.wi, cw: word.cw }].concat(shuffleSeeded(pool, seed + '|cwopt|' + i).slice(0, 2)),
       seed + '|cwpos|' + i);
-    var tried = {}, solved = false, wrong = false;
+    var tried = {}, solved = false, wrong = false, missed = false;
 
     var box = mount(function (draw) {
       var s = stack();
@@ -2165,7 +2171,10 @@
         options.forEach(function (opt) {
           var b = button('option-btn' + (tried[opt.cw] ? ' tried' : ''), opt.cw, function () {
             if (opt.wi === placement.wi) { solved = true; wrong = false; }
-            else { tried[opt.cw] = true; wrong = true; missWord(ctx.lang, ctx.theme, word, ctx.standalone); }
+            else {
+              tried[opt.cw] = true; wrong = true;
+              if (!missed) { missed = true; missWord(ctx.lang, ctx.theme, word, ctx.standalone); }
+            }
             draw();
             revealCross(box, cross);
           });
