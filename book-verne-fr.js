@@ -15,6 +15,9 @@
     author: 'Jules Verne',
     icon: '📚',
     titleEs: 'Veinte mil leguas de viaje submarino',
+    // Lo que cubren las partes que van con el libro. Las marcadas con
+    // «resumen: true» ya no siguen los capítulos: cuentan en corto lo demás.
+    chapters: 'Capítulos 1 a 4',
     parts: [
       {
         id: 'verne-monstre',
@@ -1151,6 +1154,7 @@
       },
       {
         id: 'verne-perles',
+        resumen: true,
         title: 'Perlas y tiburones',
         icon: '🦪',
         desc: 'Un pescador de perlas, un tiburón y un capitán valiente.',
@@ -1158,7 +1162,6 @@
           { w: 'La perle', pron: 'La perl', es: 'La perla', emoji: '💎', cw: 'PERLE' },
           { w: "L'huître", pron: 'Luítr', es: 'La ostra', emoji: '🦪', cw: 'HUÎTRE' },
           { w: 'Le pêcheur', pron: 'Le pe-shér', es: 'El pescador', emoji: '🎣', cw: 'PÊCHEUR' },
-          { w: 'Le requin', pron: 'Le re-kán', es: 'El tiburón', emoji: '🦈', cw: 'REQUIN' },
           { w: 'Le couteau', pron: 'Le cu-tó', es: 'El cuchillo', emoji: '🔪', cw: 'COUTEAU' },
           { w: 'Sauver', pron: 'So-vé', es: 'Salvar', emoji: '🛟', cw: 'SAUVER' },
           { w: 'Courageux', pron: 'Cu-ra-yé', es: 'Valiente', emoji: '💪', cw: 'COURAGEUX' },
@@ -1305,6 +1308,7 @@
       },
       {
         id: 'verne-pole',
+        resumen: true,
         title: 'Atrapados en el hielo',
         icon: '🧊',
         desc: 'El Polo Sur, el hielo y el aire que se acaba.',
@@ -1312,7 +1316,6 @@
           { w: 'Le pôle Sud', pron: 'Le pol sud', es: 'El Polo Sur', emoji: '🧭', cw: 'PÔLE' },
           { w: 'La glace', pron: 'La glas', es: 'El hielo', emoji: '🧊', cw: 'GLACE' },
           { w: 'Le froid', pron: 'Le fruá', es: 'El frío', emoji: '🥶', cw: 'FROID' },
-          { w: "L'air", pron: 'Ler', es: 'El aire', emoji: '💨', cw: 'AIR' },
           { w: 'Le drapeau', pron: 'Le dra-pó', es: 'La bandera', emoji: '🏴', cw: 'DRAPEAU' },
           { w: 'Le soleil', pron: 'Le so-léi', es: 'El sol', emoji: '☀️', cw: 'SOLEIL' },
           { w: 'Creuser', pron: 'Cre-zé', es: 'Excavar', emoji: '⛏️', cw: 'CREUSER' },
@@ -1459,6 +1462,7 @@
       },
       {
         id: 'verne-fin',
+        resumen: true,
         title: 'Los pulpos y la huida',
         icon: '🐙',
         desc: 'Pulpos gigantes, una tormenta y la huida final.',

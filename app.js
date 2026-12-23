@@ -1093,6 +1093,24 @@
     delete by[slot];
     storeSet(KEYS.progress, { by: by });
   }
+  /* Palabras repetidas que se quitaron de dos partes del libro (la misma
+     ya se aprende en otra). Lo que la persona llevaba en el repaso se pasa
+     a la que queda; si tiene las dos, se queda la que toca antes. */
+  var MOVED_WORDS = [
+    { from: 'fr|verne-perles|REQUIN', to: 'fr|verne-foret|REQUIN', theme: 'verne-perles', index: 3 },
+    { from: 'fr|verne-pole|AIR', to: 'fr|verne-chasse|AIR', theme: 'verne-pole', index: 3 }
+  ];
+  function migrateWords() {
+    var srs = getSRS(), changed = false;
+    MOVED_WORDS.forEach(function (m) {
+      var a = srs[m.from], b = srs[m.to];
+      if (!a) return;
+      if (!b || (a.due || '') < (b.due || '')) srs[m.to] = a;
+      delete srs[m.from];
+      changed = true;
+    });
+    if (changed) storeSet(KEYS.srs, srs);
+  }
   // Pasa el avance de la clave única de antes a su lugar nuevo. Corre al
   // abrir la app y al recuperar una copia vieja; si ya se hizo, no hace nada.
   function migrateProgress() {
@@ -1100,7 +1118,10 @@
     var old = storeGet(KEYS.oldProgress, null);
     var theme = old && DATA[old.lang] ? themeById(old.lang, old.themeId) : null;
     if (!theme || typeof old.step !== 'number') return;
-    saveProgress(slotFor(old.lang, theme), old.lang, theme.id, old.step);
+    // Esas dos partes tienen una tarjeta menos: el paso se recorre uno.
+    var step = old.step;
+    MOVED_WORDS.forEach(function (m) { if (m.theme === theme.id && step > m.index) step--; });
+    saveProgress(slotFor(old.lang, theme), old.lang, theme.id, step);
   }
   function getProgress(slot) {
     var p = progressSlots()[slot];
@@ -2310,7 +2331,7 @@
       saveProgress(slotFor(lang, theme), lang, theme.id, stepIndex);
     }
 
-    setHeader(theme.title, theme.bookId ? '📚 ' + bookById(lang, theme.bookId).title : L.flag + ' ' + L.name,
+    setHeader(theme.title, theme.bookId ? '📚 ' + bookById(lang, theme.bookId).title + (theme.resumen ? ' · Resumen' : '') : L.flag + ' ' + L.name,
       theme.icon || L.flag, function () {
         backToThemes(lang, theme); // vuelve a temas sin perder el paso guardado
       }, theme.bookId ? 3 : 2);
@@ -2425,8 +2446,10 @@
         s.appendChild(head);
         s.appendChild(levelCards(lang, g, current, themeCard));
       });
+    } else if (book) {
+      bookPartList(s, book, themeCard);
     } else {
-      (book ? book.parts : L.themes).forEach(function (t) { s.appendChild(themeCard(t)); });
+      L.themes.forEach(function (t) { s.appendChild(themeCard(t)); });
     }
     show(s);
   }
@@ -2838,6 +2861,27 @@
     });
   }
 
+  /* Las partes del libro en dos grupos: las que van con los capítulos y,
+     aparte y bien marcado, el resumen de lo que falta de la historia. */
+  function bookPartList(s, book, partCard) {
+    var rest = book.parts.filter(function (p) { return p.resumen; });
+    if (rest.length && book.chapters) s.appendChild(el('h2', 'title', '📖 ' + book.chapters));
+    book.parts.forEach(function (p) { if (!p.resumen) add(s, partCard(p)); });
+    if (!rest.length) return;
+    var note = el('div', 'note-card book-rest');
+    note.appendChild(el('p', 'note-title', '📕 Resumen del resto de la historia'));
+    note.appendChild(el('p', null, 'Estas ' + rest.length + ' partes no son los capítulos que siguen: cuentan en corto ' +
+      'lo que pasa después, hasta el final del libro.'));
+    s.appendChild(note);
+    rest.forEach(function (p) {
+      var card = partCard(p);
+      if (!card) return;
+      card.querySelector('.grow').appendChild(el('span', 'rest-tag', 'Resumen'));
+      card.classList.add('pick-rest');
+      s.appendChild(card);
+    });
+  }
+
   function renderBook(lang, bookId) {
     stopSpeaking();
     var L = DATA[lang];
@@ -2848,11 +2892,15 @@
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress(bookSlot(book.id));
 
+    var restCount = book.parts.filter(function (p) { return p.resumen; }).length;
     var intro = el('div', 'card center');
     intro.appendChild(el('h2', 'title', book.title));
     intro.appendChild(el('p', 'lead', book.author + (book.titleEs ? ' · «' + book.titleEs + '»' : '')));
     intro.appendChild(el('p', 'soft small',
-      'La historia en ' + book.parts.length + ' partes, en francés sencillo, para practicar mientras lee el libro.'));
+      (restCount
+        ? book.chapters + ' en ' + (book.parts.length - restCount) + ' partes, y un resumen del resto de la historia'
+        : 'La historia en ' + book.parts.length + ' partes') +
+      ', en francés sencillo, para practicar mientras lee el libro.'));
     s.appendChild(intro);
 
     var secCross = pickCard('✏️', 'Crucigramas del libro',
@@ -2874,14 +2922,14 @@
     s.appendChild(el('h2', 'title', '🗺️ La historia, parte por parte'));
     s.appendChild(el('p', 'footer-note',
       'Cada parte trae palabras con audio, una lectura, oraciones, una conversación con los personajes y su crucigrama.'));
-    book.parts.forEach(function (part) {
+    bookPartList(s, book, function (part) {
       var isSaved = progress && progress.theme.id === part.id;
       var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
         : done[lang + ':' + part.id] ? el('span', 'done-mark', '✓ Listo')
         : el('span', 'arrow', '➜');
-      s.appendChild(pickCard(part.icon || '📖', part.title, part.desc || '', right, function () {
+      return pickCard(part.icon || '📖', part.title, part.desc || '', right, function () {
         renderLesson(lang, part.id, isSaved ? progress.step : 0);
-      }));
+      });
     });
     show(s);
   }
@@ -2893,11 +2941,11 @@
     setHeader('📖 Lecturas', book.title, book.icon || '📚', function () { renderBook(lang, book.id); }, 3);
     var s = stack();
     s.appendChild(el('p', 'lead center', 'Escuche el texto, léalo con calma y conteste las preguntas.'));
-    book.parts.forEach(function (part) {
-      if (!part.reading) return;
-      s.appendChild(pickCard(part.icon || '📖', part.title, '«' + part.reading.title + '» · ' +
+    bookPartList(s, book, function (part) {
+      if (!part.reading) return null;
+      return pickCard(part.icon || '📖', part.title, '«' + part.reading.title + '» · ' +
         part.reading.questions.length + ' preguntas', arrowOrDone('read', lang, part.id),
-        function () { renderReading(lang, part.id); }));
+        function () { renderReading(lang, part.id); });
     });
     show(s);
   }
@@ -2906,7 +2954,7 @@
     var L = DATA[lang];
     var part = themeById(lang, partId);
     if (!part || !part.reading) { renderHome(); return; }
-    setHeader('📖 Lecturas', part.title, part.icon || '📚', function () {
+    setHeader('📖 Lecturas', (part.resumen ? 'Resumen · ' : '') + part.title, part.icon || '📚', function () {
       stopSpeaking(); renderReadingList(lang, part.bookId);
     }, 4);
     var ctx = {
@@ -2985,6 +3033,7 @@
     } catch (e) { return false; }
     storeSet(KEYS.backup, todayStr());
     migrateProgress(); // la copia puede ser de antes del avance por idioma
+    migrateWords();
     fontLevel = storeGet(KEYS.font, 1);
     if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
     applyFont();
@@ -3112,6 +3161,7 @@
 
   applyFont();
   migrateProgress();
+  migrateWords();
   startHistory();
   if (!langKeys().length) {
     setHeader('Políglota Fácil', 'Idiomas a su ritmo', '🌍', null);

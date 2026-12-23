@@ -870,3 +870,19 @@ html.fs-3 .cross-step .feedback .detail { font-size: .88rem; }
   .karaoke-pron { font-size: 1.15rem; line-height: 1.2; }
   .karaoke-line { display: none; }
 }
+
+/* Libro: las partes que son resumen, aparte de los capítulos. */
+.book-rest { margin-top: 1rem; }
+.pick-rest { border-style: dashed; border-color: var(--amber-bright); }
+.pick .rest-tag {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: .5rem;
+  background: var(--amber-light);
+  color: #6b3a00;
+  border: 2px solid var(--amber-bright);
+  border-radius: 999px;
+  padding: .1rem .7rem;
+  font-size: .92rem;
+  font-weight: 800;
+}
