@@ -467,7 +467,21 @@
       hideAudioWait();
       fallback();
     }
+    /* El corte cuenta desde donde va el audio de verdad. Si se programara
+       antes de brincar al segmento, lo que tarde el brinco (se nota en el
+       archivo de 30 MB) se le quitaría al final de la frase. */
+    function scheduleStop() {
+      if (stopTimer) clearTimeout(stopTimer);
+      var left = clip.fin - Math.max(player.currentTime, clip.ini);
+      stopTimer = setTimeout(function () {
+        if (token !== playToken || player.paused) return;
+        // Si se atoró a medio camino, se espera lo que falte.
+        if (player.currentTime < clip.fin - 0.05) { scheduleStop(); return; }
+        try { player.pause(); } catch (e) { /* nada */ }
+      }, Math.max(0, left / rate) * 1000 + 90);
+    }
     function seekAndPlay() {
+      if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
       if (token !== playToken) return;
       try {
         player.currentTime = clip.ini;
@@ -475,11 +489,8 @@
         player.playbackRate = rate;
         player.preservesPitch = true;
         player.webkitPreservesPitch = true;
-        // Parar al fin del segmento: temporizador + timeupdate de respaldo.
-        if (stopTimer) clearTimeout(stopTimer);
-        stopTimer = setTimeout(function () {
-          if (token === playToken) { try { player.pause(); } catch (e) { /* nada */ } }
-        }, ((clip.fin - clip.ini) / rate) * 1000 + 90);
+        // Parar al fin del segmento: temporizador (se programa cuando ya
+        // está sonando, en onplaying) + timeupdate de respaldo.
         player.ontimeupdate = function () {
           if (token === playToken && player.currentTime >= clip.fin + 0.05) player.pause();
         };
@@ -493,7 +504,11 @@
         if (!player) player = new Audio();
         player.pause();
         player.onerror = fail;
-        player.onplaying = function () { if (token === playToken) hideAudioWait(); };
+        player.onplaying = function () {
+          if (token !== playToken) return;
+          hideAudioWait();
+          scheduleStop();
+        };
         if (playerSrc !== src) {
           playerSrc = src;
           player.onloadedmetadata = function () { player.onloadedmetadata = null; seekAndPlay(); };
@@ -1153,7 +1168,7 @@
   /* ------------------------- Pantalla de inicio ------------------------- */
 
   // «✓ Listo» para los ejercicios que no son la lección guiada:
-  // kind es 'cross', 'read', 'song' o 'card'.
+  // kind es 'cross', 'read', 'song', 'card' o 'sent' (Crear oraciones).
   function isFinished(kind, lang, id) {
     return !!(storeGet(KEYS.finished, {}) || {})[kind + ':' + lang + ':' + id];
   }
@@ -1267,14 +1282,16 @@
   function renderLang(lang) {
     preloadAudio(lang);
     var L = DATA[lang];
-    setHeader(L.flag + ' ' + L.name, 'Toque el botón verde para empezar', L.flag, renderHome, 1);
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress(lang);
-    s.appendChild(voiceNotice(L));
     // Lo primero que ve: un solo botón grande que dice por dónde seguir.
     var here = progress ? progress.theme : null;
     var next = here || L.themes.filter(function (t) { return !done[lang + ':' + t.id]; })[0];
+    // Si ya terminó todos los temas no hay botón verde que tocar.
+    setHeader(L.flag + ' ' + L.name, next ? 'Toque el botón verde para empezar' : '✓ Terminó todos los temas. Elija qué practicar',
+      L.flag, renderHome, 1);
+    s.appendChild(voiceNotice(L));
     if (next) {
       var anyDone = L.themes.some(function (t) { return done[lang + ':' + t.id]; });
       var firstOfLevel = !here && levelOf(next) !== 'A1' &&
@@ -2151,7 +2168,7 @@
       ctx.theme.words.map(function (w) { return w.emoji || ''; }).join(' ')));
     card.appendChild(el('p', 'soft', 'Sus palabras quedaron guardadas. Las que marcó para repasar vuelven mañana, solitas.'));
     s.appendChild(card);
-    if (!ctx.theme.bookId && levelsOf(ctx.lang).length > 1) {
+    if (!ctx.theme.bookId) {
       var doneMap = storeGet(KEYS.done, {}) || {};
       var lvId = levelOf(ctx.theme);
       var mates = ctx.L.themes.filter(function (t) { return levelOf(t) === lvId; });
@@ -2411,6 +2428,11 @@
     var n = all[lang + ':' + themeId];
     return typeof n === 'number' && n > 0 ? n : 0;
   }
+  // Terminado y «dónde va» se guardan aparte, para que hacerlas otra vez
+  // no quite el ✓. Antes solo había el índice: si está al final, cuenta.
+  function sentencesDone(lang, themeId, total) {
+    return isFinished('sent', lang, themeId) || (total > 0 && sentenceSaved(lang, themeId) >= total);
+  }
   function sentenceSave(lang, themeId, n) {
     var all = storeGet(KEYS.sentences, {}) || {};
     all[lang + ':' + themeId] = n;
@@ -2434,8 +2456,11 @@
         var total = sentenceList(lang, theme).length;
         var saved = sentenceSaved(lang, theme.id);
         desc = total + ' oraciones';
-        if (saved >= total && total) right = el('span', 'done-mark', '✓ Listo');
-        else if (saved > 0) right = el('span', 'saved-mark', '▶ Va en la ' + (saved + 1) + ' de ' + total);
+        if (sentencesDone(lang, theme.id, total)) {
+          right = el('span', 'done-mark', '✓ Listo');
+          // Las está haciendo otra vez: sigue listo y además dice dónde va.
+          if (saved > 0 && saved < total) desc += ' · Otra vez: va en la ' + (saved + 1);
+        } else if (saved > 0) right = el('span', 'saved-mark', '▶ Va en la ' + (saved + 1) + ' de ' + total);
       } else {
         desc = 'Crucigrama de ' + derivedFor(lang, theme).cross.placements.length + ' palabras';
         if (isFinished('cross', lang, theme.id)) right = el('span', 'done-mark', '✓ Listo');
@@ -2482,6 +2507,7 @@
       theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences', theme.bookId); },
       theme.bookId ? 4 : 3);
 
+    if (idx >= list.length || sentencesDone(lang, theme.id, list.length)) markFinished('sent', lang, theme.id);
     if (idx >= list.length) {
       sentenceSave(lang, theme.id, list.length);
       clearProgress(SENT_SLOT);
@@ -3006,6 +3032,12 @@
     } catch (e) { /* nada */ }
     return keys;
   }
+  // ¿Hay algo de avance? El tamaño de la letra y demás ajustes no cuentan.
+  function hasAdvance() {
+    return [KEYS.done, KEYS.srs, KEYS.sentences, KEYS.tests, KEYS.finished].some(function (k) {
+      return Object.keys(storeGet(k, {}) || {}).length > 0;
+    }) || Object.keys(progressSlots()).length > 0;
+  }
   function collectBackup() {
     var data = {};
     ownKeys().forEach(function (k) {
@@ -3085,7 +3117,7 @@
   function renderBackup() {
     stopSpeaking();
     setHeader('Guardar mi avance', 'Para no perderlo nunca', '💾', renderHome, 1);
-    var state = { saved: null, fileName: '', error: '', pending: null, restored: false };
+    var state = { saved: null, fileName: '', error: '', pending: null, restored: false, empty: false };
 
     var input = document.createElement('input');
     input.type = 'file';
@@ -3142,6 +3174,7 @@
       s.appendChild(intro);
 
       var save = button('btn btn-huge', '📤 Guardar una copia', function () {
+        if (!hasAdvance()) { state.empty = true; draw(); return; }
         saveBackup(function (how, name) {
           if (how === 'cancel') return;
           storeSet(KEYS.backup, todayStr());
@@ -3154,7 +3187,9 @@
       save.appendChild(el('span', 'sub', 'Mándesela a su WhatsApp o a su correo'));
       s.appendChild(save);
 
-      if (state.saved === 'shared') {
+      if (state.empty) {
+        s.appendChild(feedbackNode('soft', 'Todavía no tiene avance que guardar.'));
+      } else if (state.saved === 'shared') {
         s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
           'Déjela en un lugar seguro, por ejemplo en un chat de WhatsApp consigo mismo.'));
       } else if (state.saved === 'downloaded') {
