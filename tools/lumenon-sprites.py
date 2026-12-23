@@ -99,8 +99,8 @@ def synth(text, voice, model, speed, stability=0.5, prefix=''):
 
 
 def compress_wav_pauses(wav, is_reading=False, is_multi=False):
-    """Comprime pausas muertas internas y quita micro-clics finales en un WAV mono s16."""
-    import array, audioop, math, wave
+    """Comprime pausas muertas internas en un WAV mono s16 (Python estándar)."""
+    import array, math, operator, sys, wave
     with wave.open(wav, 'rb') as wf:
         sr = wf.getframerate()
         ch = wf.getnchannels()
@@ -109,12 +109,17 @@ def compress_wav_pauses(wav, is_reading=False, is_multi=False):
             return
         raw = wf.readframes(wf.getnframes())
     win = max(1, sr // 100)
-    wbytes = win * 2
-    n = len(raw) // wbytes
+    samples = array.array('h')
+    samples.frombytes(raw)
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    n = len(samples) // win
     if n <= 0:
         return
-    raw = raw[:n * wbytes]
-    dbs = [20.0 * math.log10(audioop.rms(raw[k * wbytes:(k + 1) * wbytes], 2) / 32768.0 + 1e-12)
+    samples = samples[:n * win]
+    mul = operator.mul
+    dbs = [20.0 * math.log10(math.sqrt(sum(map(mul, samples[k * win:(k + 1) * win],
+                                                samples[k * win:(k + 1) * win])) / win) / 32768.0 + 1e-12)
            for k in range(n)]
     sil_db = -48.0
     nz = [i for i, d in enumerate(dbs) if d > sil_db]
@@ -129,46 +134,39 @@ def compress_wav_pauses(wav, is_reading=False, is_multi=False):
             in_sil = False
             if s0 > a:
                 runs.append((s0, i))
-    modified = False
-    if runs:
-        ls0, li = runs[-1]
-        if (li - ls0) >= 60 and (b - li + 1) <= 2 and max(dbs[li:b + 1]) <= -30.0:
-            b = ls0 - 1
-            runs = runs[:-1]
-            modified = True
     if is_reading:
         thresh, target = 75, 65
     elif is_multi:
         thresh, target = 55, 45
     else:
         thresh, target = 45, 35
-    if not modified and not any((ri - rs0) > thresh for rs0, ri in runs):
+    if not any((ri - rs0) > thresh for rs0, ri in runs):
         return
     start_f = max(0, a - 2)
     end_f = min(n - 1, b + 4)
     keep_l = (target - 1) // 2
     keep_r = (target - 1) - keep_l
-    out = bytearray()
+    out = array.array('h')
     cursor = start_f
     for rs0, ri in runs:
         if (ri - rs0) > thresh:
             left_end = rs0 + keep_l
             right_start = ri - keep_r
-            out.extend(raw[cursor * wbytes:left_end * wbytes])
-            la, ra = array.array('h'), array.array('h')
-            la.frombytes(raw[left_end * wbytes:(left_end + 1) * wbytes])
-            ra.frombytes(raw[(right_start - 1) * wbytes:right_start * wbytes])
+            out.extend(samples[cursor * win:left_end * win])
+            la = samples[left_end * win:(left_end + 1) * win]
+            ra = samples[(right_start - 1) * win:right_start * win]
             denom = max(1, len(la) - 1)
-            mix = array.array('h', (max(-32768, min(32767, round(la[i] * (1.0 - i / denom) + ra[i] * (i / denom))))
-                                    for i in range(len(la))))
-            out.extend(mix.tobytes())
+            out.extend(max(-32768, min(32767, round(la[i] * (1.0 - i / denom) + ra[i] * (i / denom))))
+                       for i in range(len(la)))
             cursor = right_start
-    out.extend(raw[cursor * wbytes:(end_f + 1) * wbytes])
+    out.extend(samples[cursor * win:(end_f + 1) * win])
+    if sys.byteorder != 'little':
+        out.byteswap()
     with wave.open(wav, 'wb') as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(sr)
-        wf.writeframes(bytes(out))
+        wf.writeframes(out.tobytes())
 
 
 def _has_internal_sentence_break(text):
