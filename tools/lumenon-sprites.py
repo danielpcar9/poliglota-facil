@@ -98,12 +98,91 @@ def synth(text, voice, model, speed, stability=0.5, prefix=''):
     raise RuntimeError('la tarea no terminó a tiempo')
 
 
-def to_clean_wav(mp3, wav):
-    """Mono 44.1 kHz, sin silencio al principio ni al final."""
+def compress_wav_pauses(wav, is_reading=False, is_multi=False):
+    """Comprime pausas muertas internas y quita micro-clics finales en un WAV mono s16."""
+    import array, audioop, math, wave
+    with wave.open(wav, 'rb') as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        if ch != 1 or sw != 2:
+            return
+        raw = wf.readframes(wf.getnframes())
+    win = max(1, sr // 100)
+    wbytes = win * 2
+    n = len(raw) // wbytes
+    if n <= 0:
+        return
+    raw = raw[:n * wbytes]
+    dbs = [20.0 * math.log10(audioop.rms(raw[k * wbytes:(k + 1) * wbytes], 2) / 32768.0 + 1e-12)
+           for k in range(n)]
+    sil_db = -48.0
+    nz = [i for i, d in enumerate(dbs) if d > sil_db]
+    if not nz:
+        return
+    a, b = nz[0], nz[-1]
+    runs, in_sil, s0 = [], False, 0
+    for i in range(a, b + 1):
+        if dbs[i] <= sil_db and not in_sil:
+            in_sil, s0 = True, i
+        elif dbs[i] > sil_db and in_sil:
+            in_sil = False
+            if s0 > a:
+                runs.append((s0, i))
+    modified = False
+    if runs:
+        ls0, li = runs[-1]
+        if (li - ls0) >= 60 and (b - li + 1) <= 2 and max(dbs[li:b + 1]) <= -30.0:
+            b = ls0 - 1
+            runs = runs[:-1]
+            modified = True
+    if is_reading:
+        thresh, target = 75, 65
+    elif is_multi:
+        thresh, target = 55, 45
+    else:
+        thresh, target = 45, 35
+    if not modified and not any((ri - rs0) > thresh for rs0, ri in runs):
+        return
+    start_f = max(0, a - 2)
+    end_f = min(n - 1, b + 4)
+    keep_l = (target - 1) // 2
+    keep_r = (target - 1) - keep_l
+    out = bytearray()
+    cursor = start_f
+    for rs0, ri in runs:
+        if (ri - rs0) > thresh:
+            left_end = rs0 + keep_l
+            right_start = ri - keep_r
+            out.extend(raw[cursor * wbytes:left_end * wbytes])
+            la, ra = array.array('h'), array.array('h')
+            la.frombytes(raw[left_end * wbytes:(left_end + 1) * wbytes])
+            ra.frombytes(raw[(right_start - 1) * wbytes:right_start * wbytes])
+            denom = max(1, len(la) - 1)
+            mix = array.array('h', (max(-32768, min(32767, round(la[i] * (1.0 - i / denom) + ra[i] * (i / denom))))
+                                    for i in range(len(la))))
+            out.extend(mix.tobytes())
+            cursor = right_start
+    out.extend(raw[cursor * wbytes:(end_f + 1) * wbytes])
+    with wave.open(wav, 'wb') as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(bytes(out))
+
+
+def _has_internal_sentence_break(text):
+    t = text.strip()
+    return len(t) >= 2 and bool(re.search(r'[.!?…]\s+\S', t[:-1]))
+
+
+def to_clean_wav(mp3, wav, is_reading=False, is_multi=False):
+    """Mono 44.1 kHz, sin silencio al principio ni al final y sin pausas muertas largas."""
     trim = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,'
             'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp3, '-af', trim,
                     '-ar', str(SR), '-ac', '1', wav], check=True)
+    compress_wav_pauses(wav, is_reading=is_reading, is_multi=is_multi)
 
 
 def duration(path):
@@ -112,19 +191,20 @@ def duration(path):
     return float(out.strip() or 0)
 
 
-def clip(text, voice, model, speed, stability=0.5, prefix='', tag=''):
+def clip(text, voice, model, speed, stability=0.5, prefix='', tag='', is_reading=False):
     """Devuelve la ruta del wav limpio de una frase (de caché o nueva)."""
     d = os.path.join(WORK, voice + tag)
     os.makedirs(d, exist_ok=True)
     h = fnv1a(text)
     mp3, wav = os.path.join(d, h + '.mp3'), os.path.join(d, h + '.wav')
+    is_multi = (not is_reading) and _has_internal_sentence_break(text)
     for attempt in range(3):
         if not os.path.exists(mp3):
             data = synth(text, voice, model, speed, stability, prefix)
             with open(mp3 + '.part', 'wb') as f:
                 f.write(data)
             os.replace(mp3 + '.part', mp3)
-        to_clean_wav(mp3, wav)
+        to_clean_wav(mp3, wav, is_reading=is_reading, is_multi=is_multi)
         dur = duration(wav)
         cps = len(text) / max(dur, 0.01)
         if dur > 0.15 and CPS_MIN <= cps <= CPS_MAX:
@@ -138,9 +218,10 @@ def single_word(text):
 
 
 def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5, prefix='', tag='',
-          word_prefix='', word_tag=''):
+          word_prefix='', word_tag='', readings=None):
     print(f'{lang}-{role}: {len(texts)} frases con la voz {voice}', flush=True)
     results, warnings = {}, []
+    readings = readings or set()
 
     # Una palabra sola, con la indicación en inglés, puede salir con sonidos
     # de otro idioma («infini» sonó alemán): esas van con la indicación en
@@ -151,7 +232,7 @@ def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5
         return prefix, tag
 
     with ThreadPoolExecutor(workers) as ex:
-        futs = {ex.submit(clip, t, voice, model, speed, stability, *style(t)): t for t in texts}
+        futs = {ex.submit(clip, t, voice, model, speed, stability, *style(t), t in readings): t for t in texts}
         for n, f in enumerate(as_completed(futs), 1):
             t = futs[f]
             wav, dur, warn = f.result()
@@ -240,6 +321,21 @@ def main():
       const b = (globalThis.POLIGLOTA_BOOKS || {})[process.argv[2]] || [];
       console.log(JSON.stringify([].concat(...b.map(x => x.parts.map(p => p.reading && p.reading.fr).filter(Boolean)))));
     ''', ROOT, a.lang])))
+    pause_readings = set(json.loads(subprocess.check_output(['node', '-e', '''
+      global.window = globalThis;
+      const fs = require("fs");
+      const root = process.argv[1], lang = process.argv[2];
+      for (const f of [`data-${lang}.js`, `levels-${lang}.js`, "book-verne-fr.js"]) {
+        if (fs.existsSync(root + "/" + f)) require(root + "/" + f);
+      }
+      const r = new Set();
+      const ths = ((globalThis.POLIGLOTA_DATA || {})[lang] || {themes: []}).themes;
+      const b = (globalThis.POLIGLOTA_BOOKS || {})[lang] || [];
+      for (const t of ths.concat(...b.map(x => x.parts))) {
+        if (t.reading && t.reading[lang]) r.add(t.reading[lang]);
+      }
+      console.log(JSON.stringify([...r]));
+    ''', ROOT, a.lang])))
     groups = {'main': [], 'other': []}
     for t in data['texts']:
         role = t['role']
@@ -254,7 +350,8 @@ def main():
         outdir = os.path.join(WORK, 'prueba') if a.only else os.path.join(ROOT, 'audio')
         os.makedirs(outdir, exist_ok=True)
         fname, times, w = build(a.lang, role, groups[role], voice, a.model, a.speed, a.workers, outdir,
-                               a.stability, a.prefix, a.tag, a.word_prefix, a.word_tag)
+                               a.stability, a.prefix, a.tag, a.word_prefix, a.word_tag,
+                               readings=pause_readings)
         idx = len(files)
         files.append(fname)
         for h, (ini, fin) in times.items():
