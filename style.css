@@ -191,7 +191,7 @@ button { font: inherit; }
   --key: var(--green-deep);
 }
 .btn-huge .sub { font-size: .95rem; font-weight: 700; color: #e6f4e7; }
-.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .btn-row .btn { width: auto; }
 
 /* Tarjetas grandes tocables (idiomas, temas) */
@@ -342,7 +342,7 @@ button { font: inherit; }
 .stage-5 { background: #e0f2ef; }
 
 /* ---------- Quiz de imagen ---------- */
-.emoji-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; }
+.emoji-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
 .emoji-btn {
   min-height: 118px;
   font-size: 3.6rem;
@@ -778,3 +778,95 @@ html.fs-3 .pick.pick-lang .big-icon { width: 2.8rem; height: 2.8rem; font-size: 
 /* Prueba del nivel: botón con su mejor resultado debajo. */
 .btn-test { flex-direction: column; gap: .15rem; margin-top: .4rem; }
 .btn-test .sub { display: block; font-size: .95rem; font-weight: 700; opacity: .9; }
+
+/* Botón para abrir los temas de otro nivel. */
+.btn-level { background: #e8eff7; border-color: var(--navy-light); --key: var(--navy-light); }
+
+/* Lecturas: «Escuchar» y «Lento» van arriba del texto. Mientras lee,
+   «Pausar» se queda fijo abajo, a la mano. */
+.reader-controls.above.reading-now {
+  position: fixed;
+  left: 0; right: 0;
+  max-width: 560px;
+  margin: 0 auto;
+}
+#app-main:has(.reader-controls.above.reading-now) { padding-bottom: 8rem; }
+
+/* Crucigrama: pista, tablero y mensaje deben verse juntos, así que van
+   más juntos y el encabezado se va con la pantalla al bajar. */
+#app:has(.cross-step) #app-header { position: static; }
+.cross-step { gap: .55rem; }
+.cross-step .footer-note { margin: 0; }
+.cross-step .clue-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 .7rem;
+  padding: .5rem .8rem;
+}
+.cross-step .clue-text { display: contents; }
+.cross-step .clue-emoji { font-size: 2.2rem; }
+.cross-step .clue-text .pron,
+.cross-step .clue-text .small { grid-column: 1 / -1; margin: .1rem 0 0; line-height: 1.3; }
+.cross-step .clue-text .pron { font-size: 1rem; }
+.cross-step .cross-scroll { padding: .1rem .2rem; }
+.cross-step .feedback { padding: .5rem .8rem; font-size: 1.05rem; line-height: 1.3; }
+.cross-step .feedback .detail { font-size: 1rem; margin-top: .15rem; }
+/* El mensaje verde ya dice que terminó: no hace falta repetirlo abajo. */
+.cross-step .next-done { display: none; }
+.cross-step .next-bar { padding-top: .7rem; padding-bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); }
+
+/* Letra grande: el encabezado no se queda fijo y la barra de abajo es
+   más bajita, para que lo fijo no pase de una cuarta parte del alto. */
+html.fs-2 #app-header,
+html.fs-3 #app-header { position: static; }
+html.fs-2 .next-bar:not(.inline),
+html.fs-3 .next-bar:not(.inline) { padding-top: .7rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); }
+html.fs-2 .next-done,
+html.fs-3 .next-done { font-size: .85rem; margin-bottom: .2rem; }
+html.fs-2 .btn-next,
+html.fs-3 .btn-next { min-height: 60px; padding-top: .4rem; padding-bottom: .4rem; }
+/* Botones en pareja, sin salirse de lado; los de texto largo, uno por
+   renglón. */
+html.fs-3 .btn-row .btn { font-size: 1rem; padding-left: .4rem; padding-right: .4rem; }
+html.fs-2 .btn-row.long,
+html.fs-3 .btn-row.long { grid-template-columns: minmax(0, 1fr); }
+html.fs-3 .btn-row.compact { gap: .5rem; }
+html.fs-3 .btn-row.compact .btn { font-size: .92rem; padding: .4rem .3rem; gap: .25rem; }
+html.fs-2 .emoji-btn,
+html.fs-3 .emoji-btn { font-size: 2.7rem; }
+html.fs-2 .reader-controls.reading-now,
+html.fs-3 .reader-controls.reading-now { padding-top: .6rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); gap: .4rem; }
+html.fs-2 .karaoke,
+html.fs-3 .karaoke { padding: .4rem .6rem; }
+html.fs-2 .karaoke-pron,
+html.fs-3 .karaoke-pron { font-size: 1.1rem; line-height: 1.2; }
+/* La línea original ya se ve marcada en la letra. */
+html.fs-2 .karaoke-line,
+html.fs-3 .karaoke-line { display: none; }
+html.fs-2 .cross-step .clue-card,
+html.fs-3 .cross-step .clue-card { padding: .4rem .6rem; }
+html.fs-2 .cross-step .clue-emoji,
+html.fs-3 .cross-step .clue-emoji { font-size: 1.8rem; }
+html.fs-2 .cross-step .clue-card .clue-es,
+html.fs-3 .cross-step .clue-card .clue-es { font-size: 1.1rem; }
+html.fs-2 .cross-step .clue-text .pron,
+html.fs-3 .cross-step .clue-text .pron { font-size: .88rem; }
+html.fs-2 .cross-step .clue-text .small,
+html.fs-3 .cross-step .clue-text .small { font-size: .82rem; }
+html.fs-2 .cross-step .feedback,
+html.fs-3 .cross-step .feedback { font-size: .92rem; padding: .35rem .6rem; }
+html.fs-2 .cross-step .feedback .detail,
+html.fs-3 .cross-step .feedback .detail { font-size: .88rem; }
+
+/* Pantallas bajas (celular chico o acostado): lo mismo, con letra normal. */
+@media (max-height: 640px) {
+  #app-header { position: static; }
+  .next-bar:not(.inline) { padding-top: .7rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); }
+  .next-done { font-size: .9rem; margin-bottom: .2rem; }
+  .btn-next { min-height: 60px; padding-top: .4rem; padding-bottom: .4rem; }
+  .reader-controls.reading-now { padding-top: .6rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); gap: .4rem; }
+  .reader-controls .btn-pause { min-height: 56px; }
+  .karaoke { padding: .3rem .6rem; }
+  .karaoke-pron { font-size: 1.15rem; line-height: 1.2; }
+  .karaoke-line { display: none; }
+}

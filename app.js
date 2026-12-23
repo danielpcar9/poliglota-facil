@@ -69,6 +69,39 @@
     }).filter(function (x) { return x.themes.length; });
   }
 
+  // Nivel en el que va: el del tema guardado, o el primero sin terminar.
+  function currentLevel(lang) {
+    var here = getProgress(lang);
+    if (here) return levelOf(here.theme);
+    var done = storeGet(KEYS.done, {}) || {};
+    var groups = levelsOf(lang);
+    var open = groups.filter(function (g) {
+      return g.themes.some(function (t) { return !done[lang + ':' + t.id]; });
+    })[0];
+    return (open || groups[groups.length - 1]).info.id;
+  }
+  /* Temas de un nivel. El nivel en que va se ve abierto; los demás
+     quedan plegados tras «Ver nivel A2». Lo que la persona abre se queda
+     abierto mientras no cierre la app. */
+  var openLevels = {};
+  function levelCards(lang, group, current, drawTheme) {
+    var box = stack();
+    function fill(into) { group.themes.forEach(function (t) { into.appendChild(drawTheme(t)); }); }
+    if (group.info.id === current) { fill(box); return box; }
+    var key = lang + ':' + group.info.id;
+    var list = stack();
+    var toggle = button('btn btn-level', '', function () { openLevels[key] = !openLevels[key]; paint(); });
+    function paint() {
+      var open = !!openLevels[key];
+      if (open && !list.childNodes.length) fill(list);
+      list.hidden = !open;
+      toggle.textContent = (open ? 'Cerrar nivel ' : 'Ver nivel ') + group.info.id;
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    paint();
+    return add(box, toggle, list);
+  }
+
   var main = document.getElementById('app-main');
   var headerTitle = document.getElementById('header-title');
   var headerSubtitle = document.getElementById('header-subtitle');
@@ -1259,21 +1292,22 @@
     }
 
     var groups = levelsOf(lang);
+    var current = currentLevel(lang);
     function themeCard(theme) {
       var isSaved = progress && progress.theme.id === theme.id;
       var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
         : done[lang + ':' + theme.id] ? el('span', 'done-mark', '✓ Listo')
         : el('span', 'arrow', '➜');
-      s.appendChild(pickCard(theme.icon || '📖', theme.title, theme.desc || '', right, function () {
+      return pickCard(theme.icon || '📖', theme.title, theme.desc || '', right, function () {
         // Si era el guardado, reanuda; si es otro, empieza ese sin regañar.
         renderLesson(lang, theme.id, isSaved ? progress.step : 0);
-      }));
+      });
     }
     if (groups.length === 1) {
       s.appendChild(el('h2', 'title', '📖 Temas paso a paso'));
       s.appendChild(el('p', 'footer-note',
         'Cada tema va con calma: palabras con audio, un jueguito, oraciones, una conversación y su crucigrama.'));
-      L.themes.forEach(themeCard);
+      L.themes.forEach(function (t) { s.appendChild(themeCard(t)); });
       if (L.themes.every(function (t) { return done[lang + ':' + t.id]; })) s.appendChild(testButton(lang, 'A1'));
     } else {
       // Un nivel tras otro; cada uno dice cuántos temas lleva listos.
@@ -1284,7 +1318,7 @@
         head.appendChild(el('p', 'level-sub', g.info.desc + ' ' +
           (listos === g.themes.length ? '✓ ¡Nivel terminado!' : listos + ' de ' + g.themes.length + ' temas listos.')));
         s.appendChild(head);
-        g.themes.forEach(themeCard);
+        s.appendChild(levelCards(lang, g, current, themeCard));
         if (listos === g.themes.length) s.appendChild(testButton(lang, g.info.id));
       });
     }
@@ -1428,7 +1462,7 @@
       s.appendChild(readerButtons(text, L.code, rd));
       s.appendChild(button('btn', karaokeOn() ? '🎤 Pronunciación al ir sonando: Sí' : '🎤 Pronunciación al ir sonando: No',
         function () { storeSet(KARAOKE_KEY, !karaokeOn()); draw(); }));
-      var row = el('div', 'btn-row');
+      var row = el('div', 'btn-row long');
       row.appendChild(button('btn', showEs ? '🙈 Quitar traducción' : '👀 Ver traducción',
         function () { showEs = !showEs; draw(); }));
       row.appendChild(button('btn', showPron ? '🙈 Quitar pronunciación' : '🗣️ Cómo se pronuncia',
@@ -1896,18 +1930,21 @@
   /* Tamaño del cuadrito: el de siempre, pero si la pantalla es angosta
      (o la letra está en grande) se achica para que quepa la fila entera
      y el último cuadrito no se salga de la pantalla. */
-  function fitCellSize(cols, extra) {
+  function fitCellSize(cols, extra, rows) {
     var size = cellSize(cols);
+    // Y que el tablero no pase del 42 % del alto: así caben también la
+    // pista, el mensaje y el botón de seguir.
+    if (rows) size = Math.max(22, Math.min(size, Math.floor((window.innerHeight * 0.42 - (rows - 1) * 3) / rows)));
     var main = document.getElementById('app-main');
     if (!main || !main.clientWidth) return size;
     var cs = window.getComputedStyle(main);
     var avail = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
       - 12 /* margen de .cross-scroll */ - (extra || 0);
     var fit = Math.floor((avail - (cols - 1) * 3) / cols);
-    return Math.max(24, Math.min(size, fit));
+    return Math.min(size, Math.max(24, fit));
   }
 
-  function crossGridNode(cross, current, solvedSet) {
+  function crossGridNode(cross, current, solvedSet, fitHeight) {
     var longest = 0;
     cross.placements.forEach(function (p) { longest = Math.max(longest, p.cw.length); });
     var rowNumW = 0;
@@ -1915,7 +1952,10 @@
       var fsz = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
       rowNumW = 1.3 * fsz + 3;
     }
-    var size = fitCellSize(cross.mode === 'rows' ? longest : cross.cols, rowNumW) + 'px';
+    var size = fitCellSize(cross.mode === 'rows' ? longest : cross.cols, rowNumW,
+      fitHeight && cross.mode !== 'rows' ? cross.rows : 0);
+    if (fitHeight && cross.fit && cross.fit.key === crossFitKey()) size = Math.min(size, cross.fit.size);
+    size += 'px';
 
     if (cross.mode === 'rows') {
       var rowsBox = el('div', 'cross-rows');
@@ -1971,6 +2011,34 @@
     return scroll;
   }
 
+  /* Después de contestar: acomoda la pantalla para que se vean juntos la
+     pista, el tablero y el mensaje, arriba del botón fijo. Si no caben,
+     achica un poco los cuadritos, y ese tamaño se queda para el resto
+     del crucigrama (cross.fit) para que no ande cambiando. */
+  function crossFitKey() { return [fontLevel, window.innerWidth, window.innerHeight].join('|'); }
+  function revealCross(box, cross) {
+    window.requestAnimationFrame(function () {
+      var clue = box.querySelector('.clue-card'), msg = box.querySelector('.feedback');
+      if (!clue || !msg || !document.body.contains(box)) return;
+      var next = box.querySelector('.next-bar');
+      var bottom = window.innerHeight - (next ? next.offsetHeight : 0);
+      var top = Math.max(0, stickyHeaderBottom());
+      var grid = box.querySelector('.cross-grid');
+      var extra = msg.getBoundingClientRect().bottom - clue.getBoundingClientRect().top + 8 - (bottom - top);
+      if (grid && extra > 0) {
+        var size = Math.max(22, Math.floor(parseFloat(grid.style.getPropertyValue('--cell')) - extra / cross.rows));
+        cross.fit = { key: crossFitKey(), size: size };
+        grid.style.setProperty('--cell', size + 'px');
+      }
+      var c = clue.getBoundingClientRect(), m = msg.getBoundingClientRect();
+      if (c.top >= top && m.bottom <= bottom) return; // ya se ve todo
+      var move = c.top - top - 6;
+      // Si de plano no cabe todo, lo que manda es el mensaje completo.
+      if (m.bottom - move > bottom) move = m.bottom - bottom;
+      window.scrollTo(0, window.pageYOffset + move);
+    });
+  }
+
   function crossStep(ctx, i) {
     var cross = ctx.cross || derivedFor(ctx.lang, ctx.theme).cross;
     var placement = cross.placements[i];
@@ -1988,15 +2056,22 @@
       seed + '|cwpos|' + i);
     var tried = {}, solved = false, wrong = false;
 
-    return mount(function (draw) {
+    var box = mount(function (draw) {
       var s = stack();
+      s.classList.add('cross-step');
       s.appendChild(el('p', 'instruction', '✏️ Crucigrama, sin teclado'));
       s.appendChild(el('p', 'footer-note',
         'Palabra ' + (i + 1) + ' de ' + cross.placements.length + ' — solo toque la respuesta.'));
+      if (hasTTS || clipFor(word.w, ctx.L.code)) {
+        s.appendChild(button('btn btn-primary', '🔊 Escuchar la palabra', function () {
+          speak(word.w, ctx.L.code, 0.95);
+        }));
+      }
 
+      // Pista, tablero y mensaje van juntos, sin nada en medio.
       var clue = el('div', 'clue-card');
       clue.appendChild(el('span', 'clue-emoji', word.emoji || '💬'));
-      var clueText = el('div');
+      var clueText = el('div', 'clue-text');
       clueText.appendChild(el('p', 'clue-es', word.es));
       clueText.appendChild(el('p', 'pron', 'Se pronuncia: «' + word.pron + '»'));
       clueText.appendChild(el('p', 'soft small',
@@ -2004,34 +2079,31 @@
         (cross.mode === 'grid' ? (placement.dir === 'H' ? ' · va acostada ➜' : ' · va parada ⬇') : '')));
       clue.appendChild(clueText);
       s.appendChild(clue);
-      if (hasTTS || clipFor(word.w, ctx.L.code)) {
-        s.appendChild(button('btn btn-primary', '🔊 Escuchar la palabra', function () {
-          speak(word.w, ctx.L.code, 0.95);
-        }));
-      }
 
       var solvedSet = {};
       cross.placements.forEach(function (_, pi) { if (pi < i || (pi === i && solved)) solvedSet[pi] = true; });
-      s.appendChild(crossGridNode(cross, i, solvedSet));
+      s.appendChild(crossGridNode(cross, i, solvedSet, true));
 
       if (solved) {
         s.appendChild(feedbackNode('good', '🎉 ¡Muy bien! Ya quedó en el crucigrama.',
           word.w + ' — ' + word.es));
         s.appendChild(nextButton(null, ctx.next));
       } else {
+        if (wrong) s.appendChild(feedbackNode('soft', 'Casi. Mire la imagen y las letras que ya se cruzan. 💪'));
         options.forEach(function (opt) {
           var b = button('option-btn' + (tried[opt.cw] ? ' tried' : ''), opt.cw, function () {
             if (opt.wi === placement.wi) { solved = true; wrong = false; }
             else { tried[opt.cw] = true; wrong = true; }
             draw();
+            revealCross(box, cross);
           });
           if (tried[opt.cw]) b.disabled = true;
           s.appendChild(b);
         });
-        if (wrong) s.appendChild(feedbackNode('soft', 'Casi. Mire la imagen y las letras que ya se cruzan. 💪'));
       }
       return s;
     });
+    return box;
   }
 
   function closingStep(ctx) {
@@ -2322,7 +2394,7 @@
     s.appendChild(el('p', 'lead center', isSent
       ? 'Primero la palabra que falta, luego armar la oración y al final las más completas. Su avance se guarda solo.'
       : 'Solo toque la respuesta correcta. Sin teclado y sin prisas.'));
-    (book ? book.parts : L.themes).forEach(function (theme) {
+    function themeCard(theme) {
       var right = el('span', 'arrow', '➜'), desc;
       if (isSent) {
         var total = sentenceList(lang, theme).length;
@@ -2334,14 +2406,28 @@
         desc = 'Crucigrama de ' + derivedFor(lang, theme).cross.placements.length + ' palabras';
         if (isFinished('cross', lang, theme.id)) right = el('span', 'done-mark', '✓ Listo');
       }
-      s.appendChild(pickCard(theme.icon || '📖', theme.title, desc, right, function () {
+      return pickCard(theme.icon || '📖', theme.title, desc, right, function () {
         if (isSent) {
           var t = sentenceList(lang, theme).length;
           var sv = sentenceSaved(lang, theme.id);
           renderSentenceTheme(lang, theme.id, sv < t ? sv : 0);
         } else renderCrossTheme(lang, theme.id, 0);
-      }));
-    });
+      });
+    }
+    var groups = book ? [] : levelsOf(lang);
+    if (groups.length > 1) {
+      var lastSent = isSent ? getProgress(SENT_SLOT) : null;
+      var current = lastSent && lastSent.lang === lang && !lastSent.theme.bookId
+        ? levelOf(lastSent.theme) : currentLevel(lang);
+      groups.forEach(function (g) {
+        var head = el('div', 'level-head');
+        head.appendChild(el('h2', 'title', g.info.icon + ' ' + g.info.name));
+        s.appendChild(head);
+        s.appendChild(levelCards(lang, g, current, themeCard));
+      });
+    } else {
+      (book ? book.parts : L.themes).forEach(function (t) { s.appendChild(themeCard(t)); });
+    }
     show(s);
   }
 
@@ -2545,6 +2631,14 @@
         '<ellipse cx="60" cy="82.5" rx="4.8" ry="2.2" fill="#e57b7b"/></g>' +
     '</g></svg>';
 
+  // Hasta dónde tapa el encabezado cuando está fijo (con letra grande o
+  // en pantallas bajas no lo está, y entonces no tapa nada).
+  function stickyHeaderBottom() {
+    var header = document.getElementById('app-header');
+    if (!header || window.getComputedStyle(header).position !== 'sticky') return 0;
+    return header.getBoundingClientRect().bottom;
+  }
+
   // Estado del lector, aparte del DOM: si la pantalla se vuelve a
   // pintar (traducción, preguntas) mientras habla, sigue marcando.
   function readerState() {
@@ -2556,9 +2650,11 @@
     function keepVisible(span) {
       if (!span || !span.getBoundingClientRect) return;
       var r = span.getBoundingClientRect();
-      var header = document.getElementById('app-header');
-      var top = header ? header.getBoundingClientRect().bottom : 0;
-      if (r.top < top + 8 || r.bottom > window.innerHeight - 24) {
+      var top = stickyHeaderBottom();
+      // La barra de «Pausar» también tapa: la palabra debe quedar arriba.
+      var bar = document.querySelector('.reading-now');
+      var bottom = Math.min(window.innerHeight - 24, bar ? bar.getBoundingClientRect().top : Infinity);
+      if (r.top < top + 8 || r.bottom > bottom) {
         try { span.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
         catch (e) { span.scrollIntoView(); }
       }
@@ -2657,15 +2753,22 @@
     st.attach(spans, av);
     return card;
   }
-  function readerButtons(text, code, st) {
+  // «above»: los botones van antes del texto (lecturas). Al leer, «Pausar»
+  // se fija abajo y su lugar de arriba se conserva para que nada brinque.
+  function readerButtons(text, code, st, above) {
     if (!hasTTS && !clipFor(text, code)) { var none = el('div'); none.hidden = true; return none; }
-    var row = el('div', 'btn-row reader-controls');
+    var row = el('div', 'btn-row reader-controls' + (above ? ' above' : ''));
+    var holder = above ? add(el('div'), row) : row;
     function play(rate) {
       st.rate = rate; st.lastWord = 0; st.pausedAt = null;
       st.setMode('playing');
       speak(text, code, rate, st.follow);
     }
     function render() {
+      if (above) {
+        if (st.mode === 'playing' && holder.offsetHeight) st.rowHeight = holder.offsetHeight;
+        holder.style.minHeight = st.mode === 'playing' && st.rowHeight ? st.rowHeight + 'px' : '';
+      }
       row.innerHTML = '';
       // Mientras lee, «Pausar» queda fijo abajo: el texto se va
       // desplazando y el botón no debe quedarse fuera de la pantalla.
@@ -2689,7 +2792,7 @@
     }
     st.onMode = render;
     render();
-    return row;
+    return holder;
   }
 
   function readingStep(ctx, r) {
@@ -2700,8 +2803,8 @@
       var s = stack();
       s.appendChild(el('p', 'instruction', '📖 Lea con calma: ' + r.title));
       var es = showEs ? el('p', 'translation reading-es', '🇲🇽 ' + r.es) : null;
+      s.appendChild(readerButtons(r.fr, ctx.L.code, rd, true));
       s.appendChild(readerCard(r.fr, ctx.L.code, ctx.reader || 'Conseil le lee', rd, es));
-      s.appendChild(readerButtons(r.fr, ctx.L.code, rd));
       if (!showEs) {
         s.appendChild(button('btn', '👀 Ver la traducción', function () { showEs = true; draw(); }));
       }
