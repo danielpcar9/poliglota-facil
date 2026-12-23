@@ -277,22 +277,25 @@
   }
   function travel(n) {
     // Si el navegador no contesta, se deja de esperar (y no se insiste).
-    navTimer = setTimeout(function () { navTimer = null; navPos = historyPos(); }, 1000);
+    navTimer = setTimeout(function () {
+      navTimer = null;
+      navPos = historyPos();
+      if (updateReady && navDepth === 0) reloadForUpdate();
+    }, 1000);
     window.history.go(n);
   }
   function startHistory() {
     if (!hasHistory) return;
     try {
       window.history.scrollRestoration = 'manual';
-      if (!window.history.state || typeof window.history.state.pf !== 'number') {
-        window.history.replaceState({ pf: 0 }, '');
-      }
-      navPos = historyPos(); // tras recargar puede no ser 0: Inicio la acomoda
+      window.history.replaceState({ pf: 0 }, '');
+      navPos = 0;
     } catch (e) { hasHistory = false; return; }
     window.addEventListener('popstate', function () {
       navPos = historyPos();
       if (navTimer) { // era el regreso que pidió la propia app
         clearTimeout(navTimer); navTimer = null;
+        if (updateReady && navDepth === 0 && navPos === 0 && reloadForUpdate()) return;
         syncHistory(navDepth);
         return;
       }
@@ -472,11 +475,12 @@
        archivo de 30 MB) se le quitaría al final de la frase. */
     function scheduleStop() {
       if (stopTimer) clearTimeout(stopTimer);
-      var left = clip.fin - Math.max(player.currentTime, clip.ini);
+      var now = player.seeking ? clip.ini : Math.max(player.currentTime, clip.ini);
+      var left = clip.fin - now;
       stopTimer = setTimeout(function () {
         if (token !== playToken || player.paused) return;
         // Si se atoró a medio camino, se espera lo que falte.
-        if (player.currentTime < clip.fin - 0.05) { scheduleStop(); return; }
+        if (player.seeking || player.currentTime < clip.fin - 0.05) { scheduleStop(); return; }
         try { player.pause(); } catch (e) { /* nada */ }
       }, Math.max(0, left / rate) * 1000 + 90);
     }
@@ -492,7 +496,7 @@
         // Parar al fin del segmento: temporizador (se programa cuando ya
         // está sonando, en onplaying) + timeupdate de respaldo.
         player.ontimeupdate = function () {
-          if (token === playToken && player.currentTime >= clip.fin + 0.05) player.pause();
+          if (token === playToken && !player.seeking && player.currentTime >= clip.fin + 0.05) player.pause();
         };
         var pr = player.play();
         if (pr && pr.catch) pr.catch(fail);
@@ -507,6 +511,10 @@
         player.onplaying = function () {
           if (token !== playToken) return;
           hideAudioWait();
+          scheduleStop();
+        };
+        player.onseeked = function () {
+          if (token !== playToken || player.paused) return;
           scheduleStop();
         };
         if (playerSrc !== src) {
@@ -853,7 +861,7 @@
   function srsKey(lang, themeId, cw) { return lang + '|' + themeId + '|' + cw; }
 
   /* known=false  → mañana, desde cero.
-     known en lección → sabida, vuelve mañana (sin bajar lo ya avanzado).
+     known en lección → sabida, vuelve en 3 días (sin bajar lo ya avanzado).
      known en repaso  → sube un escalón: 1 → 3 → 7 → 14 días. */
   function markWord(lang, theme, word, known, fromLesson) {
     var srs = getSRS();
@@ -863,7 +871,7 @@
     if (!known) {
       stage = 0;
     } else if (fromLesson) {
-      stage = old ? (old.stage || 0) : 0;
+      stage = Math.max(old ? (old.stage || 0) : 0, 1);
     } else {
       stage = Math.min((old ? (old.stage || 0) : 0) + 1, INTERVALS.length - 1);
     }
@@ -873,14 +881,26 @@
 
   /* Falló la palabra en el quiz de imagen o en el crucigrama: vuelve
      mañana, desde cero, aunque estuviera para dentro de 14 días. Si ya le
-     tocaba hoy (o estaba atrasada), se queda en lo de hoy. */
-  function missWord(lang, theme, word) {
-    var old = getSRS()[srsKey(lang, theme.id, word.cw)];
+     tocaba hoy (o estaba atrasada), se queda en lo de hoy.
+     Con soft=true (crucigramas sueltos), una palabra ya dominada
+     (7 o 14 días) baja dos escalones sin quitarla de «ya sabe». */
+  function missWord(lang, theme, word, soft) {
+    var key = srsKey(lang, theme.id, word.cw);
+    var old = getSRS()[key];
+    if (soft && old && old.known && (old.stage || 0) >= 2) {
+      var stage = Math.max(0, (old.stage || 0) - 2);
+      var due = inDays(INTERVALS[stage]);
+      if (old.due && old.due < due) due = old.due;
+      var srs = getSRS();
+      srs[key] = { stage: stage, due: due, known: true };
+      storeSet(KEYS.srs, srs);
+      return;
+    }
     markWord(lang, theme, word, false, false);
     if (old && old.due && old.due < inDays(1)) {
-      var srs = getSRS();
-      srs[srsKey(lang, theme.id, word.cw)].due = old.due;
-      storeSet(KEYS.srs, srs);
+      var srs2 = getSRS();
+      srs2[key].due = old.due;
+      storeSet(KEYS.srs, srs2);
     }
   }
 
@@ -1198,7 +1218,7 @@
   var updateReady = false; // hay una versión nueva esperando a Inicio
 
   function renderHome() {
-    if (updateReady && reloadForUpdate()) return;
+    if (updateReady && navPos === 0 && reloadForUpdate()) return;
     setHeader('Políglota Fácil', '', '', null, 0);
     var s = stack();
     var entries = srsEntries();
@@ -2145,7 +2165,7 @@
         options.forEach(function (opt) {
           var b = button('option-btn' + (tried[opt.cw] ? ' tried' : ''), opt.cw, function () {
             if (opt.wi === placement.wi) { solved = true; wrong = false; }
-            else { tried[opt.cw] = true; wrong = true; missWord(ctx.lang, ctx.theme, word); }
+            else { tried[opt.cw] = true; wrong = true; missWord(ctx.lang, ctx.theme, word, ctx.standalone); }
             draw();
             revealCross(box, cross);
           });
@@ -2571,7 +2591,7 @@
     }
 
     var ctx = {
-      lang: lang, L: L, theme: theme,
+      lang: lang, L: L, theme: theme, standalone: true,
       next: function () { stopSpeaking(); renderCrossTheme(lang, themeId, i + 1); }
     };
     var s = stack();
@@ -3252,7 +3272,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!hadController) { hadController = true; return; }
       updateReady = true;
-      if (navDepth === 0) reloadForUpdate();
+      if (navDepth === 0 && navPos === 0) reloadForUpdate();
     });
   }
 

@@ -43,7 +43,7 @@ self.addEventListener('install', function (event) {
     caches.open(CACHE).then(function (cache) {
       // Uno por uno: si un archivo faltara, los demás igual quedan.
       return Promise.all(FILES.map(function (file) {
-        return cache.add(file).catch(function () { /* se guarda al primer uso */ });
+        return cache.add(new Request(file, { cache: 'reload' })).catch(function () { /* se guarda al primer uso */ });
       }));
     }).then(function () { return self.skipWaiting(); })
   );
