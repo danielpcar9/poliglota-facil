@@ -395,15 +395,37 @@
     }
     return ('0000000' + h.toString(16)).slice(-8);
   }
-  function clipFor(text, code) {
+  var activeAudioPart = {}; // idioma → parte abierta ('a1', 'a2', 'b1', 'verne')
+  function clipFor(text, code, part) {
     var lang = (code || '').split('-')[0].toLowerCase();
     var a = AUDIO[lang];
     if (!a || !a.clips || !text) return null;
-    var c = a.clips[audioHash(text)];
-    if (!c || !a.files[c[0]]) return null;
-    // c[3] (opcional): inicio de cada palabra en segundos, contados desde
+    var h = audioHash(text);
+    var main = a.clips[h];
+    if (!main || !a.files[main[0]]) return null;
+    var chosen = main;
+    var extras = a.alt && Array.isArray(a.alt[h]) ? a.alt[h] : null;
+    if (extras && extras.length) {
+      var cands = [main].concat(extras.filter(function (x) { return x && a.files[x[0]]; }));
+      var wantPart = part ? String(part).toLowerCase() : activeAudioPart[lang];
+      var match = null;
+      if (wantPart) {
+        var needle = '/' + lang + '-' + wantPart + '.';
+        for (var i = 0; i < cands.length; i++) {
+          if (a.files[cands[i][0]].indexOf(needle) !== -1) { match = cands[i]; break; }
+        }
+      }
+      if (!match) {
+        for (var j = 0; j < cands.length; j++) {
+          var u = a.files[cands[j][0]];
+          if (blobUrls[u] || downloads[u]) { match = cands[j]; break; }
+        }
+      }
+      if (match) chosen = match;
+    }
+    // chosen[3] (opcional): inicio de cada palabra en segundos, contados desde
     // el inicio del segmento; sirve para resaltar el texto exacto.
-    return { url: a.files[c[0]], ini: c[1], fin: c[2], words: Array.isArray(c[3]) ? c[3] : null };
+    return { url: a.files[chosen[0]], ini: chosen[1], fin: chosen[2], words: Array.isArray(chosen[3]) ? chosen[3] : null };
   }
   function hasRecordedAudio(code) {
     var a = AUDIO[(code || '').split('-')[0].toLowerCase()];
@@ -436,8 +458,8 @@
     if (theme.bookId) return String(theme.bookId).toLowerCase();
     return levelOf(theme).toLowerCase();
   }
-  function preloadClip(text, code) {
-    var clip = clipFor(text, code);
+  function preloadClip(text, code, part) {
+    var clip = clipFor(text, code, part);
     if (!clip || !window.fetch) return;
     loadSprite(clip.url).catch(function () { /* sin internet: queda la voz del celular */ });
   }
@@ -448,8 +470,9 @@
     if (!a || !window.fetch) return;
     var files = a.files || [];
     var hasMain = files.some(function (u) { return u.indexOf('/' + lang + '-main.') !== -1; });
-    var target = part ? '/' + lang + '-' + String(part).toLowerCase() + '.' : null;
-    if (!hasMain && !target) target = '/' + lang + '-' + currentLevel(lang).toLowerCase() + '.';
+    var effPart = part ? String(part).toLowerCase() : (!hasMain ? currentLevel(lang).toLowerCase() : null);
+    if (effPart) activeAudioPart[lang] = effPart;
+    var target = effPart ? '/' + lang + '-' + effPart + '.' : null;
     files.forEach(function (url) {
       if (url.indexOf('-songs.') !== -1) return; // las canciones, al entrar a ellas
       if (!hasMain) {
@@ -2679,8 +2702,10 @@
     }
 
     var entry = queue[i];
-    preloadClip(entry.word.w, entry.L.code);
-    if (queue[i + 1]) preloadClip(queue[i + 1].word.w, queue[i + 1].L.code);
+    var curPart = audioPartOf(entry.theme);
+    activeAudioPart[entry.lang] = curPart;
+    preloadClip(entry.word.w, entry.L.code, curPart);
+    if (queue[i + 1]) preloadClip(queue[i + 1].word.w, queue[i + 1].L.code, audioPartOf(queue[i + 1].theme));
     var s2 = stack();
     s2.appendChild(progressNode(i + 1, queue.length, 'Tarjeta'));
     s2.appendChild(wordCard({

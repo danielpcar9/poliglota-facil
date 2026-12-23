@@ -355,6 +355,8 @@ def main():
     texts_raw = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tools', 'list-texts.js')]))
     hash_text = {fnv1a(t['text']): t['text'] for t in texts_raw['fr']['texts']}
     hash_part = {fnv1a(t['text']): t.get('part') for t in texts_raw['fr']['texts']}
+    hash_parts = {fnv1a(t['text']): (t.get('parts') or ([t['part']] if t.get('part') else []))
+                  for t in texts_raw['fr']['texts']}
     readings_raw = json.loads(subprocess.check_output([
         'node', '-e',
         '''
@@ -431,6 +433,7 @@ def main():
 
     new_files = []
     new_clips = {}
+    new_alt = {}
 
     if args.split:
         part_order = []
@@ -443,13 +446,32 @@ def main():
         expected_order = ['a1', 'a2', 'b1', 'verne']
         ordered = [pt for pt in expected_order if pt in part_order] + [pt for pt in part_order if pt not in expected_order]
         by_part = {pt: [] for pt in ordered}
+        seen_in_part = {pt: set() for pt in ordered}
         for item in main_items:
-            by_part[hash_part[item[0]]].append(item)
+            h = item[0]
+            for pt in hash_parts.get(h) or [hash_part[h]]:
+                if pt not in by_part:
+                    by_part[pt] = []
+                    seen_in_part[pt] = set()
+                    ordered.append(pt)
+                if h not in seen_in_part[pt]:
+                    by_part[pt].append(item)
+                    seen_in_part[pt].add(h)
         for pt in ordered:
             fi = len(new_files)
             ver_url, clips_out = write_sprite(f'audio/fr-{pt}.mp3', by_part[pt], fi)
             new_files.append(ver_url)
-            new_clips.update(clips_out)
+            for h, c in clips_out.items():
+                if pt == hash_part[h]:
+                    new_clips[h] = c
+                else:
+                    new_alt.setdefault(h, []).append(c)
+        # Seguridad: si algún hash no quedó en new_clips por alguna razón, promover la primera copia.
+        for h in list(new_alt.keys()):
+            if h not in new_clips:
+                new_clips[h] = new_alt[h].pop(0)
+                if not new_alt[h]:
+                    del new_alt[h]
         # Eliminar audio/fr-main.mp3 si existe
         old_main = os.path.join(ROOT, 'audio', 'fr-main.mp3')
         if os.path.exists(old_main):
@@ -475,9 +497,12 @@ def main():
             if c[0] == old_fi and h not in new_clips:
                 new_clips[h] = [ni] + c[1:]
 
-    index['fr'] = {'files': new_files, 'clips': new_clips}
+    fr_entry = {'files': new_files, 'clips': new_clips}
+    if new_alt:
+        fr_entry['alt'] = new_alt
+    index['fr'] = fr_entry
     save_index(index)
-    print(f'audio-index.js actualizado: fr={len(new_clips)} clips, files={new_files}')
+    print(f'audio-index.js actualizado: fr={len(new_clips)} clips, alt={len(new_alt)}, files={new_files}')
 
 
 if __name__ == '__main__':

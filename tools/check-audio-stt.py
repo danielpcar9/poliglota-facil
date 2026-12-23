@@ -59,8 +59,16 @@ def main():
     index = json.loads(re.search(r'POLIGLOTA_AUDIO\s*=\s*(\{.*\});', src, re.S).group(1))[a.lang]
     bad = 0
     for fi, fname in enumerate(index['files']):
-        clips = sorted((c[1], t) for t in texts
-                       for c in [index['clips'].get(fnv1a(t))] if c and c[0] == fi)
+        clips = []
+        for t in texts:
+            h = fnv1a(t)
+            c = index['clips'].get(h)
+            if c and c[0] == fi:
+                clips.append((c[1], t))
+            for ac in (index.get('alt') or {}).get(h, []):
+                if ac[0] == fi:
+                    clips.append((ac[1], t))
+        clips.sort()
         if not clips:
             continue
         expected, owner = [], []

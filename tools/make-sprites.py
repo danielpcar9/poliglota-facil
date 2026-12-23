@@ -221,17 +221,21 @@ def main():
         ['node', os.path.join(ROOT, 'tools', 'list-texts.js')]))[a.lang]
     main_entries = [t for t in data['texts'] if t['role'] == 'main']
     other_texts = [t['text'] for t in data['texts'] if t['role'] == 'other']
-    parts = list(dict.fromkeys(t.get('part') or 'main' for t in main_entries))
+    parts = list(dict.fromkeys(pt for t in main_entries for pt in (t.get('parts') or [t.get('part') or 'main'])))
     jobs = []
     if len(parts) > 1:
         for pt in parts:
-            jobs.append((pt, [t['text'] for t in main_entries if (t.get('part') or 'main') == pt], a.main_voice))
+            pt_texts = list(dict.fromkeys(
+                t['text'] for t in main_entries
+                if pt in (t.get('parts') or [t.get('part') or 'main'])
+            ))
+            jobs.append((pt, pt_texts, a.main_voice))
     elif main_entries:
         jobs.append(('main', [t['text'] for t in main_entries], a.main_voice))
     if other_texts:
         jobs.append(('other', other_texts, a.other_voice))
 
-    files, clips, seen = [], {}, {}
+    files, clips, alt, seen = [], {}, {}, {}
     for role, texts, voice in jobs:
         if not texts:
             continue
@@ -242,9 +246,14 @@ def main():
             if h in seen and seen[h] != text:
                 raise SystemExit(f'Colisión FNV {h}: «{seen[h]}» / «{text}»')
             seen[h] = text
-            clips[h] = [idx, ini, fin]
+            if h not in clips:
+                clips[h] = [idx, ini, fin]
+            else:
+                alt.setdefault(h, []).append([idx, ini, fin])
     out = {'files': files, 'clips': clips,
            'texts': {fnv1a(t['text']): t['text'] for t in data['texts']}}
+    if alt:
+        out['alt'] = alt
     os.makedirs(WORK, exist_ok=True)
     path = os.path.join(WORK, f'index-{a.lang}.json')
     with open(path, 'w', encoding='utf-8') as f:

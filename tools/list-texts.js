@@ -19,9 +19,10 @@ for (const [lang, L] of Object.entries(globalThis.POLIGLOTA_DATA)) {
     if (!text) return;
     const prev = seen.get(text);
     if (!prev) {
-      seen.set(text, { role: role || 'main', part: part || 'a1' });
-    } else if (role === 'other') {
-      prev.role = 'other';
+      seen.set(text, { role: role || 'main', part: part || 'a1', parts: new Set([part || 'a1']) });
+    } else {
+      if (role === 'other') prev.role = 'other';
+      prev.parts.add(part || 'a1');
     }
   };
   const extra = (globalThis.POLIGLOTA_EXTRA || {})[lang] || {};
@@ -40,6 +41,47 @@ for (const [lang, L] of Object.entries(globalThis.POLIGLOTA_DATA)) {
       add(turn.answer, 'main', part);
     });
   }
-  out[lang] = { code: L.code, texts: [...seen].map(([text, info]) => ({ text, role: info.role, part: info.part })) };
+  // Segunda pasada: registrar también en qué otros niveles aparece un texto
+  // ya grabado (p. ej. fichas para armar oraciones u opciones de diálogo).
+  const markUse = (text, part) => {
+    if (!text) return;
+    const rec = seen.get(text);
+    if (rec && rec.role === 'main') rec.parts.add(part);
+  };
+  for (const { t, part } of entries) {
+    t.words.forEach((w) => markUse(w.w, part));
+    if (t.reading) markUse(t.reading.fr, part);
+    ((t.grammar && t.grammar.examples) || []).forEach((ex) => markUse(ex.t, part));
+    const ex = t.extra || extra[t.id] || {};
+    [t.blank].concat(ex.blanks || []).forEach((b) => b && markUse(b.before + b.answer + b.after, part));
+    [t.build, t.complex].concat(ex.builds || [], ex.complexes || []).forEach((s) => {
+      if (!s) return;
+      markUse(s.target, part);
+      (s.words || []).forEach((w) => markUse(w, part));
+    });
+    ((t.conversation && t.conversation.turns) || []).forEach((turn) => {
+      markUse(turn.other, part);
+      markUse(turn.answer, part);
+      (turn.options || []).forEach((o) => markUse(o.t, part));
+    });
+  }
+  const partOrder = ['a1', 'a2', 'b1', 'verne'];
+  const sortParts = (first, set) => {
+    const rest = [...set].filter((p) => p !== first).sort((a, b) => {
+      const ia = partOrder.indexOf(a), ib = partOrder.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      return ia !== -1 ? -1 : ib !== -1 ? 1 : a.localeCompare(b);
+    });
+    return [first, ...rest];
+  };
+  out[lang] = {
+    code: L.code,
+    texts: [...seen].map(([text, info]) => ({
+      text,
+      role: info.role,
+      part: info.part,
+      parts: sortParts(info.part, info.parts),
+    })),
+  };
 }
 process.stdout.write(JSON.stringify(out));

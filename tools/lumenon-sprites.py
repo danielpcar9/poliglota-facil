@@ -335,6 +335,7 @@ def main():
       console.log(JSON.stringify([...r]));
     ''', ROOT, a.lang])))
     main_parts = {}
+    main_canon = {}
     other_texts = []
     for t in data['texts']:
         role = t['role']
@@ -343,18 +344,21 @@ def main():
         if role == 'other':
             other_texts.append(t['text'])
         else:
-            pt = t.get('part') or 'main'
-            main_parts.setdefault(pt, []).append(t['text'])
+            pts = t.get('parts') or [t.get('part') or 'main']
+            main_canon[fnv1a(t['text'])] = pts[0]
+            for pt in pts:
+                main_parts.setdefault(pt, []).append(t['text'])
     jobs = []
     if len(main_parts) > 1:
         for pt, txts in main_parts.items():
-            jobs.append((pt, txts[:a.only] if a.only else txts, a.main_voice))
+            uniq = list(dict.fromkeys(txts))
+            jobs.append((pt, uniq[:a.only] if a.only else uniq, a.main_voice))
     elif main_parts:
-        only_txts = next(iter(main_parts.values()))
+        only_txts = list(dict.fromkeys(next(iter(main_parts.values()))))
         jobs.append(('main', only_txts[:a.only] if a.only else only_txts, a.main_voice))
     jobs.append(('other', other_texts[:a.only] if a.only else other_texts, a.other_voice))
 
-    files, clips, warns = [], {}, []
+    files, clips, alt, warns = [], {}, {}, []
     for role, txts, voice in jobs:
         if not txts:
             continue
@@ -366,7 +370,14 @@ def main():
         idx = len(files)
         files.append(fname)
         for h, (ini, fin) in times.items():
-            clips[h] = [idx, ini, fin]
+            span = [idx, ini, fin]
+            if role == 'other' or role == 'main' or role == main_canon.get(h):
+                if h not in clips:
+                    clips[h] = span
+                else:
+                    alt.setdefault(h, []).append(span)
+            else:
+                alt.setdefault(h, []).append(span)
         warns += w
     if a.only:
         print('prueba: no se toca audio-index.js')
@@ -382,9 +393,12 @@ def main():
                 for h, c in old['clips'].items():
                     if c[0] == i and h not in clips:
                         clips[h] = [ni] + c[1:]
-        index[a.lang] = {'files': files, 'clips': clips}
+        entry = {'files': files, 'clips': clips}
+        if alt:
+            entry['alt'] = alt
+        index[a.lang] = entry
         save_index(index)
-        print(f'audio-index.js: {a.lang} con {len(clips)} frases')
+        print(f'audio-index.js: {a.lang} con {len(clips)} frases' + (f' y {len(alt)} copias en alt' if alt else ''))
     for t, w in warns:
         print(f'REVISAR ({w}): {t}')
 
