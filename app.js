@@ -1113,7 +1113,10 @@
     return b;
   }
 
+  var updateReady = false; // hay una versión nueva esperando a Inicio
+
   function renderHome() {
+    if (updateReady && reloadForUpdate()) return;
     setHeader('Políglota Fácil', '', '', null, 0);
     var s = stack();
     var entries = srsEntries();
@@ -3025,6 +3028,30 @@
     navigator.storage.persisted().then(function (yes) {
       if (!yes) return navigator.storage.persist();
     }).catch(function () { /* nada */ });
+  }
+
+  /* Cuando entra una versión nueva se recarga una sola vez, y solo en
+     Inicio: si está en un ejercicio se espera a que vuelva, para no
+     quitarle la pantalla a media lección. En la primera visita no hay
+     nada que recargar: la página ya es la nueva. */
+  function reloadForUpdate() {
+    updateReady = false;
+    var RELOAD_KEY = 'poliglota-recarga';
+    try {
+      // Seguro contra un bucle: nunca dos recargas en 30 segundos.
+      if (Date.now() - Number(window.sessionStorage.getItem(RELOAD_KEY) || 0) < 30000) return false;
+      window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    } catch (e) { return false; }
+    window.location.reload();
+    return true;
+  }
+  if ('serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }
+      updateReady = true;
+      if (navDepth === 0) reloadForUpdate();
+    });
   }
 
   // Aplicación instalable y que funciona sin conexión (rutas relativas).

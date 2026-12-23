@@ -203,7 +203,11 @@ def build_sprite(lang, role, texts, voice):
         raise SystemExit(f'ffmpeg sprite: {r.stderr[:300]}')
     print(f'{lang}-{role}: {len(texts)} frases, {duration(mp3):.1f}s, '
           f'{os.path.getsize(mp3)//1024} KB -> {mp3}', flush=True)
-    return f'audio/{lang}-{role}.mp3', times
+    # «?v=» con la huella del archivo, igual que lumenon-sprites.py: el
+    # celular guarda los audios por dirección y no los vuelve a pedir.
+    with open(mp3, 'rb') as f:
+        huella = hashlib.sha1(f.read()).hexdigest()[:8]
+    return f'audio/{lang}-{role}.mp3?v={huella}', times
 
 
 def main():
