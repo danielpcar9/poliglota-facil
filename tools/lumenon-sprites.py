@@ -334,20 +334,33 @@ def main():
       }
       console.log(JSON.stringify([...r]));
     ''', ROOT, a.lang])))
-    groups = {'main': [], 'other': []}
+    main_parts = {}
+    other_texts = []
     for t in data['texts']:
         role = t['role']
         if t['text'] in readings:
             role = a.reader
-        groups[role].append(t['text'])
-    if a.only:
-        groups = {k: v[:a.only] for k, v in groups.items()}
+        if role == 'other':
+            other_texts.append(t['text'])
+        else:
+            pt = t.get('part') or 'main'
+            main_parts.setdefault(pt, []).append(t['text'])
+    jobs = []
+    if len(main_parts) > 1:
+        for pt, txts in main_parts.items():
+            jobs.append((pt, txts[:a.only] if a.only else txts, a.main_voice))
+    elif main_parts:
+        only_txts = next(iter(main_parts.values()))
+        jobs.append(('main', only_txts[:a.only] if a.only else only_txts, a.main_voice))
+    jobs.append(('other', other_texts[:a.only] if a.only else other_texts, a.other_voice))
 
     files, clips, warns = [], {}, []
-    for role, voice in (('main', a.main_voice), ('other', a.other_voice)):
+    for role, txts, voice in jobs:
+        if not txts:
+            continue
         outdir = os.path.join(WORK, 'prueba') if a.only else os.path.join(ROOT, 'audio')
         os.makedirs(outdir, exist_ok=True)
-        fname, times, w = build(a.lang, role, groups[role], voice, a.model, a.speed, a.workers, outdir,
+        fname, times, w = build(a.lang, role, txts, voice, a.model, a.speed, a.workers, outdir,
                                a.stability, a.prefix, a.tag, a.word_prefix, a.word_tag,
                                readings=pause_readings)
         idx = len(files)

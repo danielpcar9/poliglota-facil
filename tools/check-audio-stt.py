@@ -61,6 +61,8 @@ def main():
     for fi, fname in enumerate(index['files']):
         clips = sorted((c[1], t) for t in texts
                        for c in [index['clips'].get(fnv1a(t))] if c and c[0] == fi)
+        if not clips:
+            continue
         expected, owner = [], []
         for n, (_, t) in enumerate(clips):
             w = words(t)

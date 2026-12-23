@@ -13,7 +13,7 @@
    usa directo, sin preguntarle a la red. */
 'use strict';
 
-var CACHE = 'poliglota-facil-v3-22';
+var CACHE = 'poliglota-facil-v3-23';
 // Este nombre no lleva la versión de la app. No cambiarlo: hacerlo
 // obligaría a bajar otra vez todos los audios.
 var AUDIO_CACHE = 'poliglota-facil-audio';
@@ -82,6 +82,35 @@ function rescueAudio(name) {
     });
   }).catch(function () { /* si no cabe, se vuelve a bajar al usarlo */ });
 }
+// Borra de AUDIO_CACHE cualquier audio que ya no figure en audio-index.js
+// (por ejemplo, fr-main.mp3 cuando se partió por nivel). Si no se puede
+// leer el índice, no borra nada.
+function pruneAudio() {
+  return caches.open(CACHE).then(function (appCache) {
+    return appCache.match('audio-index.js');
+  }).then(function (res) {
+    return res ? res.text() : '';
+  }).then(function (src) {
+    var m = src && src.match(/POLIGLOTA_AUDIO\s*=\s*(\{[\s\S]*\});/);
+    if (!m) return null;
+    var data = JSON.parse(m[1]);
+    var valid = {};
+    Object.keys(data).forEach(function (lang) {
+      var files = (data[lang] && data[lang].files) || [];
+      files.forEach(function (rel) {
+        valid[new URL(rel, self.registration.scope).href] = true;
+      });
+    });
+    if (!Object.keys(valid).length) return null;
+    return caches.open(AUDIO_CACHE).then(function (audioCache) {
+      return audioCache.keys().then(function (keys) {
+        return Promise.all(keys.map(function (req) {
+          return valid[req.url] ? null : audioCache.delete(req);
+        }));
+      });
+    });
+  }).catch(function () { /* fallo seguro: no borrar si falta o falla el índice */ });
+}
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
@@ -90,7 +119,8 @@ self.addEventListener('activate', function (event) {
         if (name === CACHE || name === AUDIO_CACHE) return null;
         return rescueAudio(name).then(function () { return caches.delete(name); });
       }));
-    }).then(function () { return self.clients.claim(); })
+    }).then(function () { return pruneAudio(); })
+      .then(function () { return self.clients.claim(); })
   );
 });
 
@@ -125,9 +155,13 @@ self.addEventListener('fetch', function (event) {
   event.respondWith(
     caches.open(CACHE).then(function (cache) {
       return cache.match(request).then(function (cached) {
+        var isAudioIndex = /\/audio-index\.js$/.test(url.pathname);
         var network = fetch(request).then(function (response) {
           if (response && response.ok) {
-            cache.put(request, response.clone()).catch(function () { /* nada */ });
+            var putDone = cache.put(request, response.clone()).catch(function () { /* nada */ });
+            if (isAudioIndex) {
+              event.waitUntil(putDone.then(function () { return pruneAudio(); }));
+            }
           }
           return response;
         });

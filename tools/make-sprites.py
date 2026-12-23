@@ -219,9 +219,20 @@ def main():
 
     data = json.loads(subprocess.check_output(
         ['node', os.path.join(ROOT, 'tools', 'list-texts.js')]))[a.lang]
+    main_entries = [t for t in data['texts'] if t['role'] == 'main']
+    other_texts = [t['text'] for t in data['texts'] if t['role'] == 'other']
+    parts = list(dict.fromkeys(t.get('part') or 'main' for t in main_entries))
+    jobs = []
+    if len(parts) > 1:
+        for pt in parts:
+            jobs.append((pt, [t['text'] for t in main_entries if (t.get('part') or 'main') == pt], a.main_voice))
+    elif main_entries:
+        jobs.append(('main', [t['text'] for t in main_entries], a.main_voice))
+    if other_texts:
+        jobs.append(('other', other_texts, a.other_voice))
+
     files, clips, seen = [], {}, {}
-    for role, voice in (('main', a.main_voice), ('other', a.other_voice)):
-        texts = [t['text'] for t in data['texts'] if t['role'] == role]
+    for role, texts, voice in jobs:
         if not texts:
             continue
         fname, times = build_sprite(a.lang, role, texts, voice)

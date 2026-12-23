@@ -431,13 +431,32 @@
     downloads[url].then(finished, finished); // si falló, el próximo toque reintenta
     return downloads[url];
   }
-  // Al entrar a un idioma se van bajando sus dos sprites en segundo
-  // plano, para que el primer «Escuchar» no se quede esperando.
-  function preloadAudio(lang) {
+  function audioPartOf(theme) {
+    if (!theme) return 'a1';
+    if (theme.bookId) return String(theme.bookId).toLowerCase();
+    return levelOf(theme).toLowerCase();
+  }
+  function preloadClip(text, code) {
+    var clip = clipFor(text, code);
+    if (!clip || !window.fetch) return;
+    loadSprite(clip.url).catch(function () { /* sin internet: queda la voz del celular */ });
+  }
+  // Al entrar a un idioma se baja solo la parte activa (y la otra voz).
+  // En idiomas sin partir (en, it) baja -main y -other. Las canciones van aparte.
+  function preloadAudio(lang, part) {
     var a = AUDIO[lang];
     if (!a || !window.fetch) return;
-    (a.files || []).forEach(function (url) {
+    var files = a.files || [];
+    var hasMain = files.some(function (u) { return u.indexOf('/' + lang + '-main.') !== -1; });
+    var target = part ? '/' + lang + '-' + String(part).toLowerCase() + '.' : null;
+    if (!hasMain && !target) target = '/' + lang + '-' + currentLevel(lang).toLowerCase() + '.';
+    files.forEach(function (url) {
       if (url.indexOf('-songs.') !== -1) return; // las canciones, al entrar a ellas
+      if (!hasMain) {
+        var isOther = url.indexOf('/' + lang + '-other.') !== -1;
+        var isPart = target && url.indexOf(target) !== -1;
+        if (!isOther && !isPart) return;
+      }
       loadSprite(url).catch(function () { /* sin internet: queda la voz del celular */ });
     });
   }
@@ -1306,7 +1325,7 @@
   /* ------------------------- Temas de un idioma ------------------------- */
 
   function renderLang(lang) {
-    preloadAudio(lang);
+    preloadAudio(lang, currentLevel(lang));
     var L = DATA[lang];
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
@@ -2271,6 +2290,7 @@
     return shuffleSeeded(qs, seed + '|orden');
   }
   function renderLevelTest(lang, levelId) {
+    preloadAudio(lang, levelId);
     var L = DATA[lang], code = L.code;
     var rec = testRecord(lang, levelId);
     var qs = testQuestions(lang, levelId, lang + '|' + levelId + '|prueba|' + rec.tries);
@@ -2378,6 +2398,7 @@
     var theme = null;
     allThemes(lang).forEach(function (t) { if (t.id === themeId) theme = t; });
     if (!theme) { renderHome(); return; }
+    preloadAudio(lang, audioPartOf(theme));
     var steps = lessonSteps(lang, theme);
     stepIndex = Math.max(0, Math.min(stepIndex, steps.length - 1));
     var step = steps[stepIndex];
@@ -2532,6 +2553,7 @@
     var L = DATA[lang];
     var theme = themeById(lang, themeId);
     if (!theme) { renderHome(); return; }
+    preloadAudio(lang, audioPartOf(theme));
     var list = sentenceList(lang, theme);
     setHeader('🧩 Crear oraciones', L.flag + ' ' + L.name + ' · ' + theme.title,
       theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences', theme.bookId); },
@@ -2576,6 +2598,7 @@
     var L = DATA[lang];
     var theme = themeById(lang, themeId);
     if (!theme) { renderHome(); return; }
+    preloadAudio(lang, audioPartOf(theme));
     var cross = derivedFor(lang, theme).cross;
     setHeader('✏️ Crucigramas', L.flag + ' ' + L.name + ' · ' + theme.title,
       theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross', theme.bookId); },
@@ -2656,6 +2679,8 @@
     }
 
     var entry = queue[i];
+    preloadClip(entry.word.w, entry.L.code);
+    if (queue[i + 1]) preloadClip(queue[i + 1].word.w, queue[i + 1].L.code);
     var s2 = stack();
     s2.appendChild(progressNode(i + 1, queue.length, 'Tarjeta'));
     s2.appendChild(wordCard({
@@ -2956,6 +2981,7 @@
     var L = DATA[lang];
     var book = bookById(lang, bookId);
     if (!book) { renderLang(lang); return; }
+    preloadAudio(lang, book.id);
     setHeader('Su libro', book.title, book.icon || '📚', function () { renderLang(lang); }, 2);
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
@@ -3007,6 +3033,7 @@
     stopSpeaking();
     var book = bookById(lang, bookId);
     if (!book) { renderLang(lang); return; }
+    preloadAudio(lang, book.id);
     setHeader('📖 Lecturas', book.title, book.icon || '📚', function () { renderBook(lang, book.id); }, 3);
     var s = stack();
     s.appendChild(el('p', 'lead center', 'Escuche el texto, léalo con calma y conteste las preguntas.'));
@@ -3023,6 +3050,7 @@
     var L = DATA[lang];
     var part = themeById(lang, partId);
     if (!part || !part.reading) { renderHome(); return; }
+    preloadAudio(lang, audioPartOf(part));
     setHeader('📖 Lecturas', (part.resumen ? 'Resumen · ' : '') + part.title, part.icon || '📚', function () {
       stopSpeaking(); renderReadingList(lang, part.bookId);
     }, 4);
