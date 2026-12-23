@@ -203,8 +203,9 @@ def apply_edge_fades_samples(samples, fade_in=FADE_IN_SAMPLES, fade_out=FADE_OUT
     return samples
 
 
-def clean_clip_samples(seg_samples, is_reading=False, is_multi=False):
-    """Comprime pausas muertas internas sin recortar colas automáticamente."""
+def clean_clip_samples(seg_samples, is_reading=False, is_multi=False, skip_compress=False):
+    """Comprime pausas muertas internas sin recortar colas automáticamente.
+    Con skip_compress=True conserva el clip íntegro entre sus bordes activos."""
     n = len(seg_samples) // WIN
     if n <= 0:
         return seg_samples, False, 0.0
@@ -215,6 +216,14 @@ def clean_clip_samples(seg_samples, is_reading=False, is_multi=False):
         return seg, False, 0.0
 
     a, b = nz[0], nz[-1]
+    start_f = max(0, a - 2)
+    end_f = min(n - 1, b + 4)
+
+    if skip_compress:
+        out = array.array('h', seg[start_f * WIN:(end_f + 1) * WIN])
+        apply_edge_fades_samples(out, FADE_IN_SAMPLES, FADE_OUT_SAMPLES)
+        return out, False, 0.0
+
     runs = []
     in_sil = False
     s0 = 0
@@ -233,9 +242,6 @@ def clean_clip_samples(seg_samples, is_reading=False, is_multi=False):
         thresh, target = 55, 45   # >550 ms -> 450 ms
     else:
         thresh, target = 45, 35   # >450 ms -> 350 ms
-
-    start_f = max(0, a - 2)
-    end_f = min(n - 1, b + 4)
 
     keep_l = (target - 1) // 2
     keep_r = (target - 1) - keep_l
@@ -406,7 +412,8 @@ def main():
                     protected_count += 1
                 s1 = min(len(src_samples), int(fin * SR))
             cleaned_s, modified, saved_s = clean_clip_samples(
-                src_samples[s0:s1], is_reading=is_reading, is_multi=is_multi
+                src_samples[s0:s1], is_reading=is_reading, is_multi=is_multi,
+                skip_compress=(h in protected)
             )
             if modified:
                 mod_count += 1
