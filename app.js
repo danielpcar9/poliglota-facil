@@ -198,7 +198,9 @@
     main.replaceChildren(node);
     window.scrollTo(0, 0);
   }
-  function setHeader(title, subtitle, badge, back) {
+  /* «depth» dice qué tan adentro está la pantalla (Inicio es 0, un
+     idioma es 1, su lección es 2…): lo usa el botón Atrás del celular. */
+  function setHeader(title, subtitle, badge, back, depth) {
     headerTitle.textContent = title;
     headerSubtitle.textContent = subtitle || '';
     headerSubtitle.hidden = !subtitle;
@@ -209,11 +211,70 @@
     backHandler = back || null;
     backBtn.hidden = !back;
     document.getElementById('app-header').classList.toggle('has-back', !!back);
+    syncHistory(depth || 0);
   }
-  backBtn.addEventListener('click', function () {
+  function goBack() {
     stopSpeaking();
     if (backHandler) backHandler();
-  });
+  }
+  backBtn.addEventListener('click', goBack);
+
+  /* ------------------------- Botón Atrás del celular -------------------------
+     El historial del navegador lleva una entrada por nivel de pantalla:
+     Inicio es la 0 y cada pantalla más adentro suma una. Atrás hace lo
+     mismo que «Volver» y solo se sale de la app desde Inicio. Volver a
+     pintar la misma pantalla, o pasar al siguiente ejercicio, no agrega
+     entradas porque la profundidad no cambia. */
+  var navPos = 0;        // entrada del historial donde está el navegador
+  var navDepth = 0;      // profundidad de la pantalla que se ve
+  var navTimer = null;   // hay un history.go() propio en camino
+  var navUnwinding = false;
+  var hasHistory = !!(window.history && window.history.pushState);
+  function historyPos() {
+    var st = window.history.state;
+    return st && typeof st.pf === 'number' ? st.pf : 0;
+  }
+  function syncHistory(depth) {
+    navDepth = depth;
+    if (!hasHistory || navTimer || navUnwinding) return;
+    try {
+      while (navPos < depth) { window.history.pushState({ pf: navPos + 1 }, ''); navPos++; }
+      if (navPos > depth) travel(depth - navPos);
+    } catch (e) { hasHistory = false; /* sin historial la app igual funciona */ }
+  }
+  function travel(n) {
+    // Si el navegador no contesta, se deja de esperar (y no se insiste).
+    navTimer = setTimeout(function () { navTimer = null; navPos = historyPos(); }, 1000);
+    window.history.go(n);
+  }
+  function startHistory() {
+    if (!hasHistory) return;
+    try {
+      window.history.scrollRestoration = 'manual';
+      if (!window.history.state || typeof window.history.state.pf !== 'number') {
+        window.history.replaceState({ pf: 0 }, '');
+      }
+      navPos = historyPos(); // tras recargar puede no ser 0: Inicio la acomoda
+    } catch (e) { hasHistory = false; return; }
+    window.addEventListener('popstate', function () {
+      navPos = historyPos();
+      if (navTimer) { // era el regreso que pidió la propia app
+        clearTimeout(navTimer); navTimer = null;
+        syncHistory(navDepth);
+        return;
+      }
+      // «Adelante» no tiene pantalla guardada: se regresa a donde estaba.
+      if (navPos > navDepth) { travel(navDepth - navPos); return; }
+      navUnwinding = true;
+      while (navDepth > navPos && backHandler) {
+        var before = navDepth;
+        goBack();
+        if (navDepth >= before) break;
+      }
+      navUnwinding = false;
+      syncHistory(navDepth);
+    });
+  }
 
   function feedbackNode(kind, text, detail) {
     var f = el('div', 'feedback ' + (kind === 'good' ? 'feedback-good' : 'feedback-soft'));
@@ -1015,7 +1076,7 @@
   }
 
   function renderHome() {
-    setHeader('Políglota Fácil', '', '', null);
+    setHeader('Políglota Fácil', '', '', null, 0);
     var s = stack();
     var entries = srsEntries();
     var due = dueEntries(entries);
@@ -1098,7 +1159,7 @@
   function renderLang(lang) {
     preloadAudio(lang);
     var L = DATA[lang];
-    setHeader(L.flag + ' ' + L.name, 'Toque el botón verde para empezar', L.flag, renderHome);
+    setHeader(L.flag + ' ' + L.name, 'Toque el botón verde para empezar', L.flag, renderHome, 1);
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress(lang);
@@ -1221,7 +1282,7 @@
   function renderSongs(lang) {
     preloadSongs(lang);
     var L = DATA[lang], d = songsFor(lang);
-    setHeader('🎵 Canciones', L.flag + ' ' + L.name, '🎵', function () { renderLang(lang); });
+    setHeader('🎵 Canciones', L.flag + ' ' + L.name, '🎵', function () { renderLang(lang); }, 2);
     var s = stack();
     s.appendChild(el('p', 'footer-note',
       'Toque una canción. La voz la dice despacio y la letra se va marcando; puede pausarla cuando quiera.'));
@@ -1294,7 +1355,7 @@
     if (!song) { renderSongs(lang); return; }
     var text = window.POLIGLOTA_SONG_TEXT(song);
     setHeader(song.title, L.flag + ' ' + L.name + ' · Canciones', song.icon || '🎵',
-      function () { renderSongs(lang); });
+      function () { renderSongs(lang); }, 3);
     var showEs = false, showPron = false;
     var rd = readerState();
     show(mount(function (draw) {
@@ -1346,7 +1407,7 @@
     var c = (d.cards || []).filter(function (x) { return x.id === id; })[0];
     if (!c) { renderSongs(lang); return; }
     setHeader(c.title, L.flag + ' ' + L.name + ' · Canciones', c.icon || '🎵',
-      function () { renderSongs(lang); });
+      function () { renderSongs(lang); }, 3);
     var s = stack();
     // Encabezado corto: así el video se ve sin bajar la pantalla.
     var head = el('div', 'song-head');
@@ -2022,7 +2083,7 @@
     var rec = testRecord(lang, levelId);
     var qs = testQuestions(lang, levelId, lang + '|' + levelId + '|prueba|' + rec.tries);
     var i = 0, right = 0, missed = [], picked = null;
-    setHeader('Prueba del nivel ' + levelId, L.flag + ' ' + L.name, L.flag, function () { renderLang(lang); });
+    setHeader('Prueba del nivel ' + levelId, L.flag + ' ' + L.name, L.flag, function () { renderLang(lang); }, 2);
 
     function question() {
       var q = qs[i], s = stack();
@@ -2141,7 +2202,7 @@
     setHeader(theme.title, theme.bookId ? '📚 ' + bookById(lang, theme.bookId).title : L.flag + ' ' + L.name,
       theme.icon || L.flag, function () {
         backToThemes(lang, theme); // vuelve a temas sin perder el paso guardado
-      });
+      }, theme.bookId ? 3 : 2);
 
     var ctx = {
       lang: lang, L: L, theme: theme,
@@ -2217,7 +2278,7 @@
     var isSent = section === 'sentences';
     setHeader(isSent ? '🧩 Crear oraciones' : '✏️ Crucigramas',
       book ? '📚 ' + book.title : L.flag + ' ' + L.name + ' · Toque un tema', book ? book.icon : L.flag,
-      function () { if (book) renderBook(lang, book.id); else renderLang(lang); });
+      function () { if (book) renderBook(lang, book.id); else renderLang(lang); }, book ? 3 : 2);
     var s = stack();
     s.appendChild(el('p', 'lead center', isSent
       ? 'Primero la palabra que falta, luego armar la oración y al final las más completas. Su avance se guarda solo.'
@@ -2257,7 +2318,8 @@
     if (!theme) { renderHome(); return; }
     var list = sentenceList(lang, theme);
     setHeader('🧩 Crear oraciones', L.flag + ' ' + L.name + ' · ' + theme.title,
-      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences', theme.bookId); });
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'sentences', theme.bookId); },
+      theme.bookId ? 4 : 3);
 
     if (idx >= list.length) {
       sentenceSave(lang, theme.id, list.length);
@@ -2299,7 +2361,8 @@
     if (!theme) { renderHome(); return; }
     var cross = derivedFor(lang, theme).cross;
     setHeader('✏️ Crucigramas', L.flag + ' ' + L.name + ' · ' + theme.title,
-      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross', theme.bookId); });
+      theme.icon || L.flag, function () { renderSectionThemes(lang, 'cross', theme.bookId); },
+      theme.bookId ? 4 : 3);
 
     if (i >= cross.placements.length) {
       markFinished('cross', lang, theme.id);
@@ -2338,7 +2401,7 @@
     var due = dueEntries(entries);
 
     if (!entries.length) {
-      setHeader('Repasar', 'Todavía no hay palabras guardadas', '🔁', renderHome);
+      setHeader('Repasar', 'Todavía no hay palabras guardadas', '🔁', renderHome, 1);
       var s = stack();
       var card = el('div', 'card center');
       card.appendChild(el('span', 'party', '🌱'));
@@ -2359,7 +2422,7 @@
   function renderReviewCard(queue, i, isDue) {
     setHeader('Repasar',
       isDue ? 'Lo que le toca hoy, de todos sus idiomas' : 'Práctica tranquila de lo que ya aprendió',
-      '🔁', renderHome);
+      '🔁', renderHome, 1);
 
     if (i >= queue.length) {
       var s = stack();
@@ -2638,7 +2701,7 @@
     var L = DATA[lang];
     var book = bookById(lang, bookId);
     if (!book) { renderLang(lang); return; }
-    setHeader('Su libro', book.title, book.icon || '📚', function () { renderLang(lang); });
+    setHeader('Su libro', book.title, book.icon || '📚', function () { renderLang(lang); }, 2);
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
     var progress = getProgress(bookSlot(book.id));
@@ -2685,7 +2748,7 @@
     stopSpeaking();
     var book = bookById(lang, bookId);
     if (!book) { renderLang(lang); return; }
-    setHeader('📖 Lecturas', book.title, book.icon || '📚', function () { renderBook(lang, book.id); });
+    setHeader('📖 Lecturas', book.title, book.icon || '📚', function () { renderBook(lang, book.id); }, 3);
     var s = stack();
     s.appendChild(el('p', 'lead center', 'Escuche el texto, léalo con calma y conteste las preguntas.'));
     book.parts.forEach(function (part) {
@@ -2703,7 +2766,7 @@
     if (!part || !part.reading) { renderHome(); return; }
     setHeader('📖 Lecturas', part.title, part.icon || '📚', function () {
       stopSpeaking(); renderReadingList(lang, part.bookId);
-    });
+    }, 4);
     var ctx = {
       lang: lang, L: L, theme: part,
       next: function () {
@@ -2817,7 +2880,7 @@
 
   function renderBackup() {
     stopSpeaking();
-    setHeader('Guardar mi avance', 'Para no perderlo nunca', '💾', renderHome);
+    setHeader('Guardar mi avance', 'Para no perderlo nunca', '💾', renderHome, 1);
     var state = { saved: null, fileName: '', error: '', pending: null, restored: false };
 
     var input = document.createElement('input');
@@ -2907,6 +2970,7 @@
 
   applyFont();
   migrateProgress();
+  startHistory();
   if (!langKeys().length) {
     setHeader('Políglota Fácil', 'Idiomas a su ritmo', '🌍', null);
     var s = stack();
