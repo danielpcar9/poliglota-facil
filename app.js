@@ -1550,7 +1550,6 @@
       fr.title = c.title + ' — ' + (c.version || c.artist);
       fr.loading = 'lazy';
       fr.allow = 'encrypted-media; picture-in-picture; fullscreen';
-      fr.setAttribute('allowfullscreen', '');
       fr.referrerPolicy = 'strict-origin-when-cross-origin';
       vbox.appendChild(fr);
       s.appendChild(vbox);
@@ -1884,6 +1883,8 @@
       var card = el('div', 'card center');
       card.appendChild(el('p', 'soft small', 'Su última respuesta fue:'));
       card.appendChild(el('p', 'phrase', phrase));
+      // Sale en cuanto la respuesta traiga su guía («pron») en los datos.
+      if (correct && correct.pron) card.appendChild(el('p', 'pron', 'Se pronuncia: «' + correct.pron + '»'));
       if (correct && correct.es) card.appendChild(el('p', 'translation', '🇲🇽 ' + correct.es));
       s.appendChild(card);
       s.appendChild(audioRow(phrase, ctx.L.code));

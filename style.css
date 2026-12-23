@@ -12,7 +12,7 @@
   --green: #1f6b24;
   --green-dark: #17541c;
   --green-light: #e3f2e4;
-  --amber: #a85a00;        /* ámbar oscuro: legible sobre crema */
+  --amber: #7d4200;        /* ámbar oscuro: legible sobre crema */
   --amber-bright: #d97706;
   --amber-light: #fef3c7;
   --coral: #b23a08;
@@ -503,8 +503,9 @@ button { font: inherit; }
 .cell.solved-cell { background: var(--green-light); border: 2px solid var(--green); color: var(--green-dark); }
 .cell .cell-num {
   position: absolute;
-  top: 0; left: 3px;
-  font-size: .62rem;
+  top: 0; left: 2px;
+  /* Crece y se achica con el cuadrito, no con la letra de la app. */
+  font-size: max(8px, calc(var(--cell, 40px) * .3));
   font-weight: 800;
   color: var(--amber);
   line-height: 1.2;
