@@ -35,7 +35,7 @@
             options: [
               { t: 'Pago quando parto, domenica.', es: 'Pago cuando me vaya, el domingo.' },
               { t: 'Il treno parte alle nove.', es: 'El tren sale a las nueve.' },
-              { t: 'Ecco dieci euro, grazie.', es: 'Aquí tiene diez euros, gracias.' }
+              { t: 'Ecco dieci euro, grazie.', pron: 'Éc-co dié-chi éu-ro, grá-tsie.', es: 'Aquí tiene diez euros, gracias.' }
             ], answer: 'Ecco dieci euro, grazie.' }
         ]},
         note: 'En Italia «un caffè» («un caf-fé») es un espresso chiquito y fuerte, y mucha gente lo toma de pie en la barra, «al banco» («al bán-co»). Sentado en mesa suele costar un poco más, pero se disfruta sin prisa.'
@@ -110,7 +110,7 @@
               options: [
                 { t: 'Giri a destra al semaforo.', es: 'Dé vuelta a la derecha en el semáforo.' },
                 { t: 'Quanto costa?', es: '¿Cuánto cuesta?' },
-                { t: 'A mercoledì, buona giornata!', es: '¡Hasta el miércoles, que tenga buen día!' }
+                { t: 'A mercoledì, buona giornata!', pron: 'A mer-co-le-dí, buó-na yor-ná-ta!', es: '¡Hasta el miércoles, que tenga buen día!' }
               ],
               answer: 'A mercoledì, buona giornata!'
             }
@@ -150,7 +150,7 @@
             options: [
               { t: 'La chiave è in camera.', es: 'La llave está en el cuarto.' },
               { t: 'Torno a casa lunedì.', es: 'Vuelvo a casa el lunes.' },
-              { t: 'Sì, grazie. Ecco dieci euro.', es: 'Sí, gracias. Aquí tiene diez euros.' }
+              { t: 'Sì, grazie. Ecco dieci euro.', pron: 'Si, grá-tsie. Éc-co dié-chi éu-ro.', es: 'Sí, gracias. Aquí tiene diez euros.' }
             ], answer: 'Sì, grazie. Ecco dieci euro.' }
         ]},
         note: 'En el mercado no piden gramos, piden «etti»: «due etti di prosciutto» («dú-e ét-ti di pro-shút-to») son 200 gramos de jamón. Con decir «due etti» ya suena usted de la casa.'
@@ -225,7 +225,7 @@
               options: [
                 { t: "Dov'è la farmacia?", es: '¿Dónde está la farmacia?' },
                 { t: 'Ci vediamo domani.', es: 'Nos vemos mañana.' },
-                { t: 'Buonissimo, grazie! Il conto, per favore.', es: '¡Riquísimo, gracias! La cuenta, por favor.' }
+                { t: 'Buonissimo, grazie! Il conto, per favore.', pron: 'Buo-nís-si-mo, grá-tsie! Il cón-to, per fa-vó-re.', es: '¡Riquísimo, gracias! La cuenta, por favor.' }
               ],
               answer: 'Buonissimo, grazie! Il conto, per favore.'
             }
@@ -264,7 +264,7 @@
           { other: "La Sua camera è al secondo piano. L'ascensore è là.", otherEs: 'Su cuarto está en el segundo piso. El elevador está allá.', otherPron: 'la sú-a cá-me-ra é al se-cón-do piá-no. la-shen-só-re é lá',
             options: [
               { t: 'Allora prendo due biglietti.', es: 'Entonces compro dos boletos.' },
-              { t: 'Grazie. A che ora è la colazione?', es: 'Gracias. ¿A qué hora es el desayuno?' },
+              { t: 'Grazie. A che ora è la colazione?', pron: 'Grá-tsie. A ke ó-ra e la co-la-tsió-ne?', es: 'Gracias. ¿A qué hora es el desayuno?' },
               { t: 'La medicina la prendo la sera.', es: 'La medicina la tomo en la noche.' }
             ], answer: 'Grazie. A che ora è la colazione?' }
         ]},
@@ -302,7 +302,7 @@
             options: [
               { t: 'Allora prenoto il treno per Roma.', es: 'Entonces reservo el tren a Roma.' },
               { t: 'Il formaggio è troppo salato.', es: 'El queso está demasiado salado.' },
-              { t: "Va bene, dottore. Posso camminare un po'?", es: 'Está bien, doctor. ¿Puedo caminar un poco?' }
+              { t: "Va bene, dottore. Posso camminare un po'?", pron: 'Va bé-ne, dot-tó-re. Pós-so cam-mi-ná-re un po?', es: 'Está bien, doctor. ¿Puedo caminar un poco?' }
             ], answer: "Va bene, dottore. Posso camminare un po'?" }
         ]},
         note: 'La farmacia en Italia se reconoce por la cruz verde encendida, y ahí ayudan mucho sin cita. Para decir dónde duele basta «mi fa male» («mi fa má-le», me duele) y señalar con la mano.'
@@ -339,7 +339,7 @@
             options: [
               { t: 'La farmacia chiude alle otto.', es: 'La farmacia cierra a las ocho.' },
               { t: 'Pago con la carta, grazie.', es: 'Pago con tarjeta, gracias.' },
-              { t: 'Perfetto. Vi aspettiamo a mezzogiorno.', es: 'Perfecto. Los esperamos al mediodía.' }
+              { t: 'Perfetto. Vi aspettiamo a mezzogiorno.', pron: 'Per-fét-to. Vi as-pet-tiá-mo a med-dzo-yór-no.', es: 'Perfecto. Los esperamos al mediodía.' }
             ], answer: 'Perfetto. Vi aspettiamo a mezzogiorno.' }
         ]},
         note: '«Nipoti» («ni-pó-ti») sirve para los nietos y también para los sobrinos: en Italia la familia se nombra con el corazón, no con el árbol genealógico. El domingo, «la domenica», casi siempre huele a comida en casa de los abuelos.'
@@ -376,7 +376,7 @@
             options: [
               { t: 'Allora mi dia la chiave.', es: 'Entonces deme la llave.' },
               { t: 'Il conto, per favore.', es: 'La cuenta, por favor.' },
-              { t: 'Grazie mille, Lei è molto gentile.', es: 'Muchísimas gracias, usted es muy amable.' }
+              { t: 'Grazie mille, Lei è molto gentile.', pron: 'Grá-tsie míl-le, léi e mól-to yen-tí-le.', es: 'Muchísimas gracias, usted es muy amable.' }
             ], answer: 'Grazie mille, Lei è molto gentile.' }
         ]},
         note: 'Si le dicen «sempre dritto» («sém-pre drít-to», siempre derecho), no hay pierde: siga derecho sin dar vueltas. Y un «grazie mille» («grá-tsie míl-le») al final abre cualquier puerta en Italia.'
@@ -451,7 +451,7 @@
               options: [
                 { t: "La farmacia è all'angolo.", es: 'La farmacia está en la esquina.' },
                 { t: 'Domenica mangiamo da mia figlia.', es: 'El domingo comemos en casa de mi hija.' },
-                { t: 'Grazie mille, vado a vedere il Colosseo!', es: '¡Mil gracias, voy a ver el Coliseo!' }
+                { t: 'Grazie mille, vado a vedere il Colosseo!', pron: 'Grá-tsie míl-le, vá-do a ve-dé-re il co-los-sé-o!', es: '¡Mil gracias, voy a ver el Coliseo!' }
               ],
               answer: 'Grazie mille, vado a vedere il Colosseo!'
             }
@@ -529,7 +529,7 @@
               options: [
                 { t: 'Ho la febbre da ieri.', es: 'Tengo fiebre desde ayer.' },
                 { t: 'Giri a sinistra dopo il ponte.', es: 'Dé vuelta a la izquierda después del puente.' },
-                { t: 'Grazie! Secondo me, la cosa più importante è parlare senza paura.', es: '¡Gracias! En mi opinión, lo más importante es hablar sin miedo.' }
+                { t: 'Grazie! Secondo me, la cosa più importante è parlare senza paura.', pron: 'Grá-tsie! Se-cón-do me, la có-sa piu im-por-tán-te e par-lá-re sén-tsa pa-ú-ra.', es: '¡Gracias! En mi opinión, lo más importante es hablar sin miedo.' }
               ],
               answer: 'Grazie! Secondo me, la cosa più importante è parlare senza paura.'
             }

@@ -111,7 +111,7 @@
               options: [
                 { t: 'Ça fait vingt euros.', es: 'Son veinte euros.' },
                 { t: 'La pharmacie est à gauche.', es: 'La farmacia está a la izquierda.' },
-                { t: 'Merci, Conseil. Nous partons dans trois heures !', es: '¡Gracias, Conseil! ¡Salimos en tres horas!' }
+                { t: 'Merci, Conseil. Nous partons dans trois heures !', pron: 'Mer-sí, Con-séy. Nu par-tón dan truá zer!', es: '¡Gracias, Conseil! ¡Salimos en tres horas!' }
               ],
               answer: 'Merci, Conseil. Nous partons dans trois heures !'
             }
@@ -270,7 +270,7 @@
               options: [
                 { t: 'Bonne nuit, à demain.', es: 'Buenas noches, hasta mañana.' },
                 { t: "C'est combien ?", es: '¿Cuánto cuesta?' },
-                { t: 'Oui, je vois une lumière dans la mer !', es: '¡Sí, veo una luz en el mar!' }
+                { t: 'Oui, je vois une lumière dans la mer !', pron: 'Uí, ye vuá un lu-miér dan la mer!', es: '¡Sí, veo una luz en el mar!' }
               ],
               answer: 'Oui, je vois une lumière dans la mer !'
             }
@@ -434,7 +434,7 @@
               options: [
                 { t: 'Il pleut beaucoup.', es: 'Llueve mucho.' },
                 { t: 'Le musée ouvre à dix heures.', es: 'El museo abre a las diez.' },
-                { t: "Ned ! Alors, c'est un bateau sous-marin !", es: '¡Ned! ¡Entonces es un barco submarino!' }
+                { t: "Ned ! Alors, c'est un bateau sous-marin !", pron: 'Ned! A-lór, se tan ba-tó su-ma-rán!', es: '¡Ned! ¡Entonces es un barco submarino!' }
               ],
               answer: "Ned ! Alors, c'est un bateau sous-marin !"
             }
@@ -598,7 +598,7 @@
               options: [
                 { t: 'Le train part à midi.', es: 'El tren sale a mediodía.' },
                 { t: 'Où sont les toilettes ?', es: '¿Dónde está el baño?' },
-                { t: 'Très bien ! Du poisson, et des couverts en argent !', es: '¡Muy bien! Pescado, ¡y cubiertos de plata!' }
+                { t: 'Très bien ! Du poisson, et des couverts en argent !', pron: 'Tre bián! Du pua-són, e de cu-vér an nar-yán!', es: '¡Muy bien! Pescado, ¡y cubiertos de plata!' }
               ],
               answer: 'Très bien ! Du poisson, et des couverts en argent !'
             }
@@ -762,7 +762,7 @@
               options: [
                 { t: "J'ai mal à la tête.", es: 'Me duele la cabeza.' },
                 { t: 'Je voudrais un café.', es: 'Quisiera un café.' },
-                { t: "C'est merveilleux ! Je peux lire vos livres ?", es: '¡Es maravilloso! ¿Puedo leer sus libros?' }
+                { t: "C'est merveilleux ! Je peux lire vos livres ?", pron: 'Se mer-ve-yé! Ye pe lir vo livr?', es: '¡Es maravilloso! ¿Puedo leer sus libros?' }
               ],
               answer: "C'est merveilleux ! Je peux lire vos livres ?"
             }
@@ -926,7 +926,7 @@
               options: [
                 { t: "Je voudrais de l'eau.", es: 'Quisiera agua.' },
                 { t: "C'est à droite.", es: 'Es a la derecha.' },
-                { t: "Dans l'eau, il ne pèse plus rien.", es: 'En el agua ya no pesa nada.' }
+                { t: "Dans l'eau, il ne pèse plus rien.", pron: 'Dan lo, il ne pez plu rián.', es: 'En el agua ya no pesa nada.' }
               ],
               answer: "Dans l'eau, il ne pèse plus rien."
             }
@@ -1090,7 +1090,7 @@
               options: [
                 { t: 'On va au cinéma.', es: 'Vamos al cine.' },
                 { t: 'Il est neuf heures.', es: 'Son las nueve.' },
-                { t: 'Couchez-vous par terre, vite !', es: '¡Acuéstese en el suelo, rápido!' }
+                { t: 'Couchez-vous par terre, vite !', pron: 'Cu-shé-vu par ter, vit!', es: '¡Acuéstese en el suelo, rápido!' }
               ],
               answer: 'Couchez-vous par terre, vite !'
             }
@@ -1244,7 +1244,7 @@
               options: [
                 { t: 'Le café est froid.', es: 'El café está frío.' },
                 { t: 'Je ne mange pas de viande.', es: 'No como carne.' },
-                { t: 'Parce que le pêcheur est pauvre. Nemo a un bon cœur.', es: 'Porque el pescador es pobre. Nemo tiene buen corazón.' }
+                { t: 'Parce que le pêcheur est pauvre. Nemo a un bon cœur.', pron: 'Pars ke le pe-shér e povr. Ne-mó a an bon ker.', es: 'Porque el pescador es pobre. Nemo tiene buen corazón.' }
               ],
               answer: 'Parce que le pêcheur est pauvre. Nemo a un bon cœur.'
             }
@@ -1398,7 +1398,7 @@
               options: [
                 { t: 'Le train part du quai cinq.', es: 'El tren sale del andén cinco.' },
                 { t: 'Il fait beau à Paris.', es: 'Hace buen tiempo en París.' },
-                { t: "Enfin de l'air ! Je respire !", es: '¡Por fin aire! ¡Respiro!' }
+                { t: "Enfin de l'air ! Je respire !", pron: 'An-fán de ler! Ye res-pír!', es: '¡Por fin aire! ¡Respiro!' }
               ],
               answer: "Enfin de l'air ! Je respire !"
             }
@@ -1553,7 +1553,7 @@
               options: [
                 { t: 'Le plat du jour, merci.', es: 'El platillo del día, gracias.' },
                 { t: "J'ai mal au dos.", es: 'Me duele la espalda.' },
-                { t: 'Quelle aventure ! Mais je pense au capitaine Nemo.', es: '¡Qué aventura! Pero pienso en el capitán Nemo.' }
+                { t: 'Quelle aventure ! Mais je pense au capitaine Nemo.', pron: 'Kel a-van-túr! Me ye pans o ca-pi-tén Ne-mó.', es: '¡Qué aventura! Pero pienso en el capitán Nemo.' }
               ],
               answer: 'Quelle aventure ! Mais je pense au capitaine Nemo.'
             }

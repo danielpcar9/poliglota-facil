@@ -69,7 +69,7 @@
               options: [
                 { t: 'Je voudrais réserver une chambre.', es: 'Quisiera reservar una habitación.' },
                 { t: 'À gauche, après le pont.', es: 'A la izquierda, después del puente.' },
-                { t: 'Merci beaucoup, je paie par carte.', es: 'Muchas gracias, pago con tarjeta.' }
+                { t: 'Merci beaucoup, je paie par carte.', pron: 'Mer-sí bo-cú, ye pe par cart.', es: 'Muchas gracias, pago con tarjeta.' }
               ],
               answer: 'Merci beaucoup, je paie par carte.'
             }
@@ -147,7 +147,7 @@
               options: [
                 { t: 'Tournez à droite au feu.', es: 'Dé vuelta a la derecha en el semáforo.' },
                 { t: "Je cherche l'hôpital.", es: 'Busco el hospital.' },
-                { t: 'Parfait, à mercredi, bonne journée !', es: 'Perfecto, hasta el miércoles, ¡que tenga buen día!' }
+                { t: 'Parfait, à mercredi, bonne journée !', pron: 'Par-fé, a mer-cre-dí, bon yur-né!', es: 'Perfecto, hasta el miércoles, ¡que tenga buen día!' }
               ],
               answer: 'Parfait, à mercredi, bonne journée !'
             }
@@ -219,7 +219,7 @@
               otherEs: 'Serán nueve euros. ¿Cómo paga?',
               otherPron: 'Sa fe-rá nef e-ró. Vu pe-yé co-mán?',
               options: [
-                { t: 'En espèces, voilà dix euros.', es: 'En efectivo, aquí tiene diez euros.' },
+                { t: 'En espèces, voilà dix euros.', pron: 'An nes-pés, vua-lá di ze-ró.', es: 'En efectivo, aquí tiene diez euros.' },
                 { t: 'À gauche, après le pont.', es: 'A la izquierda, después del puente.' },
                 { t: 'Je prends ce médicament le matin.', es: 'Tomo esta medicina en la mañana.' }
               ],
@@ -299,7 +299,7 @@
               options: [
                 { t: 'Je cherche la pharmacie.', es: 'Busco la farmacia.' },
                 { t: 'Le train part à neuf heures.', es: 'El tren sale a las nueve.' },
-                { t: "C'était délicieux, merci ! L'addition, s'il vous plaît.", es: 'Estuvo delicioso, ¡gracias! La cuenta, por favor.' }
+                { t: "C'était délicieux, merci ! L'addition, s'il vous plaît.", pron: 'Se-té de-li-sié, mer-sí! La-di-sión, sil vu plé.', es: 'Estuvo delicioso, ¡gracias! La cuenta, por favor.' }
               ],
               answer: "C'était délicieux, merci ! L'addition, s'il vous plaît."
             }
@@ -373,7 +373,7 @@
               options: [
                 { t: "Je suis d'accord avec vous.", es: 'Estoy de acuerdo con usted.' },
                 { t: 'Un aller-retour pour Paris.', es: 'Un boleto de ida y vuelta a París.' },
-                { t: 'Merci, à quelle heure est le petit déjeuner ?', es: 'Gracias, ¿a qué hora es el desayuno?' }
+                { t: 'Merci, à quelle heure est le petit déjeuner ?', pron: 'Mer-sí, a kel er e le pe-tí de-ye-né?', es: 'Gracias, ¿a qué hora es el desayuno?' }
               ],
               answer: 'Merci, à quelle heure est le petit déjeuner ?'
             }
@@ -447,7 +447,7 @@
               options: [
                 { t: 'Parfait, je prends le croissant.', es: 'Perfecto, me llevo el croissant.' },
                 { t: 'Ma fille habite près du jardin.', es: 'Mi hija vive cerca del jardín.' },
-                { t: "D'accord, merci docteur, je vais me reposer.", es: 'De acuerdo, gracias, doctor, voy a descansar.' }
+                { t: "D'accord, merci docteur, je vais me reposer.", pron: 'Da-cór, mer-sí doc-tér, ye ve me re-po-zé.', es: 'De acuerdo, gracias, doctor, voy a descansar.' }
               ],
               answer: "D'accord, merci docteur, je vais me reposer."
             }
@@ -521,7 +521,7 @@
               options: [
                 { t: "L'addition, s'il vous plaît.", es: 'La cuenta, por favor.' },
                 { t: 'Je suis perdu, excusez-moi.', es: 'Estoy perdido, disculpe.' },
-                { t: 'Merci, venez prendre un café avec nous !', es: '¡Gracias, venga a tomarse un café con nosotros!' }
+                { t: 'Merci, venez prendre un café avec nous !', pron: 'Mer-sí, ve-né prandr an ca-fé a-vék nu!', es: '¡Gracias, venga a tomarse un café con nosotros!' }
               ],
               answer: 'Merci, venez prendre un café avec nous !'
             }
@@ -595,7 +595,7 @@
               options: [
                 { t: 'Le train part du quai cinq.', es: 'El tren sale del andén cinco.' },
                 { t: 'Mes petits-enfants viennent dimanche.', es: 'Mis nietos vienen el domingo.' },
-                { t: 'Parfait, je vais marcher tranquillement. Bonne journée !', es: 'Perfecto, voy a caminar con calma. ¡Que tenga buen día!' }
+                { t: 'Parfait, je vais marcher tranquillement. Bonne journée !', pron: 'Par-fé, ye ve mar-shé tran-kil-mán. Bon yur-né!', es: 'Perfecto, voy a caminar con calma. ¡Que tenga buen día!' }
               ],
               answer: 'Parfait, je vais marcher tranquillement. Bonne journée !'
             }
@@ -668,7 +668,7 @@
               otherPron: 'Vua-lá votr bi-yé. Bon vua-yásh!',
               options: [
                 { t: 'La pharmacie est au coin de la rue.', es: 'La farmacia está en la esquina.' },
-                { t: 'Merci beaucoup, je vais voir la Tour Eiffel !', es: '¡Muchas gracias, voy a ver la Torre Eiffel!' },
+                { t: 'Merci beaucoup, je vais voir la Tour Eiffel !', pron: 'Mer-sí bo-cú, ye ve vuar la tur e-fél!', es: '¡Muchas gracias, voy a ver la Torre Eiffel!' },
                 { t: 'On mange chez ma fille dimanche.', es: 'El domingo comemos en casa de mi hija.' }
               ],
               answer: 'Merci beaucoup, je vais voir la Tour Eiffel !'
@@ -743,7 +743,7 @@
               options: [
                 { t: "J'ai de la fièvre depuis hier.", es: 'Tengo fiebre desde ayer.' },
                 { t: 'Tournez à gauche après le pont.', es: 'Dé vuelta a la izquierda después del puente.' },
-                { t: 'Merci, à mon avis, il faut surtout oser parler.', es: 'Gracias, en mi opinión, sobre todo hay que atreverse a hablar.' }
+                { t: 'Merci, à mon avis, il faut surtout oser parler.', pron: 'Mer-sí, a mon na-ví, il fo sur-tú o-zé par-lé.', es: 'Gracias, en mi opinión, sobre todo hay que atreverse a hablar.' }
               ],
               answer: 'Merci, à mon avis, il faut surtout oser parler.'
             }
