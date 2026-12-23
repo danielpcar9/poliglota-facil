@@ -16,7 +16,11 @@
   var DATA = window.POLIGLOTA_DATA || {};
   var LANG_ORDER = ['fr', 'en', 'it'];
   var KEYS = {
-    progress: 'poliglota2.progress',
+    // Avance guiado: un lugar por idioma, uno por libro y uno para «Crear
+    // oraciones». «oldProgress» es la clave única de antes: solo se lee una
+    // vez, para pasar ese avance al formato nuevo, y no se borra.
+    progress: 'poliglota2.progressBy',
+    oldProgress: 'poliglota2.progress',
     done: 'poliglota2.done',
     srs: 'poliglota2.srs',
     font: 'poliglota2.font',
@@ -94,9 +98,6 @@
   }
   function storeSet(key, value) {
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* sin guardar, ni modo */ }
-  }
-  function storeRemove(key) {
-    try { window.localStorage.removeItem(key); } catch (e) { /* nada */ }
   }
 
   function dateStr(d) {
@@ -935,15 +936,52 @@
     return steps;
   }
 
-  function getProgress() {
-    var p = storeGet(KEYS.progress, null);
+  /* Avance guiado. Cada idioma y cada libro guarda su propio paso, así
+     cambiar de uno a otro no borra dónde iba en el primero:
+     { by: { fr: {lang, themeId, step, at}, en: …, 'libro:verne': …,
+             oraciones: … } }
+     «at» dice cuál fue el último usado (el de «Seguir donde iba»). */
+  var SENT_SLOT = 'oraciones';
+  function bookSlot(bookId) { return 'libro:' + bookId; }
+  function slotFor(lang, theme) { return theme.bookId ? bookSlot(theme.bookId) : lang; }
+  function progressSlots() {
+    var all = storeGet(KEYS.progress, null);
+    return all && all.by && typeof all.by === 'object' ? all.by : {};
+  }
+  function saveProgress(slot, lang, themeId, step) {
+    var by = progressSlots();
+    var last = 0;
+    Object.keys(by).forEach(function (k) { if (by[k] && by[k].at > last) last = by[k].at; });
+    // Siempre mayor que los demás, aunque el reloj del celular se atrase.
+    by[slot] = { lang: lang, themeId: themeId, step: step, at: Math.max(Date.now(), last + 1) };
+    storeSet(KEYS.progress, { by: by });
+  }
+  function clearProgress(slot) {
+    var by = progressSlots();
+    delete by[slot];
+    storeSet(KEYS.progress, { by: by });
+  }
+  // Pasa el avance de la clave única de antes a su lugar nuevo. Corre al
+  // abrir la app y al recuperar una copia vieja; si ya se hizo, no hace nada.
+  function migrateProgress() {
+    if (storeGet(KEYS.progress, null)) return;
+    var old = storeGet(KEYS.oldProgress, null);
+    var theme = old && DATA[old.lang] ? themeById(old.lang, old.themeId) : null;
+    if (!theme || typeof old.step !== 'number') return;
+    saveProgress(slotFor(old.lang, theme), old.lang, theme.id, old.step);
+  }
+  function getProgress(slot) {
+    var p = progressSlots()[slot];
     if (!p || !DATA[p.lang]) return null;
-    var theme = null;
-    allThemes(p.lang).forEach(function (t) { if (t.id === p.themeId) theme = t; });
+    var theme = themeById(p.lang, p.themeId);
     if (!theme || typeof p.step !== 'number') return null;
-    var total = lessonSteps(p.lang, theme).length;
+    var total = (slot === SENT_SLOT ? sentenceList(p.lang, theme) : lessonSteps(p.lang, theme)).length;
     if (p.step < 0 || p.step >= total) return null;
-    return { lang: p.lang, theme: theme, step: p.step, total: total };
+    return { slot: slot, lang: p.lang, theme: theme, step: p.step, total: total, at: p.at || 0 };
+  }
+  function lastProgress() {
+    return Object.keys(progressSlots()).map(getProgress).filter(Boolean)
+      .sort(function (a, b) { return b.at - a.at; })[0] || null;
   }
 
   /* ------------------------- Pantalla de inicio ------------------------- */
@@ -982,7 +1020,7 @@
     var entries = srsEntries();
     var due = dueEntries(entries);
     var knownCount = entries.filter(function (e) { return e.rec && e.rec.known; }).length;
-    var progress = getProgress();
+    var progress = lastProgress();
     var done = storeGet(KEYS.done, {}) || {};
 
     // Un saludo corto y una sola pregunta: nada que leer dos veces.
@@ -993,12 +1031,14 @@
 
     if (progress) {
       var PL = DATA[progress.lang];
+      var isSent = progress.slot === SENT_SLOT;
       var resume = button('btn btn-huge', '▶ Seguir donde iba', function () {
-        renderLesson(progress.lang, progress.theme.id, progress.step);
+        if (isSent) renderSentenceTheme(progress.lang, progress.theme.id, progress.step);
+        else renderLesson(progress.lang, progress.theme.id, progress.step);
       });
       resume.appendChild(el('span', 'sub',
-        PL.flag + ' ' + PL.name + ' · ' + progress.theme.title +
-        ' · Paso ' + (progress.step + 1) + ' de ' + progress.total));
+        PL.flag + ' ' + PL.name + ' · ' + (isSent ? 'Crear oraciones · ' : '') + progress.theme.title +
+        (isSent ? ' · Oración ' : ' · Paso ') + (progress.step + 1) + ' de ' + progress.total));
       s.appendChild(resume);
     }
 
@@ -1023,7 +1063,8 @@
       var listos = L.themes.filter(function (t) { return done[key + ':' + t.id]; }).length;
       var lv = levelsOf(key);
       var cur = lv.filter(function (g) { return g.themes.some(function (t) { return !done[key + ':' + t.id]; }); })[0];
-      var status = progress && progress.lang === key ? 'Va en: ' + progress.theme.title
+      var own = getProgress(key);
+      var status = own ? 'Va en: ' + own.theme.title
         : lv.length > 1 && cur ? 'Nivel ' + cur.info.id + ' · ' + cur.themes.filter(function (t) { return done[key + ':' + t.id]; }).length + ' de ' + cur.themes.length + ' temas'
         : listos ? listos + ' de ' + L.themes.length + ' temas listos'
         : L.themes.length + ' temas';
@@ -1060,10 +1101,10 @@
     setHeader(L.flag + ' ' + L.name, 'Toque el botón verde para empezar', L.flag, renderHome);
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
-    var progress = getProgress();
+    var progress = getProgress(lang);
     s.appendChild(voiceNotice(L));
     // Lo primero que ve: un solo botón grande que dice por dónde seguir.
-    var here = progress && progress.lang === lang ? progress.theme : null;
+    var here = progress ? progress.theme : null;
     var next = here || L.themes.filter(function (t) { return !done[lang + ':' + t.id]; })[0];
     if (next) {
       var anyDone = L.themes.some(function (t) { return done[lang + ':' + t.id]; });
@@ -1087,7 +1128,8 @@
     booksFor(lang).forEach(function (book) {
       var bc = pickCard(book.icon || '📚', 'Su libro: ' + book.title,
         book.author + ' · Lecturas, crucigramas y oraciones de la historia.',
-        el('span', 'arrow', '➜'), function () { renderBook(lang, book.id); });
+        getProgress(bookSlot(book.id)) ? el('span', 'saved-mark', '▶ Va aquí') : el('span', 'arrow', '➜'),
+        function () { renderBook(lang, book.id); });
       bc.className += ' pick-section pick-book';
       s.appendChild(bc);
     });
@@ -1116,7 +1158,7 @@
 
     var groups = levelsOf(lang);
     function themeCard(theme) {
-      var isSaved = progress && progress.lang === lang && progress.theme.id === theme.id;
+      var isSaved = progress && progress.theme.id === theme.id;
       var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
         : done[lang + ':' + theme.id] ? el('span', 'done-mark', '✓ Listo')
         : el('span', 'arrow', '➜');
@@ -2091,9 +2133,9 @@
       var done = storeGet(KEYS.done, {}) || {};
       done[lang + ':' + theme.id] = true;
       storeSet(KEYS.done, done);
-      storeRemove(KEYS.progress);
+      clearProgress(slotFor(lang, theme));
     } else {
-      storeSet(KEYS.progress, { lang: lang, themeId: theme.id, step: stepIndex });
+      saveProgress(slotFor(lang, theme), lang, theme.id, stepIndex);
     }
 
     setHeader(theme.title, theme.bookId ? '📚 ' + bookById(lang, theme.bookId).title : L.flag + ' ' + L.name,
@@ -2139,8 +2181,9 @@
   /* ------------------------- Secciones sueltas -------------------------
      «Crear oraciones» y «Crucigramas» con puerta propia, para entrar
      directo sin recorrer la lección. NUNCA tocan el progreso de la
-     lección guiada (KEYS.progress) ni el repaso: las oraciones guardan
-     su propio avance en KEYS.sentences y el crucigrama no guarda nada. */
+     lección guiada ni el repaso: las oraciones guardan su propio avance
+     en KEYS.sentences (y su lugar aparte en KEYS.progress, para «Seguir
+     donde iba») y el crucigrama no guarda nada. */
 
   function sentenceList(lang, theme) {
     var extra = theme.extra || (EXTRA[lang] && EXTRA[lang][theme.id]) || {};
@@ -2218,6 +2261,7 @@
 
     if (idx >= list.length) {
       sentenceSave(lang, theme.id, list.length);
+      clearProgress(SENT_SLOT);
       var done = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
@@ -2236,6 +2280,7 @@
 
     idx = Math.max(0, idx);
     sentenceSave(lang, theme.id, idx); // avance propio, no el de la lección
+    saveProgress(SENT_SLOT, lang, theme.id, idx); // para «Seguir donde iba»
     var item = list[idx];
     var ctx = {
       lang: lang, L: L, theme: theme,
@@ -2596,7 +2641,7 @@
     setHeader('Su libro', book.title, book.icon || '📚', function () { renderLang(lang); });
     var s = stack();
     var done = storeGet(KEYS.done, {}) || {};
-    var progress = getProgress();
+    var progress = getProgress(bookSlot(book.id));
 
     var intro = el('div', 'card center');
     intro.appendChild(el('h2', 'title', book.title));
@@ -2625,7 +2670,7 @@
     s.appendChild(el('p', 'footer-note',
       'Cada parte trae palabras con audio, una lectura, oraciones, una conversación con los personajes y su crucigrama.'));
     book.parts.forEach(function (part) {
-      var isSaved = progress && progress.lang === lang && progress.theme.id === part.id;
+      var isSaved = progress && progress.theme.id === part.id;
       var right = isSaved ? el('span', 'saved-mark', '▶ Va aquí')
         : done[lang + ':' + part.id] ? el('span', 'done-mark', '✓ Listo')
         : el('span', 'arrow', '➜');
@@ -2734,6 +2779,7 @@
       });
     } catch (e) { return false; }
     storeSet(KEYS.backup, todayStr());
+    migrateProgress(); // la copia puede ser de antes del avance por idioma
     fontLevel = storeGet(KEYS.font, 1);
     if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
     applyFont();
@@ -2860,6 +2906,7 @@
   /* ------------------------- Arranque ------------------------- */
 
   applyFont();
+  migrateProgress();
   if (!langKeys().length) {
     setHeader('Políglota Fácil', 'Idiomas a su ritmo', '🌍', null);
     var s = stack();
