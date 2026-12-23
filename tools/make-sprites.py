@@ -203,7 +203,11 @@ def build_sprite(lang, role, texts, voice):
         raise SystemExit(f'ffmpeg sprite: {r.stderr[:300]}')
     print(f'{lang}-{role}: {len(texts)} frases, {duration(mp3):.1f}s, '
           f'{os.path.getsize(mp3)//1024} KB -> {mp3}', flush=True)
-    return f'audio/{lang}-{role}.mp3', times
+    # «?v=» con la huella del archivo, igual que lumenon-sprites.py: el
+    # celular guarda los audios por dirección y no los vuelve a pedir.
+    with open(mp3, 'rb') as f:
+        huella = hashlib.sha1(f.read()).hexdigest()[:8]
+    return f'audio/{lang}-{role}.mp3?v={huella}', times
 
 
 def main():
@@ -215,9 +219,24 @@ def main():
 
     data = json.loads(subprocess.check_output(
         ['node', os.path.join(ROOT, 'tools', 'list-texts.js')]))[a.lang]
-    files, clips, seen = [], {}, {}
-    for role, voice in (('main', a.main_voice), ('other', a.other_voice)):
-        texts = [t['text'] for t in data['texts'] if t['role'] == role]
+    main_entries = [t for t in data['texts'] if t['role'] == 'main']
+    other_texts = [t['text'] for t in data['texts'] if t['role'] == 'other']
+    parts = list(dict.fromkeys(pt for t in main_entries for pt in (t.get('parts') or [t.get('part') or 'main'])))
+    jobs = []
+    if len(parts) > 1:
+        for pt in parts:
+            pt_texts = list(dict.fromkeys(
+                t['text'] for t in main_entries
+                if pt in (t.get('parts') or [t.get('part') or 'main'])
+            ))
+            jobs.append((pt, pt_texts, a.main_voice))
+    elif main_entries:
+        jobs.append(('main', [t['text'] for t in main_entries], a.main_voice))
+    if other_texts:
+        jobs.append(('other', other_texts, a.other_voice))
+
+    files, clips, alt, seen = [], {}, {}, {}
+    for role, texts, voice in jobs:
         if not texts:
             continue
         fname, times = build_sprite(a.lang, role, texts, voice)
@@ -227,9 +246,14 @@ def main():
             if h in seen and seen[h] != text:
                 raise SystemExit(f'Colisión FNV {h}: «{seen[h]}» / «{text}»')
             seen[h] = text
-            clips[h] = [idx, ini, fin]
+            if h not in clips:
+                clips[h] = [idx, ini, fin]
+            else:
+                alt.setdefault(h, []).append([idx, ini, fin])
     out = {'files': files, 'clips': clips,
            'texts': {fnv1a(t['text']): t['text'] for t in data['texts']}}
+    if alt:
+        out['alt'] = alt
     os.makedirs(WORK, exist_ok=True)
     path = os.path.join(WORK, f'index-{a.lang}.json')
     with open(path, 'w', encoding='utf-8') as f:

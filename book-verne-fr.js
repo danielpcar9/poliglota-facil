@@ -15,6 +15,9 @@
     author: 'Jules Verne',
     icon: '📚',
     titleEs: 'Veinte mil leguas de viaje submarino',
+    // Lo que cubren las partes que van con el libro. Las marcadas con
+    // «resumen: true» ya no siguen los capítulos: cuentan en corto lo demás.
+    chapters: 'Capítulos 1 a 4',
     parts: [
       {
         id: 'verne-monstre',
@@ -108,7 +111,7 @@
               options: [
                 { t: 'Ça fait vingt euros.', es: 'Son veinte euros.' },
                 { t: 'La pharmacie est à gauche.', es: 'La farmacia está a la izquierda.' },
-                { t: 'Merci, Conseil. Nous partons dans trois heures !', es: '¡Gracias, Conseil! ¡Salimos en tres horas!' }
+                { t: 'Merci, Conseil. Nous partons dans trois heures !', pron: 'Mer-sí, Con-séy. Nu par-tón dan truá zer!', es: '¡Gracias, Conseil! ¡Salimos en tres horas!' }
               ],
               answer: 'Merci, Conseil. Nous partons dans trois heures !'
             }
@@ -267,7 +270,7 @@
               options: [
                 { t: 'Bonne nuit, à demain.', es: 'Buenas noches, hasta mañana.' },
                 { t: "C'est combien ?", es: '¿Cuánto cuesta?' },
-                { t: 'Oui, je vois une lumière dans la mer !', es: '¡Sí, veo una luz en el mar!' }
+                { t: 'Oui, je vois une lumière dans la mer !', pron: 'Uí, ye vuá un lu-miér dan la mer!', es: '¡Sí, veo una luz en el mar!' }
               ],
               answer: 'Oui, je vois une lumière dans la mer !'
             }
@@ -431,7 +434,7 @@
               options: [
                 { t: 'Il pleut beaucoup.', es: 'Llueve mucho.' },
                 { t: 'Le musée ouvre à dix heures.', es: 'El museo abre a las diez.' },
-                { t: "Ned ! Alors, c'est un bateau sous-marin !", es: '¡Ned! ¡Entonces es un barco submarino!' }
+                { t: "Ned ! Alors, c'est un bateau sous-marin !", pron: 'Ned! A-lór, se tan ba-tó su-ma-rán!', es: '¡Ned! ¡Entonces es un barco submarino!' }
               ],
               answer: "Ned ! Alors, c'est un bateau sous-marin !"
             }
@@ -595,7 +598,7 @@
               options: [
                 { t: 'Le train part à midi.', es: 'El tren sale a mediodía.' },
                 { t: 'Où sont les toilettes ?', es: '¿Dónde está el baño?' },
-                { t: 'Très bien ! Du poisson, et des couverts en argent !', es: '¡Muy bien! Pescado, ¡y cubiertos de plata!' }
+                { t: 'Très bien ! Du poisson, et des couverts en argent !', pron: 'Tre bián! Du pua-són, e de cu-vér an nar-yán!', es: '¡Muy bien! Pescado, ¡y cubiertos de plata!' }
               ],
               answer: 'Très bien ! Du poisson, et des couverts en argent !'
             }
@@ -759,7 +762,7 @@
               options: [
                 { t: "J'ai mal à la tête.", es: 'Me duele la cabeza.' },
                 { t: 'Je voudrais un café.', es: 'Quisiera un café.' },
-                { t: "C'est merveilleux ! Je peux lire vos livres ?", es: '¡Es maravilloso! ¿Puedo leer sus libros?' }
+                { t: "C'est merveilleux ! Je peux lire vos livres ?", pron: 'Se mer-ve-yé! Ye pe lir vo livr?', es: '¡Es maravilloso! ¿Puedo leer sus libros?' }
               ],
               answer: "C'est merveilleux ! Je peux lire vos livres ?"
             }
@@ -923,7 +926,7 @@
               options: [
                 { t: "Je voudrais de l'eau.", es: 'Quisiera agua.' },
                 { t: "C'est à droite.", es: 'Es a la derecha.' },
-                { t: "Dans l'eau, il ne pèse plus rien.", es: 'En el agua ya no pesa nada.' }
+                { t: "Dans l'eau, il ne pèse plus rien.", pron: 'Dan lo, il ne pez plu rián.', es: 'En el agua ya no pesa nada.' }
               ],
               answer: "Dans l'eau, il ne pèse plus rien."
             }
@@ -1087,7 +1090,7 @@
               options: [
                 { t: 'On va au cinéma.', es: 'Vamos al cine.' },
                 { t: 'Il est neuf heures.', es: 'Son las nueve.' },
-                { t: 'Couchez-vous par terre, vite !', es: '¡Acuéstese en el suelo, rápido!' }
+                { t: 'Couchez-vous par terre, vite !', pron: 'Cu-shé-vu par ter, vit!', es: '¡Acuéstese en el suelo, rápido!' }
               ],
               answer: 'Couchez-vous par terre, vite !'
             }
@@ -1151,6 +1154,7 @@
       },
       {
         id: 'verne-perles',
+        resumen: true,
         title: 'Perlas y tiburones',
         icon: '🦪',
         desc: 'Un pescador de perlas, un tiburón y un capitán valiente.',
@@ -1158,7 +1162,6 @@
           { w: 'La perle', pron: 'La perl', es: 'La perla', emoji: '💎', cw: 'PERLE' },
           { w: "L'huître", pron: 'Luítr', es: 'La ostra', emoji: '🦪', cw: 'HUÎTRE' },
           { w: 'Le pêcheur', pron: 'Le pe-shér', es: 'El pescador', emoji: '🎣', cw: 'PÊCHEUR' },
-          { w: 'Le requin', pron: 'Le re-kán', es: 'El tiburón', emoji: '🦈', cw: 'REQUIN' },
           { w: 'Le couteau', pron: 'Le cu-tó', es: 'El cuchillo', emoji: '🔪', cw: 'COUTEAU' },
           { w: 'Sauver', pron: 'So-vé', es: 'Salvar', emoji: '🛟', cw: 'SAUVER' },
           { w: 'Courageux', pron: 'Cu-ra-yé', es: 'Valiente', emoji: '💪', cw: 'COURAGEUX' },
@@ -1241,7 +1244,7 @@
               options: [
                 { t: 'Le café est froid.', es: 'El café está frío.' },
                 { t: 'Je ne mange pas de viande.', es: 'No como carne.' },
-                { t: 'Parce que le pêcheur est pauvre. Nemo a un bon cœur.', es: 'Porque el pescador es pobre. Nemo tiene buen corazón.' }
+                { t: 'Parce que le pêcheur est pauvre. Nemo a un bon cœur.', pron: 'Pars ke le pe-shér e povr. Ne-mó a an bon ker.', es: 'Porque el pescador es pobre. Nemo tiene buen corazón.' }
               ],
               answer: 'Parce que le pêcheur est pauvre. Nemo a un bon cœur.'
             }
@@ -1305,6 +1308,7 @@
       },
       {
         id: 'verne-pole',
+        resumen: true,
         title: 'Atrapados en el hielo',
         icon: '🧊',
         desc: 'El Polo Sur, el hielo y el aire que se acaba.',
@@ -1312,7 +1316,6 @@
           { w: 'Le pôle Sud', pron: 'Le pol sud', es: 'El Polo Sur', emoji: '🧭', cw: 'PÔLE' },
           { w: 'La glace', pron: 'La glas', es: 'El hielo', emoji: '🧊', cw: 'GLACE' },
           { w: 'Le froid', pron: 'Le fruá', es: 'El frío', emoji: '🥶', cw: 'FROID' },
-          { w: "L'air", pron: 'Ler', es: 'El aire', emoji: '💨', cw: 'AIR' },
           { w: 'Le drapeau', pron: 'Le dra-pó', es: 'La bandera', emoji: '🏴', cw: 'DRAPEAU' },
           { w: 'Le soleil', pron: 'Le so-léi', es: 'El sol', emoji: '☀️', cw: 'SOLEIL' },
           { w: 'Creuser', pron: 'Cre-zé', es: 'Excavar', emoji: '⛏️', cw: 'CREUSER' },
@@ -1395,7 +1398,7 @@
               options: [
                 { t: 'Le train part du quai cinq.', es: 'El tren sale del andén cinco.' },
                 { t: 'Il fait beau à Paris.', es: 'Hace buen tiempo en París.' },
-                { t: "Enfin de l'air ! Je respire !", es: '¡Por fin aire! ¡Respiro!' }
+                { t: "Enfin de l'air ! Je respire !", pron: 'An-fán de ler! Ye res-pír!', es: '¡Por fin aire! ¡Respiro!' }
               ],
               answer: "Enfin de l'air ! Je respire !"
             }
@@ -1459,6 +1462,7 @@
       },
       {
         id: 'verne-fin',
+        resumen: true,
         title: 'Los pulpos y la huida',
         icon: '🐙',
         desc: 'Pulpos gigantes, una tormenta y la huida final.',
@@ -1549,7 +1553,7 @@
               options: [
                 { t: 'Le plat du jour, merci.', es: 'El platillo del día, gracias.' },
                 { t: "J'ai mal au dos.", es: 'Me duele la espalda.' },
-                { t: 'Quelle aventure ! Mais je pense au capitaine Nemo.', es: '¡Qué aventura! Pero pienso en el capitán Nemo.' }
+                { t: 'Quelle aventure ! Mais je pense au capitaine Nemo.', pron: 'Kel a-van-túr! Me ye pans o ca-pi-tén Ne-mó.', es: '¡Qué aventura! Pero pienso en el capitán Nemo.' }
               ],
               answer: 'Quelle aventure ! Mais je pense au capitaine Nemo.'
             }

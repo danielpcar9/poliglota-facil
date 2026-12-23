@@ -99,7 +99,7 @@
             options: [
               { t: "Un croissant, s'il vous plaît.", es: 'Un croissant, por favor.' },
               { t: "J'ai deux petits-enfants.", es: 'Tengo dos nietos.' },
-              { t: 'Je suis rentré dimanche soir.', es: 'Regresé el domingo en la noche.' }
+              { t: 'Je suis rentré dimanche soir.', pron: 'Ye suí ran-tré di-mánsh suar.', es: 'Regresé el domingo en la noche.' }
             ],
             answer: 'Je suis rentré dimanche soir.'
           }
@@ -246,7 +246,7 @@
             options: [
               { t: "Il fait beau aujourd'hui.", es: 'Hoy hace buen tiempo.' },
               { t: 'Le musée est fermé.', es: 'El museo está cerrado.' },
-              { t: "Je travaillais dans un bureau, c'était intéressant.", es: 'Trabajaba en una oficina, era interesante.' }
+              { t: "Je travaillais dans un bureau, c'était intéressant.", pron: 'Ye tra-va-yé dan zan bu-ró, se-té an-te-re-sán.', es: 'Trabajaba en una oficina, era interesante.' }
             ],
             answer: "Je travaillais dans un bureau, c'était intéressant."
           }
@@ -393,7 +393,7 @@
             options: [
               { t: 'Je suis allé au marché.', es: 'Fui al mercado.' },
               { t: 'Il neige à la montagne.', es: 'Nieva en la montaña.' },
-              { t: "Oui, avec plaisir ! Je vais apporter le dessert.", es: '¡Sí, con gusto! Voy a llevar el postre.' }
+              { t: "Oui, avec plaisir ! Je vais apporter le dessert.", pron: 'Uí, a-vék ple-zír! Ye ve a-por-té le de-sér.', es: '¡Sí, con gusto! Voy a llevar el postre.' }
             ],
             answer: "Oui, avec plaisir ! Je vais apporter le dessert."
           }
@@ -539,7 +539,7 @@
             otherPron: 'A-lór, el vu va?',
             options: [
               { t: "Non, je n'ai pas faim.", es: 'No, no tengo hambre.' },
-              { t: 'Oui, elle me va très bien. Je la prends.', es: 'Sí, me queda muy bien. Me la llevo.' },
+              { t: 'Oui, elle me va très bien. Je la prends.', pron: 'Uí, el me va tre bián. Ye la pran.', es: 'Sí, me queda muy bien. Me la llevo.' },
               { t: "C'est au deuxième étage.", es: 'Está en el segundo piso.' }
             ],
             answer: 'Oui, elle me va très bien. Je la prends.'
@@ -687,7 +687,7 @@
             options: [
               { t: 'Il fait beau à la plage.', es: 'Hace buen tiempo en la playa.' },
               { t: "Je prends le menu, s'il vous plaît.", es: 'Quiero el menú, por favor.' },
-              { t: 'Merci, docteur. Je vais à la pharmacie.', es: 'Gracias, doctor. Voy a la farmacia.' }
+              { t: 'Merci, docteur. Je vais à la pharmacie.', pron: 'Mer-sí, doc-tér. Ye ve a la far-ma-sí.', es: 'Gracias, doctor. Voy a la farmacia.' }
             ],
             answer: 'Merci, docteur. Je vais à la pharmacie.'
           }
@@ -834,7 +834,7 @@
             options: [
               { t: 'Non, je ne prends pas les chaussures.', es: 'No, no me llevo los zapatos.' },
               { t: 'Je suis allé au musée.', es: 'Fui al museo.' },
-              { t: 'Oui. Pourriez-vous lui dire de me rappeler ?', es: 'Sí. ¿Podría decirle que me llame?' }
+              { t: 'Oui. Pourriez-vous lui dire de me rappeler ?', pron: 'Uí. Pu-rié-vu luí dir de me ra-pe-lé?', es: 'Sí. ¿Podría decirle que me llame?' }
             ],
             answer: 'Oui. Pourriez-vous lui dire de me rappeler ?'
           }
@@ -981,7 +981,7 @@
             options: [
               { t: 'Le pantalon est trop grand.', es: 'El pantalón está muy grande.' },
               { t: "J'habitais à la campagne.", es: 'Vivía en el campo.' },
-              { t: 'Parfait. À samedi !', es: 'Perfecto. ¡Nos vemos el sábado!' }
+              { t: 'Parfait. À samedi !', pron: 'Par-fé. A sam-dí!', es: 'Perfecto. ¡Nos vemos el sábado!' }
             ],
             answer: 'Parfait. À samedi !'
           }
@@ -1128,7 +1128,7 @@
             options: [
               { t: 'Oui, il va pleuvoir.', es: 'Sí, va a llover.' },
               { t: "Un croissant, s'il vous plaît.", es: 'Un croissant, por favor.' },
-              { t: "Non, je n'y suis jamais allé. J'aimerais bien !", es: 'No, nunca he ido. ¡Me encantaría!' }
+              { t: "Non, je n'y suis jamais allé. J'aimerais bien !", pron: 'Non, ye ni suí ya-mé za-lé. Yem-ré bián!', es: 'No, nunca he ido. ¡Me encantaría!' }
             ],
             answer: "Non, je n'y suis jamais allé. J'aimerais bien !"
           }
@@ -1275,7 +1275,7 @@
             options: [
               { t: 'Je suis allé à la plage.', es: 'Fui a la playa.' },
               { t: 'Trois fois par jour.', es: 'Tres veces al día.' },
-              { t: 'Juste à côté, à droite. Le pain est délicieux.', es: 'Aquí junto, a la derecha. El pan es delicioso.' }
+              { t: 'Juste à côté, à droite. Le pain est délicieux.', pron: 'Yust a co-té, a druát. Le pan e de-li-sié.', es: 'Aquí junto, a la derecha. El pan es delicioso.' }
             ],
             answer: 'Juste à côté, à droite. Le pain est délicieux.'
           }
@@ -1422,7 +1422,7 @@
             options: [
               { t: "J'ai mal à la gorge.", es: 'Me duele la garganta.' },
               { t: 'Le pantalon est trop grand.', es: 'El pantalón está muy grande.' },
-              { t: 'Je vais continuer et bientôt je vais visiter la France.', es: 'Voy a seguir y pronto voy a visitar Francia.' }
+              { t: 'Je vais continuer et bientôt je vais visiter la France.', pron: 'Ye ve con-ti-nué e bian-tó ye ve vi-zi-té la Frans.', es: 'Voy a seguir y pronto voy a visitar Francia.' }
             ],
             answer: 'Je vais continuer et bientôt je vais visiter la France.'
           }
@@ -1569,7 +1569,7 @@
             options: [
               { t: "J'ai mal au dos.", es: 'Me duele la espalda.' },
               { t: 'Le dessert, merci.', es: 'El postre, gracias.' },
-              { t: 'Il faut garder la gare et ajouter des trains le matin.', es: 'Hay que conservar la estación y poner más trenes en la mañana.' }
+              { t: 'Il faut garder la gare et ajouter des trains le matin.', pron: 'Il fo gar-dé la gar e a-yu-té de tran le ma-tán.', es: 'Hay que conservar la estación y poner más trenes en la mañana.' }
             ],
             answer: 'Il faut garder la gare et ajouter des trains le matin.'
           }
@@ -1716,7 +1716,7 @@
             options: [
               { t: 'Au troisième étage.', es: 'En el tercer piso.' },
               { t: 'Avec plaisir, à samedi !', es: 'Con gusto, ¡nos vemos el sábado!' },
-              { t: 'Le vieux pêcheur qui aide tout le monde.', es: 'El pescador viejo que ayuda a todos.' }
+              { t: 'Le vieux pêcheur qui aide tout le monde.', pron: 'Le vié pe-shér ki ed tu le mond.', es: 'El pescador viejo que ayuda a todos.' }
             ],
             answer: 'Le vieux pêcheur qui aide tout le monde.'
           }
@@ -1863,7 +1863,7 @@
             options: [
               { t: 'Il fait beau à la plage.', es: 'Hace buen tiempo en la playa.' },
               { t: "Une table pour deux, s'il vous plaît.", es: 'Una mesa para dos, por favor.' },
-              { t: 'Alors il vaut mieux voir un médecin.', es: 'Entonces es mejor ver a un médico.' }
+              { t: 'Alors il vaut mieux voir un médecin.', pron: 'A-lór il vo mié vuar an med-sán.', es: 'Entonces es mejor ver a un médico.' }
             ],
             answer: 'Alors il vaut mieux voir un médecin.'
           }
@@ -2010,7 +2010,7 @@
             options: [
               { t: 'Le film est ennuyeux.', es: 'La película es aburrida.' },
               { t: 'Au troisième étage, à droite.', es: 'En el tercer piso, a la derecha.' },
-              { t: 'Vous me manquez aussi. Je suis si heureux pour vous !', es: 'Yo también los extraño. ¡Estoy tan feliz por ustedes!' }
+              { t: 'Vous me manquez aussi. Je suis si heureux pour vous !', pron: 'Vu me man-ké o-sí. Ye suí si e-ré pur vu!', es: 'Yo también los extraño. ¡Estoy tan feliz por ustedes!' }
             ],
             answer: 'Vous me manquez aussi. Je suis si heureux pour vous !'
           }
@@ -2157,7 +2157,7 @@
             options: [
               { t: 'Je fais du quarante.', es: 'Uso la cuarenta.' },
               { t: 'Il vaut mieux partir en mai.', es: 'Es mejor ir en mayo.' },
-              { t: "Merci beaucoup, c'est très gentil.", es: 'Muchas gracias, es muy amable.' }
+              { t: "Merci beaucoup, c'est très gentil.", pron: 'Mer-sí bo-cú, se tre yan-tí.', es: 'Muchas gracias, es muy amable.' }
             ],
             answer: "Merci beaucoup, c'est très gentil."
           }
@@ -2304,7 +2304,7 @@
             options: [
               { t: 'Il fait froid ce matin.', es: 'Hace frío esta mañana.' },
               { t: 'Trois fois par jour.', es: 'Tres veces al día.' },
-              { t: 'Oui, selon le journal, il va ouvrir cet été. On y va ?', es: 'Sí, según el periódico, va a abrir este verano. ¿Vamos?' }
+              { t: 'Oui, selon le journal, il va ouvrir cet été. On y va ?', pron: 'Uí, se-lón le yur-nál, il va u-vrír set e-té. On ni va?', es: 'Sí, según el periódico, va a abrir este verano. ¿Vamos?' }
             ],
             answer: 'Oui, selon le journal, il va ouvrir cet été. On y va ?'
           }
@@ -2451,7 +2451,7 @@
             options: [
               { t: 'Il fait chaud ici.', es: 'Aquí hace calor.' },
               { t: 'Trois fois par jour.', es: 'Tres veces al día.' },
-              { t: "Depuis quelques mois. C'est difficile, mais j'adore !", es: 'Desde hace unos meses. ¡Es difícil, pero me encanta!' }
+              { t: "Depuis quelques mois. C'est difficile, mais j'adore !", pron: 'De-puí kelk muá. Se di-fi-síl, me ya-dór!', es: 'Desde hace unos meses. ¡Es difícil, pero me encanta!' }
             ],
             answer: "Depuis quelques mois. C'est difficile, mais j'adore !"
           }
@@ -2598,7 +2598,7 @@
             options: [
               { t: 'Je fais du quarante.', es: 'Uso la cuarenta.' },
               { t: 'Il vaut mieux partir tôt.', es: 'Es mejor salir temprano.' },
-              { t: 'On mange souvent de la dinde ou des tamales, en famille.', es: 'Se come seguido pavo o tamales, en familia.' }
+              { t: 'On mange souvent de la dinde ou des tamales, en famille.', pron: 'On mansh su-ván de la dand u de ta-mál, an fa-míy.', es: 'Se come seguido pavo o tamales, en familia.' }
             ],
             answer: 'On mange souvent de la dinde ou des tamales, en famille.'
           }
@@ -2745,7 +2745,7 @@
             options: [
               { t: 'Au début, le film est long.', es: 'Al principio la película es larga.' },
               { t: 'Chez nous, on dîne tard.', es: 'En mi país se cena tarde.' },
-              { t: "De l'eau et un sac pour les déchets. On ne laisse rien dans la nature !", es: 'Agua y una bolsa para la basura. ¡No dejamos nada en la naturaleza!' }
+              { t: "De l'eau et un sac pour les déchets. On ne laisse rien dans la nature !", pron: 'De lo e an sac pur le de-shé. On ne les rián dan la na-túr!', es: 'Agua y una bolsa para la basura. ¡No dejamos nada en la naturaleza!' }
             ],
             answer: "De l'eau et un sac pour les déchets. On ne laisse rien dans la nature !"
           }
@@ -2892,7 +2892,7 @@
             options: [
               { t: 'Je suis à la retraite.', es: 'Estoy jubilado.' },
               { t: "Ça fait une heure que j'attends.", es: 'Llevo una hora esperando.' },
-              { t: "J'aimerais revoir Lyon et manger dans un bouchon, comme avant.", es: 'Me gustaría volver a ver Lyon y comer en un «bouchon», como antes.' }
+              { t: "J'aimerais revoir Lyon et manger dans un bouchon, comme avant.", pron: 'Yem-ré re-vuár Lión e man-yé dan zan bu-shón, com a-ván.', es: 'Me gustaría volver a ver Lyon y comer en un «bouchon», como antes.' }
             ],
             answer: "J'aimerais revoir Lyon et manger dans un bouchon, comme avant."
           }

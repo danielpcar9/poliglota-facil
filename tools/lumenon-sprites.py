@@ -98,12 +98,89 @@ def synth(text, voice, model, speed, stability=0.5, prefix=''):
     raise RuntimeError('la tarea no terminó a tiempo')
 
 
-def to_clean_wav(mp3, wav):
-    """Mono 44.1 kHz, sin silencio al principio ni al final."""
+def compress_wav_pauses(wav, is_reading=False, is_multi=False):
+    """Comprime pausas muertas internas en un WAV mono s16 (Python estándar)."""
+    import array, math, operator, sys, wave
+    with wave.open(wav, 'rb') as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        if ch != 1 or sw != 2:
+            return
+        raw = wf.readframes(wf.getnframes())
+    win = max(1, sr // 100)
+    samples = array.array('h')
+    samples.frombytes(raw)
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    n = len(samples) // win
+    if n <= 0:
+        return
+    samples = samples[:n * win]
+    mul = operator.mul
+    dbs = [20.0 * math.log10(math.sqrt(sum(map(mul, samples[k * win:(k + 1) * win],
+                                                samples[k * win:(k + 1) * win])) / win) / 32768.0 + 1e-12)
+           for k in range(n)]
+    sil_db = -48.0
+    nz = [i for i, d in enumerate(dbs) if d > sil_db]
+    if not nz:
+        return
+    a, b = nz[0], nz[-1]
+    runs, in_sil, s0 = [], False, 0
+    for i in range(a, b + 1):
+        if dbs[i] <= sil_db and not in_sil:
+            in_sil, s0 = True, i
+        elif dbs[i] > sil_db and in_sil:
+            in_sil = False
+            if s0 > a:
+                runs.append((s0, i))
+    if is_reading:
+        thresh, target = 75, 65
+    elif is_multi:
+        thresh, target = 55, 45
+    else:
+        thresh, target = 45, 35
+    if not any((ri - rs0) > thresh for rs0, ri in runs):
+        return
+    start_f = max(0, a - 2)
+    end_f = min(n - 1, b + 4)
+    keep_l = (target - 1) // 2
+    keep_r = (target - 1) - keep_l
+    out = array.array('h')
+    cursor = start_f
+    for rs0, ri in runs:
+        if (ri - rs0) > thresh:
+            left_end = rs0 + keep_l
+            right_start = ri - keep_r
+            out.extend(samples[cursor * win:left_end * win])
+            la = samples[left_end * win:(left_end + 1) * win]
+            ra = samples[(right_start - 1) * win:right_start * win]
+            denom = max(1, len(la) - 1)
+            out.extend(max(-32768, min(32767, round(la[i] * (1.0 - i / denom) + ra[i] * (i / denom))))
+                       for i in range(len(la)))
+            cursor = right_start
+    out.extend(samples[cursor * win:(end_f + 1) * win])
+    if sys.byteorder != 'little':
+        out.byteswap()
+    with wave.open(wav, 'wb') as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(out.tobytes())
+
+
+def _has_internal_sentence_break(text):
+    t = text.strip()
+    return len(t) >= 2 and bool(re.search(r'[.!?…]\s+\S', t[:-1]))
+
+
+def to_clean_wav(mp3, wav, is_reading=False, is_multi=False):
+    """Mono 44.1 kHz, sin silencio al principio ni al final y sin pausas muertas largas."""
     trim = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,'
             'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp3, '-af', trim,
                     '-ar', str(SR), '-ac', '1', wav], check=True)
+    compress_wav_pauses(wav, is_reading=is_reading, is_multi=is_multi)
 
 
 def duration(path):
@@ -112,19 +189,20 @@ def duration(path):
     return float(out.strip() or 0)
 
 
-def clip(text, voice, model, speed, stability=0.5, prefix='', tag=''):
+def clip(text, voice, model, speed, stability=0.5, prefix='', tag='', is_reading=False):
     """Devuelve la ruta del wav limpio de una frase (de caché o nueva)."""
     d = os.path.join(WORK, voice + tag)
     os.makedirs(d, exist_ok=True)
     h = fnv1a(text)
     mp3, wav = os.path.join(d, h + '.mp3'), os.path.join(d, h + '.wav')
+    is_multi = (not is_reading) and _has_internal_sentence_break(text)
     for attempt in range(3):
         if not os.path.exists(mp3):
             data = synth(text, voice, model, speed, stability, prefix)
             with open(mp3 + '.part', 'wb') as f:
                 f.write(data)
             os.replace(mp3 + '.part', mp3)
-        to_clean_wav(mp3, wav)
+        to_clean_wav(mp3, wav, is_reading=is_reading, is_multi=is_multi)
         dur = duration(wav)
         cps = len(text) / max(dur, 0.01)
         if dur > 0.15 and CPS_MIN <= cps <= CPS_MAX:
@@ -138,9 +216,10 @@ def single_word(text):
 
 
 def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5, prefix='', tag='',
-          word_prefix='', word_tag=''):
+          word_prefix='', word_tag='', readings=None):
     print(f'{lang}-{role}: {len(texts)} frases con la voz {voice}', flush=True)
     results, warnings = {}, []
+    readings = readings or set()
 
     # Una palabra sola, con la indicación en inglés, puede salir con sonidos
     # de otro idioma («infini» sonó alemán): esas van con la indicación en
@@ -151,7 +230,7 @@ def build(lang, role, texts, voice, model, speed, workers, outdir, stability=0.5
         return prefix, tag
 
     with ThreadPoolExecutor(workers) as ex:
-        futs = {ex.submit(clip, t, voice, model, speed, stability, *style(t)): t for t in texts}
+        futs = {ex.submit(clip, t, voice, model, speed, stability, *style(t), t in readings): t for t in texts}
         for n, f in enumerate(as_completed(futs), 1):
             t = futs[f]
             wav, dur, warn = f.result()
@@ -240,25 +319,65 @@ def main():
       const b = (globalThis.POLIGLOTA_BOOKS || {})[process.argv[2]] || [];
       console.log(JSON.stringify([].concat(...b.map(x => x.parts.map(p => p.reading && p.reading.fr).filter(Boolean)))));
     ''', ROOT, a.lang])))
-    groups = {'main': [], 'other': []}
+    pause_readings = set(json.loads(subprocess.check_output(['node', '-e', '''
+      global.window = globalThis;
+      const fs = require("fs");
+      const root = process.argv[1], lang = process.argv[2];
+      for (const f of [`data-${lang}.js`, `levels-${lang}.js`, "book-verne-fr.js"]) {
+        if (fs.existsSync(root + "/" + f)) require(root + "/" + f);
+      }
+      const r = new Set();
+      const ths = ((globalThis.POLIGLOTA_DATA || {})[lang] || {themes: []}).themes;
+      const b = (globalThis.POLIGLOTA_BOOKS || {})[lang] || [];
+      for (const t of ths.concat(...b.map(x => x.parts))) {
+        if (t.reading && t.reading[lang]) r.add(t.reading[lang]);
+      }
+      console.log(JSON.stringify([...r]));
+    ''', ROOT, a.lang])))
+    main_parts = {}
+    main_canon = {}
+    other_texts = []
     for t in data['texts']:
         role = t['role']
         if t['text'] in readings:
             role = a.reader
-        groups[role].append(t['text'])
-    if a.only:
-        groups = {k: v[:a.only] for k, v in groups.items()}
+        if role == 'other':
+            other_texts.append(t['text'])
+        else:
+            pts = t.get('parts') or [t.get('part') or 'main']
+            main_canon[fnv1a(t['text'])] = pts[0]
+            for pt in pts:
+                main_parts.setdefault(pt, []).append(t['text'])
+    jobs = []
+    if len(main_parts) > 1:
+        for pt, txts in main_parts.items():
+            uniq = list(dict.fromkeys(txts))
+            jobs.append((pt, uniq[:a.only] if a.only else uniq, a.main_voice))
+    elif main_parts:
+        only_txts = list(dict.fromkeys(next(iter(main_parts.values()))))
+        jobs.append(('main', only_txts[:a.only] if a.only else only_txts, a.main_voice))
+    jobs.append(('other', other_texts[:a.only] if a.only else other_texts, a.other_voice))
 
-    files, clips, warns = [], {}, []
-    for role, voice in (('main', a.main_voice), ('other', a.other_voice)):
+    files, clips, alt, warns = [], {}, {}, []
+    for role, txts, voice in jobs:
+        if not txts:
+            continue
         outdir = os.path.join(WORK, 'prueba') if a.only else os.path.join(ROOT, 'audio')
         os.makedirs(outdir, exist_ok=True)
-        fname, times, w = build(a.lang, role, groups[role], voice, a.model, a.speed, a.workers, outdir,
-                               a.stability, a.prefix, a.tag, a.word_prefix, a.word_tag)
+        fname, times, w = build(a.lang, role, txts, voice, a.model, a.speed, a.workers, outdir,
+                               a.stability, a.prefix, a.tag, a.word_prefix, a.word_tag,
+                               readings=pause_readings)
         idx = len(files)
         files.append(fname)
         for h, (ini, fin) in times.items():
-            clips[h] = [idx, ini, fin]
+            span = [idx, ini, fin]
+            if role == 'other' or role == 'main' or role == main_canon.get(h):
+                if h not in clips:
+                    clips[h] = span
+                else:
+                    alt.setdefault(h, []).append(span)
+            else:
+                alt.setdefault(h, []).append(span)
         warns += w
     if a.only:
         print('prueba: no se toca audio-index.js')
@@ -274,9 +393,12 @@ def main():
                 for h, c in old['clips'].items():
                     if c[0] == i and h not in clips:
                         clips[h] = [ni] + c[1:]
-        index[a.lang] = {'files': files, 'clips': clips}
+        entry = {'files': files, 'clips': clips}
+        if alt:
+            entry['alt'] = alt
+        index[a.lang] = entry
         save_index(index)
-        print(f'audio-index.js: {a.lang} con {len(clips)} frases')
+        print(f'audio-index.js: {a.lang} con {len(clips)} frases' + (f' y {len(alt)} copias en alt' if alt else ''))
     for t, w in warns:
         print(f'REVISAR ({w}): {t}')
 

@@ -35,7 +35,7 @@
             options: [
               { t: 'I would like a room with two beds.', es: 'Quisiera un cuarto con dos camas.' },
               { t: 'The pharmacy is next to the bank.', es: 'La farmacia está junto al banco.' },
-              { t: 'No, thank you. Could I have the check, please?', es: 'No, gracias. ¿Me trae la cuenta, por favor?' }
+              { t: 'No, thank you. Could I have the check, please?', pron: 'Nou, zank yu. Cud ai jav da chek, plis?', es: 'No, gracias. ¿Me trae la cuenta, por favor?' }
             ], answer: 'No, thank you. Could I have the check, please?' }
         ]},
         note: 'En Estados Unidos le van a preguntar casi siempre: «For here or to go?» («For jíar or tu góu?»), que es ¿para aquí o para llevar? Con un «For here, please» se sienta tranquilo a disfrutar su café.'
@@ -110,7 +110,7 @@
               options: [
                 { t: 'Turn left at the bank.', es: 'Dé vuelta a la izquierda en el banco.' },
                 { t: 'How much is it?', es: '¿Cuánto cuesta?' },
-                { t: 'See you then. Have a nice day!', es: 'Nos vemos entonces. ¡Que tenga buen día!' }
+                { t: 'See you then. Have a nice day!', pron: 'Si yu den. Jav a nais dei!', es: 'Nos vemos entonces. ¡Que tenga buen día!' }
               ],
               answer: 'See you then. Have a nice day!'
             }
@@ -148,7 +148,7 @@
             ], answer: 'Yes, one bag, please.' },
           { other: 'Your total is twelve dollars. Cash or card?', otherEs: 'Su total es doce dólares. ¿Efectivo o tarjeta?', otherPron: 'Yor tóu-tal is tuélv dó-lars. Kash or kard?',
             options: [
-              { t: 'Cash, please. Here you are.', es: 'Efectivo, por favor. Aquí tiene.' },
+              { t: 'Cash, please. Here you are.', pron: 'Kash, plis. Jíar yu ar.', es: 'Efectivo, por favor. Aquí tiene.' },
               { t: 'I would like it without sugar.', es: 'Lo quisiera sin azúcar.' },
               { t: 'The room has two beds.', es: 'El cuarto tiene dos camas.' }
             ], answer: 'Cash, please. Here you are.' }
@@ -225,7 +225,7 @@
               options: [
                 { t: 'Excuse me, where is the church?', es: 'Disculpe, ¿dónde está la iglesia?' },
                 { t: 'See you tomorrow at ten.', es: 'Nos vemos mañana a las diez.' },
-                { t: 'Delicious, thank you! Can I have the check, please?', es: '¡Delicioso, gracias! ¿Me trae la cuenta, por favor?' }
+                { t: 'Delicious, thank you! Can I have the check, please?', pron: 'Di-lí-shos, zank yu! Can ai jav da chek, plis?', es: '¡Delicioso, gracias! ¿Me trae la cuenta, por favor?' }
               ],
               answer: 'Delicious, thank you! Can I have the check, please?'
             }
@@ -265,7 +265,7 @@
             options: [
               { t: 'The tomatoes are very fresh today.', es: 'Los jitomates están muy frescos hoy.' },
               { t: 'I live with my daughter and grandchildren.', es: 'Vivo con mi hija y mis nietos.' },
-              { t: 'Could you wake me up at six, please?', es: '¿Podría despertarme a las seis, por favor?' }
+              { t: 'Could you wake me up at six, please?', pron: 'Cud yu uéik mi ap at siks, plis?', es: '¿Podría despertarme a las seis, por favor?' }
             ], answer: 'Could you wake me up at six, please?' }
         ]},
         note: 'Ojo, no es ningún cheque: «check in» («chek in») es registrarse al llegar y «check out» («chek áut») es salir y entregar la llave. En casi todos los hoteles la salida es antes de las once.'
@@ -302,7 +302,7 @@
             options: [
               { t: 'Could I have the check, please?', es: '¿Me trae la cuenta, por favor?' },
               { t: 'My grandchildren live near here.', es: 'Mis nietos viven cerca de aquí.' },
-              { t: 'Thank you, doctor. When should I come back?', es: 'Gracias, doctor. ¿Cuándo debo volver?' }
+              { t: 'Thank you, doctor. When should I come back?', pron: 'Zank yu, dók-tor. Uen shud ai cam bak?', es: 'Gracias, doctor. ¿Cuándo debo volver?' }
             ], answer: 'Thank you, doctor. When should I come back?' }
         ]},
         note: 'En Estados Unidos la farmacia suele estar dentro del súper, y la receta se llama «prescription» («pris-kríp-shon»). Guárdela bien: sin ella no le venden muchas medicinas, aunque las tome desde hace años.'
@@ -339,7 +339,7 @@
             options: [
               { t: 'My appointment is on Tuesday.', es: 'Mi cita es el martes.' },
               { t: 'Turn right at the bank.', es: 'Dé vuelta a la derecha en el banco.' },
-              { t: 'Yes, thank you. Everything smells delicious.', es: 'Sí, gracias. Todo huele delicioso.' }
+              { t: 'Yes, thank you. Everything smells delicious.', pron: 'Yes, zank yu. Év-ri-zing smels di-lí-shos.', es: 'Sí, gracias. Todo huele delicioso.' }
             ], answer: 'Yes, thank you. Everything smells delicious.' }
         ]},
         note: 'El libro dice «children» («chíl-dren») para los niños, pero en casa todos dicen «kids» («kids»). Si su hija dice «the kids», ya sabe: son los nietos, los dueños de la casa.'
@@ -376,7 +376,7 @@
             options: [
               { t: 'I would like it without sugar, please.', es: 'Lo quisiera sin azúcar, por favor.' },
               { t: 'My room is on the third floor.', es: 'Mi cuarto está en el tercer piso.' },
-              { t: 'Thank you so much. You are very kind.', es: 'Muchas gracias. Es usted muy amable.' }
+              { t: 'Thank you so much. You are very kind.', pron: 'Zank yu sou mach. Yu ar vé-ri kaind.', es: 'Muchas gracias. Es usted muy amable.' }
             ], answer: 'Thank you so much. You are very kind.' }
         ]},
         note: 'Allá las cuadras se llaman «blocks» («bloks»): si le dicen «two blocks», son dos cuadras, nomás que a veces más largas que las de uno. Y «downtown» («dáun-táun») es el centro de la ciudad.'
@@ -451,7 +451,7 @@
               options: [
                 { t: 'Two pounds of apples, please.', es: 'Dos libras de manzanas, por favor.' },
                 { t: 'My head hurts.', es: 'Me duele la cabeza.' },
-                { t: 'Thank you very much. Have a nice day!', es: 'Muchas gracias. ¡Que tenga buen día!' }
+                { t: 'Thank you very much. Have a nice day!', pron: 'Zank yu vé-ri mach. Jav a nais dei!', es: 'Muchas gracias. ¡Que tenga buen día!' }
               ],
               answer: 'Thank you very much. Have a nice day!'
             }
@@ -529,7 +529,7 @@
               options: [
                 { t: 'The check, please.', es: 'La cuenta, por favor.' },
                 { t: 'My flight is delayed.', es: 'Mi vuelo está retrasado.' },
-                { t: 'Thank you! I think the secret is not being afraid to talk.', es: '¡Gracias! Creo que el secreto es no tener miedo de hablar.' }
+                { t: 'Thank you! I think the secret is not being afraid to talk.', pron: 'Zank yu! Ai zink da sí-cret is not bí-in a-fréid tu tok.', es: '¡Gracias! Creo que el secreto es no tener miedo de hablar.' }
               ],
               answer: 'Thank you! I think the secret is not being afraid to talk.'
             }

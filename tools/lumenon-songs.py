@@ -251,6 +251,11 @@ def main():
     remap = {old: new for new, old in enumerate(keep)}
     files = [entry['files'][i] for i in keep]
     clips = {h: [remap[c[0]]] + c[1:] for h, c in entry['clips'].items() if c[0] in remap}
+    alt = {}
+    for h, lst in (entry.get('alt') or {}).items():
+        remapped = [[remap[c[0]]] + c[1:] for c in lst if c[0] in remap]
+        if remapped:
+            alt[h] = remapped
     idx = len(files)
     files.append(ls.versioned(f'audio/{a.lang}-songs.mp3', out))
 
@@ -264,7 +269,10 @@ def main():
         if h not in clips:  # una frase que ya tiene audio en el idioma se queda con el suyo
             clips[h] = span(s, e)
             added += 1
-    index[a.lang] = {'files': files, 'clips': clips}
+    out_entry = {'files': files, 'clips': clips}
+    if alt:
+        out_entry['alt'] = alt
+    index[a.lang] = out_entry
     ls.save_index(index)
     print(f'audio-index.js: {a.lang} + {len(song_clips)} canciones, {added} líneas/palabras sueltas')
 
