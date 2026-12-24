@@ -636,21 +636,62 @@
     if (player) { try { player.pause(); } catch (e) { /* nada */ } }
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   }
-  /* ------------------------- «Bravo» con su nombre -------------------------
-     Si el nombre de la persona está grabado (tools/lumenon-bravo.py), al
-     terminar un tema, crucigrama, lectura… Sylvie y Ben, por turnos, le
-     dicen «Bravo» con su nombre. En audio-index.js los nombres van por
-     hash: aquí no se escriben. */
+  /* ------------------------- Sonidos y «Bravo» -------------------------
+     Un «din-don» corto al acertar y uno más festivo al terminar un tema,
+     crucigrama, lectura… Los hace el celular (Web Audio), sin archivos.
+     La voz que toque después espera a que acabe el sonido.
+     Si el nombre de la persona está grabado (tools/lumenon-bravo.py), en
+     lo festivo Sylvie y Ben, por turnos, le dicen «Bravo» con su nombre.
+     En audio-index.js los nombres van por hash: aquí no se escriben. */
+  var SOUND_KEY = 'poliglota2.sounds';
   var BRAVO_VOICES = ['sylvie', 'ben'];
   var bravoTurn = 0;
+  var soundCtx = null;
+  function soundsOn() { return storeGet(SOUND_KEY, true) !== false; }
+  function playNotes(notes) { // [frecuencia, inicio, duración]
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!soundCtx) soundCtx = new AC();
+      if (soundCtx.state !== 'running') soundCtx.resume();
+      var t0 = soundCtx.currentTime + 0.02;
+      notes.forEach(function (n) {
+        var osc = soundCtx.createOscillator(), vol = soundCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = n[0];
+        vol.gain.setValueAtTime(0.0001, t0 + n[1]);
+        vol.gain.exponentialRampToValueAtTime(0.2, t0 + n[1] + 0.02);
+        vol.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+        osc.connect(vol);
+        vol.connect(soundCtx.destination);
+        osc.start(t0 + n[1]);
+        osc.stop(t0 + n[1] + n[2] + 0.02);
+      });
+    } catch (e) { /* el sonido es adorno, nunca debe tumbar la app */ }
+  }
+  // Lo que sigue al sonido no se dice si entretanto pasó a otra cosa.
+  function soundThen(notes, wait, then) {
+    stopSpeaking();
+    playNotes(notes);
+    if (!then) return;
+    var token = playToken;
+    setTimeout(function () { if (token === playToken) then(); }, wait);
+  }
+  function rightSound(then) {
+    if (!soundsOn()) { if (then) then(); return; }
+    soundThen([[659, 0, 0.18], [880, 0.11, 0.32]], 420, then);
+  }
   function bravoClip(voice) {
     var first = myName().split(' ')[0].toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
     return first ? clipFor(voice + ':' + first, 'bravo') : null;
   }
   function partySound() {
-    var clip = bravoClip(BRAVO_VOICES[bravoTurn]);
-    bravoTurn = (bravoTurn + 1) % BRAVO_VOICES.length;
-    if (clip) playClip(clip, 1, function () { /* sin internet: se queda callado */ });
+    if (!soundsOn()) return;
+    soundThen([[523, 0, 0.22], [659, 0.13, 0.22], [784, 0.26, 0.22], [1047, 0.39, 0.6]], 950, function () {
+      var clip = bravoClip(BRAVO_VOICES[bravoTurn]);
+      bravoTurn = (bravoTurn + 1) % BRAVO_VOICES.length;
+      if (clip) playClip(clip, 1, function () { /* sin internet: solo el sonido */ });
+    });
   }
 
   /* Elegir la voz más natural del celular para el idioma. Muchos
@@ -1489,6 +1530,16 @@
     show(s);
   }
 
+  function soundButton() {
+    function text() { return soundsOn() ? '🔔 Sonidos al acertar: Sí' : '🔕 Sonidos al acertar: No'; }
+    var b = button('btn btn-quiet', text(), function () {
+      storeSet(SOUND_KEY, !soundsOn());
+      b.textContent = text();
+      rightSound(); // para que oiga cómo suena
+    });
+    return b;
+  }
+
   function renderHome() {
     holdReload = false;
     var bravo = bravoClip(BRAVO_VOICES[0]);
@@ -1571,6 +1622,7 @@
     } else {
       s.appendChild(button('btn btn-quiet', '💾 Guardar o recuperar mi avance', renderBackup));
     }
+    s.appendChild(soundButton());
     if (!people.list.length) {
       s.appendChild(button('btn btn-quiet', '👤 Poner mi nombre', function () { renderNameForm({ first: true }); }));
     } else if (people.list.length === 1) {
@@ -1955,7 +2007,7 @@
         var b = button('emoji-btn' + (solved && oi === wi ? ' right' : tried[oi] ? ' tried' : ''),
           theme.words[oi].emoji || '💬', function () {
             if (solved) return;
-            if (oi === wi) { solved = true; wrong = false; }
+            if (oi === wi) { solved = true; wrong = false; rightSound(); }
             else { tried[oi] = true; wrong = true; missWord(ctx.lang, theme, word); }
             draw();
           });
@@ -2001,7 +2053,7 @@
       } else {
         options.forEach(function (opt) {
           var b = button('option-btn' + (tried[opt] ? ' tried' : ''), opt, function () {
-            if (opt === d.answer) { solved = true; wrong = false; speak(full, ctx.L.code, 0.95); }
+            if (opt === d.answer) { solved = true; wrong = false; rightSound(function () { speak(full, ctx.L.code, 0.95); }); }
             else { tried[opt] = true; wrong = true; }
             draw();
           });
@@ -2035,7 +2087,7 @@
       if (built === d.target) {
         solved = true;
         feedback = { kind: 'good', text: '🎉 ¡Excelente' + callSometimes(d.target.length) + '! La armó sin ayuda.' };
-        speak(d.target, ctx.L.code, 0.95);
+        rightSound(function () { speak(d.target, ctx.L.code, 0.95); });
         draw(); return;
       }
       errors++;
@@ -2150,7 +2202,7 @@
       } else {
         options.forEach(function (opt) {
           var b = button('option-btn left' + (tried[opt.t] ? ' tried' : ''), opt.t, function () {
-            if (opt.t === turn.answer) { solved = true; wrong = false; }
+            if (opt.t === turn.answer) { solved = true; wrong = false; rightSound(); }
             else { tried[opt.t] = true; wrong = true; }
             draw();
           });
@@ -2215,6 +2267,7 @@
               feedback = (target.length && hits / target.length >= 0.5)
                 ? { kind: 'good', text: '🎉 ¡Muy bien dicho' + callName() + '!', detail: heard ? 'Le oí: «' + heard + '»' : null }
                 : { kind: 'soft', text: 'Buen intento. Escúchela y pruebe otra vez. 💪', detail: heard ? 'Le oí: «' + heard + '»' : null };
+              if (feedback.kind === 'good') rightSound();
             };
             rec.onerror = function () {
               attempted = true;
@@ -2448,7 +2501,7 @@
         if (wrong) s.appendChild(feedbackNode('soft', 'Casi. Mire la imagen y las letras que ya se cruzan. 💪'));
         options.forEach(function (opt) {
           var b = button('option-btn' + (tried[opt.cw] ? ' tried' : ''), opt.cw, function () {
-            if (opt.wi === placement.wi) { solved = true; wrong = false; }
+            if (opt.wi === placement.wi) { solved = true; wrong = false; rightSound(); }
             else {
               tried[opt.cw] = true; wrong = true;
               if (!missed) { missed = true; missWord(ctx.lang, ctx.theme, word, ctx.standalone); }
@@ -2599,8 +2652,11 @@
             picked = opt;
             if (opt === q.answer) right++;
             else if (missed.indexOf(q.theme) === -1) missed.push(q.theme);
-            if (q.kind === 'blank') speak(q.blank.before + q.answer + q.blank.after, code, 0.95);
-            else if (q.kind === 'turn') speak(q.answer, code, 0.95);
+            var say = q.kind === 'blank' ? q.blank.before + q.answer + q.blank.after
+              : q.kind === 'turn' ? q.answer : '';
+            var sayIt = say ? function () { speak(say, code, 0.95); } : null;
+            if (opt === q.answer) rightSound(sayIt);
+            else if (sayIt) sayIt();
             show(question());
           }));
         });
@@ -3213,7 +3269,7 @@
       } else {
         shuffleSeeded(q.options, ctx.lang + '|' + ctx.theme.id + '|read|' + qi).forEach(function (opt) {
           var b = button('option-btn left' + (tried[opt] ? ' tried' : ''), opt, function () {
-            if (opt === q.answer) { solved = true; wrong = false; }
+            if (opt === q.answer) { solved = true; wrong = false; rightSound(); }
             else { tried[opt] = true; wrong = true; }
             draw();
           });
