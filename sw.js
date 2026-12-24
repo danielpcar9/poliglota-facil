@@ -13,7 +13,7 @@
    usa directo, sin preguntarle a la red. */
 'use strict';
 
-var CACHE = 'poliglota-facil-v3-27';
+var CACHE = 'poliglota-facil-v3-28';
 // Este nombre no lleva la versión de la app. No cambiarlo: hacerlo
 // obligaría a bajar otra vez todos los audios.
 var AUDIO_CACHE = 'poliglota-facil-audio';

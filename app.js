@@ -1456,10 +1456,10 @@
       : editing ? 'Escriba bien el nombre' : '¿Cómo se llama la otra persona?');
     label.htmlFor = 'name-input';
     form.appendChild(label);
-    if (opts.first) {
-      form.appendChild(el('p', 'lead soft', hasAdvance()
-        ? 'Lo que ya lleva en este celular queda guardado con este nombre.'
-        : 'Así le saludamos por su nombre.'));
+    // Queda a la vista mientras escribe: lo gris del recuadro se borra.
+    form.appendChild(el('p', 'lead', 'Escriba ' + (opts.first ? 'su' : 'el') + ' nombre en el recuadro y toque «Guardar».'));
+    if (opts.first && hasAdvance()) {
+      form.appendChild(el('p', 'lead soft', 'Su avance no se pierde.'));
     }
     var input = el('input', 'name-input');
     input.id = 'name-input';
@@ -1470,6 +1470,7 @@
     input.setAttribute('enterkeyhint', 'done');
     input.spellcheck = false;
     input.value = editing ? editing.name : '';
+    input.placeholder = opts.first ? 'Escriba su nombre' : 'Escriba el nombre';
     form.appendChild(input);
     var msg = el('div');
     msg.setAttribute('role', 'alert');
@@ -1486,7 +1487,7 @@
       if (!name || taken) {
         msg.replaceChildren(feedbackNode('soft', name
           ? 'Ya hay alguien con el nombre ' + name + '. Escriba otro.'
-          : 'Escriba el nombre en el cuadro blanco.'));
+          : 'Falta el nombre. Escríbalo en el recuadro.'));
         input.focus();
         return;
       }
