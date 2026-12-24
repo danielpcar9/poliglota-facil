@@ -894,10 +894,11 @@ html.fs-3 .cross-step .feedback .detail { font-size: .88rem; }
 .name-card label.title { font-size: 1.5rem; font-weight: 800; color: #1e3a5f; }
 .btn-who { width: auto; align-self: center; min-height: 48px; padding: .3rem 1.1rem; box-shadow: none; border-width: 2px; }
 .name-input {
-  width: 100%; box-sizing: border-box; min-height: 64px; padding: .6rem 1rem;
+  width: 100%; box-sizing: border-box; min-height: 64px; padding: .6rem .5rem;
   font: inherit; font-size: 1.5rem; font-weight: 700; text-align: center;
   color: #1e3a5f; background: #fff; border: 3px solid #1e3a5f; border-radius: 16px;
 }
+.name-input::placeholder { color: #5b6b7f; opacity: 1; font-size: min(1.2rem, 5.4vw); font-weight: 600; }
 .name-input:focus { outline: 4px solid #f2b84b; outline-offset: 2px; }
 .pick-person .big-icon { color: #fff; font-weight: 800; }
 .pick-person .name { overflow-wrap: anywhere; }
