@@ -887,3 +887,21 @@ html.fs-3 .cross-step .feedback .detail { font-size: .88rem; }
   font-size: .92rem;
   font-weight: 800;
 }
+
+/* Nombres de quienes practican */
+.name-card { display: flex; flex-direction: column; gap: .9rem; }
+.name-card .title, .name-card p { margin: 0; text-align: center; }
+.name-card label.title { font-size: 1.5rem; font-weight: 800; color: #1e3a5f; }
+.btn-who { width: auto; align-self: center; min-height: 48px; padding: .3rem 1.1rem; box-shadow: none; border-width: 2px; }
+.name-input {
+  width: 100%; box-sizing: border-box; min-height: 64px; padding: .6rem 1rem;
+  font: inherit; font-size: 1.5rem; font-weight: 700; text-align: center;
+  color: #1e3a5f; background: #fff; border: 3px solid #1e3a5f; border-radius: 16px;
+}
+.name-input:focus { outline: 4px solid #f2b84b; outline-offset: 2px; }
+.pick-person .big-icon { color: #fff; font-weight: 800; }
+.pick-person .name { overflow-wrap: anywhere; }
+.person-0 .big-icon { background: #1e5a96; }
+.person-1 .big-icon { background: #a03a5e; }
+.person-2 .big-icon { background: #1f6b2a; }
+.person-3 .big-icon { background: #7a4a00; }

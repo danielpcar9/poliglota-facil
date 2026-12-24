@@ -122,15 +122,53 @@
     return keys;
   }
 
+  /* ------------------------- Quién practica -------------------------
+     Hasta cuatro personas en el mismo celular, cada una con su nombre, su
+     avance y su tamaño de letra. Los nombres se escriben en la app y solo
+     viven en este celular: { list: [{ id, name }], cur, skipped }.
+     La persona 1 usa las claves de siempre («poliglota2.done»), así el
+     avance que ya había queda a su nombre; las demás usan «poliglota2-N.». */
+  var PEOPLE_KEY = 'poliglota-personas';
+  var STORE_PREFIX = 'poliglota2.';
+  var MAX_PEOPLE = 4, MAX_NAME = 20;
+  var people = (function () {
+    var p = null;
+    try { p = JSON.parse(window.localStorage.getItem(PEOPLE_KEY) || 'null'); } catch (e) { /* nada */ }
+    var list = (p && Array.isArray(p.list) ? p.list : []).filter(function (x) {
+      return x && typeof x.id === 'number' && typeof x.name === 'string' && x.name;
+    });
+    var cur = p && list.some(function (x) { return x.id === p.cur; }) ? p.cur : list.length ? list[0].id : 1;
+    return { list: list, cur: cur, skipped: !!(p && p.skipped) };
+  })();
+  function savePeople() {
+    try { window.localStorage.setItem(PEOPLE_KEY, JSON.stringify(people)); } catch (e) { /* sin guardar */ }
+  }
+  function personById(id) { return people.list.filter(function (x) { return x.id === id; })[0] || null; }
+  function myName() { var p = personById(people.cur); return p ? p.name : ''; }
+  // «, Nombre» para cerrar una felicitación; sin nombre no agrega nada.
+  function callName() { return myName() ? ', ' + myName() : ''; }
+  // En los ejercicios, solo en uno de cada tres: siempre cansaría.
+  function callSometimes(n) { return n % 3 === 0 ? callName() : ''; }
+  function storePrefix() { return people.cur === 1 ? STORE_PREFIX : 'poliglota2-' + people.cur + '.'; }
+  function storeKey(key) {
+    return key.indexOf(STORE_PREFIX) === 0 ? storePrefix() + key.slice(STORE_PREFIX.length) : key;
+  }
+  // Mira o cambia lo guardado de otra persona sin cambiar de persona.
+  function asPerson(id, fn) {
+    var before = people.cur;
+    people.cur = id;
+    try { return fn(); } finally { people.cur = before; }
+  }
+
   // localStorage a prueba de modo privado: si falla, la app sigue viva.
   function storeGet(key, fallback) {
     try {
-      var v = window.localStorage.getItem(key);
+      var v = window.localStorage.getItem(storeKey(key));
       return v ? JSON.parse(v) : fallback;
     } catch (e) { return fallback; }
   }
   function storeSet(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* sin guardar, ni modo */ }
+    try { window.localStorage.setItem(storeKey(key), JSON.stringify(value)); } catch (e) { /* sin guardar, ni modo */ }
   }
 
   function dateStr(d) {
@@ -262,6 +300,15 @@
   var navDepth = 0;      // profundidad de la pantalla que se ve
   var navTimer = null;   // hay un history.go() propio en camino
   var navUnwinding = false;
+  var holdReload = false;
+  var SAME_KEY = 'poliglota-sigue';
+  function samePersonAfterReload() {
+    try {
+      var v = window.sessionStorage.getItem(SAME_KEY);
+      window.sessionStorage.removeItem(SAME_KEY);
+      return v === String(people.cur);
+    } catch (e) { return false; }
+  }
   var hasHistory = !!(window.history && window.history.pushState);
   function historyPos() {
     var st = window.history.state;
@@ -348,8 +395,12 @@
 
   /* ------------------------- Tamaño de la letra ------------------------- */
 
-  var fontLevel = storeGet(KEYS.font, 1);
-  if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
+  var fontLevel = 1;
+  function loadFont() {
+    fontLevel = storeGet(KEYS.font, 1);
+    if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
+    applyFont();
+  }
 
   function fontButtonLabel() {
     if (fontLevel === 1) return 'A+  Letra más grande';
@@ -1265,7 +1316,164 @@
 
   var updateReady = false; // hay una versión nueva esperando a Inicio
 
+  function cleanName(v) {
+    return String(v || '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME).trim();
+  }
+  function addPerson(name) {
+    var id = 1;
+    while (personById(id)) id++;
+    people.list.push({ id: id, name: name });
+    people.skipped = false;
+    savePeople();
+    return id;
+  }
+  function switchPerson(id) {
+    people.cur = id;
+    savePeople();
+    migrateProgress();
+    migrateWords();
+    loadFont();
+  }
+  function greeting() {
+    var h = new Date().getHours();
+    return h >= 5 && h < 12 ? '¡Buenos días' : h >= 12 && h < 19 ? '¡Buenas tardes' : '¡Buenas noches';
+  }
+
+  // Al abrir la app: si practican dos o más, primero se pregunta quién es.
+  function renderStart() {
+    if (!people.list.length && !people.skipped) { renderNameForm({ first: true }); return; }
+    if (people.list.length > 1 && !samePersonAfterReload()) { renderWho(); return; }
+    renderHome();
+  }
+
+  function renderWho() {
+    setHeader('Políglota Fácil', '', '', null, 0);
+    var s = stack();
+    var hello = el('div', 'home-hello');
+    hello.appendChild(el('h2', 'title', '¡Hola! 👋'));
+    hello.appendChild(el('p', 'lead', '¿Quién va a practicar? Toque su nombre.'));
+    s.appendChild(hello);
+    people.list.forEach(function (p) {
+      var info = asPerson(p.id, function () {
+        var prog = lastProgress();
+        return prog ? 'Va en: ' + prog.theme.title : hasAdvance() ? '' : 'Empieza hoy';
+      });
+      var card = pickCard(p.name.charAt(0).toUpperCase(), p.name, info, el('span', 'arrow', '➜'),
+        function () { switchPerson(p.id); renderHome(); });
+      card.className += ' pick-person person-' + ((p.id - 1) % MAX_PEOPLE);
+      s.appendChild(card);
+    });
+    s.appendChild(button('btn btn-quiet', '✏️ Agregar o corregir nombres', renderPeople));
+    show(s);
+  }
+
+  function renderPeople() {
+    var back = people.list.length > 1 ? renderWho : renderHome;
+    setHeader('Nombres', 'Quiénes practican en este celular', '', back, 1);
+    var s = stack();
+    people.list.forEach(function (p) {
+      var card = pickCard(p.name.charAt(0).toUpperCase(), p.name, 'Toque para corregir el nombre.',
+        el('span', 'arrow', '✏️'), function () { renderNameForm({ edit: p.id }); });
+      card.className += ' pick-person person-' + ((p.id - 1) % MAX_PEOPLE);
+      s.appendChild(card);
+    });
+    if (people.list.length < MAX_PEOPLE) {
+      s.appendChild(button('btn btn-green', '➕ Agregar a otra persona', function () { renderNameForm({}); }));
+      s.appendChild(el('p', 'footer-note', 'Cada persona lleva su propio avance.'));
+    }
+    show(s);
+  }
+
+  /* Escribir un nombre. opts.first: primera vez que se abre; opts.second:
+     la otra persona, enseguida de la primera; opts.edit: corregir. */
+  function renderNameForm(opts) {
+    var start = !!(opts.first || opts.second);
+    if (start) holdReload = true; // que una versión nueva no recargue a medio nombre
+    var editing = opts.edit ? personById(opts.edit) : null;
+    setHeader(start ? 'Políglota Fácil' : editing ? 'Corregir nombre' : 'Otra persona', '', '',
+      start ? null : renderPeople, start ? 0 : 2);
+    var s = stack();
+    var form = el('form', 'card name-card');
+    var label = el('label', 'title', opts.first ? '¿Cómo se llama?'
+      : editing ? 'Escriba bien el nombre' : '¿Cómo se llama la otra persona?');
+    label.htmlFor = 'name-input';
+    form.appendChild(label);
+    if (opts.first) {
+      form.appendChild(el('p', 'lead soft', hasAdvance()
+        ? 'Lo que ya lleva en este celular queda guardado con este nombre.'
+        : 'Así le saludamos por su nombre.'));
+    }
+    var input = el('input', 'name-input');
+    input.id = 'name-input';
+    input.type = 'text';
+    input.maxLength = MAX_NAME;
+    input.autocomplete = 'off';
+    input.setAttribute('autocapitalize', 'words');
+    input.setAttribute('enterkeyhint', 'done');
+    input.spellcheck = false;
+    input.value = editing ? editing.name : '';
+    form.appendChild(input);
+    var msg = el('div');
+    msg.setAttribute('role', 'alert');
+    form.appendChild(msg);
+    var ok = button('btn btn-green', '✓ Guardar', function () { /* lo hace el formulario */ });
+    ok.type = 'submit';
+    form.appendChild(ok);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var name = cleanName(input.value);
+      var taken = people.list.some(function (p) {
+        return p !== editing && p.name.toLowerCase() === name.toLowerCase();
+      });
+      if (!name || taken) {
+        msg.replaceChildren(feedbackNode('soft', name
+          ? 'Ya hay alguien con el nombre ' + name + '. Escriba otro.'
+          : 'Escriba el nombre en el cuadro blanco.'));
+        input.focus();
+        return;
+      }
+      input.blur();
+      if (editing) { editing.name = name; savePeople(); renderPeople(); return; }
+      var id = addPerson(name);
+      if (opts.first) { switchPerson(id); renderMorePeople(); return; }
+      if (opts.second) { renderWho(); return; }
+      renderPeople();
+    });
+    s.appendChild(form);
+    if (opts.first) {
+      s.appendChild(button('btn btn-quiet', 'Ahora no', function () {
+        people.skipped = true; savePeople(); renderHome();
+      }));
+    } else if (opts.second) {
+      s.appendChild(button('btn btn-quiet', 'Mejor no, solo yo', renderHome));
+    } else if (editing && people.list.length > 1 && !asPerson(editing.id, hasAdvance)) {
+      // Solo se puede quitar a quien no tiene avance: nada que perder.
+      s.appendChild(button('btn btn-quiet', '🗑️ Quitar a ' + editing.name, function () {
+        asPerson(editing.id, function () {
+          ownKeys().forEach(function (k) { try { window.localStorage.removeItem(storeKey(k)); } catch (e) { /* nada */ } });
+        });
+        people.list = people.list.filter(function (p) { return p !== editing; });
+        switchPerson(personById(people.cur) ? people.cur : people.list[0].id);
+        renderPeople();
+      }));
+    }
+    show(s);
+  }
+
+  function renderMorePeople() {
+    setHeader('Políglota Fácil', '', '', null, 0);
+    var s = stack();
+    var card = el('div', 'card center');
+    card.appendChild(el('h2', 'title', '¡Mucho gusto' + callName() + '! 😊'));
+    card.appendChild(el('p', 'lead', '¿Alguien más va a practicar en este celular?'));
+    s.appendChild(card);
+    s.appendChild(button('btn btn-green', 'No, solo yo', renderHome));
+    s.appendChild(button('btn btn-primary', '➕ Sí, agregar a otra persona', function () { renderNameForm({ second: true }); }));
+    show(s);
+  }
+
   function renderHome() {
+    holdReload = false;
     if (updateReady && navPos === 0 && reloadForUpdate()) return;
     setHeader('Políglota Fácil', '', '', null, 0);
     var s = stack();
@@ -1277,9 +1485,12 @@
 
     // Un saludo corto y una sola pregunta: nada que leer dos veces.
     var hello = el('div', 'home-hello');
-    hello.appendChild(el('h2', 'title', '¡Qué gusto verlo! 👋'));
+    hello.appendChild(el('h2', 'title', greeting() + callName() + '! 👋'));
     if (!progress) hello.appendChild(el('p', 'lead', '¿Qué idioma quiere practicar? Toque uno.'));
     s.appendChild(hello);
+    if (people.list.length > 1) {
+      s.appendChild(button('btn btn-quiet btn-who', '👥 No soy ' + myName(), renderWho));
+    }
 
     if (progress) {
       var PL = DATA[progress.lang];
@@ -1304,7 +1515,8 @@
         s.appendChild(el('p', 'footer-note', 'Hoy no le toca ninguna palabra. Si quiere, puede practicar un ratito igual.'));
       }
       s.appendChild(el('div', 'counter-card',
-        '🌱 Palabras que ya sabe: ' + knownCount + (knownCount === 0 ? ' — hoy empezamos' : '')));
+        !knownCount ? '🌱 Palabras que ya sabe: 0 — hoy empezamos'
+          : '🌱 ' + (myName() ? myName() + ', ya sabe ' : 'Ya sabe ') + knownCount + (knownCount === 1 ? ' palabra' : ' palabras')));
     }
 
     if (progress) s.appendChild(el('h2', 'title', 'O elija un idioma'));
@@ -1339,6 +1551,11 @@
       s.appendChild(remind);
     } else {
       s.appendChild(button('btn btn-quiet', '💾 Guardar o recuperar mi avance', renderBackup));
+    }
+    if (!people.list.length) {
+      s.appendChild(button('btn btn-quiet', '👤 Poner mi nombre', function () { renderNameForm({ first: true }); }));
+    } else if (people.list.length === 1) {
+      s.appendChild(button('btn btn-quiet', '👥 Agregar a otra persona', renderPeople));
     }
     // La letra se agranda con «A+ Letra», arriba: un solo botón para eso.
     s.appendChild(el('p', 'footer-note', 'Sin prisas y a su ritmo.'));
@@ -1729,7 +1946,7 @@
       s.appendChild(grid);
 
       if (solved) {
-        s.appendChild(feedbackNode('good', '🎉 ¡Muy bien!',
+        s.appendChild(feedbackNode('good', '🎉 ¡Muy bien' + callSometimes(wi) + '!',
           word.w + ' — ' + word.es + '  ·  «' + word.pron + '»'));
         s.appendChild(nextButton(null, ctx.next));
       } else if (wrong) {
@@ -1759,7 +1976,7 @@
       s.appendChild(card);
 
       if (solved) {
-        s.appendChild(feedbackNode('good', '🎉 ¡Eso es!'));
+        s.appendChild(feedbackNode('good', '🎉 ¡Eso es' + callSometimes(full.length) + '!'));
         s.appendChild(audioRow(full, ctx.L.code));
         s.appendChild(nextButton(null, ctx.next));
       } else {
@@ -1798,7 +2015,7 @@
       var built = selected.map(function (id) { return byId[id].t; }).join(' ');
       if (built === d.target) {
         solved = true;
-        feedback = { kind: 'good', text: '🎉 ¡Excelente! La armó usted solo.' };
+        feedback = { kind: 'good', text: '🎉 ¡Excelente' + callSometimes(d.target.length) + '! La armó sin ayuda.' };
         speak(d.target, ctx.L.code, 0.95);
         draw(); return;
       }
@@ -1908,7 +2125,7 @@
       s.appendChild(el('p', 'instruction', '¿Qué responde usted?'));
 
       if (solved) {
-        s.appendChild(feedbackNode('good', '🎉 ¡Eso es! Muy buena respuesta.', turn.answer));
+        s.appendChild(feedbackNode('good', '🎉 ¡Eso es' + callSometimes(turn.answer.length) + '! Muy buena respuesta.', turn.answer));
         s.appendChild(audioRow(turn.answer, ctx.L.code));
         s.appendChild(nextButton(null, ctx.next));
       } else {
@@ -1977,7 +2194,7 @@
               normWords(heard).forEach(function (w) { heardSet[w] = true; });
               var hits = target.filter(function (w) { return heardSet[w]; }).length;
               feedback = (target.length && hits / target.length >= 0.5)
-                ? { kind: 'good', text: '🎉 ¡Muy bien dicho!', detail: heard ? 'Le oí: «' + heard + '»' : null }
+                ? { kind: 'good', text: '🎉 ¡Muy bien dicho' + callName() + '!', detail: heard ? 'Le oí: «' + heard + '»' : null }
                 : { kind: 'soft', text: 'Buen intento. Escúchela y pruebe otra vez. 💪', detail: heard ? 'Le oí: «' + heard + '»' : null };
             };
             rec.onerror = function () {
@@ -2205,7 +2422,7 @@
       s.appendChild(crossGridNode(cross, i, solvedSet, true));
 
       if (solved) {
-        s.appendChild(feedbackNode('good', '🎉 ¡Muy bien! Ya quedó en el crucigrama.',
+        s.appendChild(feedbackNode('good', '🎉 ¡Muy bien' + callSometimes(i) + '! Ya quedó en el crucigrama.',
           word.w + ' — ' + word.es));
         s.appendChild(nextButton(null, ctx.next));
       } else {
@@ -2233,7 +2450,7 @@
     var s = stack();
     var card = el('div', 'card celebrate');
     card.appendChild(el('span', 'party', '🎉'));
-    card.appendChild(el('h2', 'title', '¡Lo logró!'));
+    card.appendChild(el('h2', 'title', '¡Lo logró' + callName() + '!'));
     card.appendChild(el('p', 'lead',
       'Terminó «' + ctx.theme.title + '» en ' + ctx.L.name + '. Palabras, oraciones, conversación y hasta crucigrama.'));
     card.appendChild(el('p', 'learned-emojis',
@@ -2244,9 +2461,14 @@
       var doneMap = storeGet(KEYS.done, {}) || {};
       var lvId = levelOf(ctx.theme);
       var mates = ctx.L.themes.filter(function (t) { return levelOf(t) === lvId; });
+      var nDone = mates.filter(function (t) { return doneMap[ctx.lang + ':' + t.id]; }).length;
+      if (nDone < mates.length) {
+        card.appendChild(el('p', 'lead', '🌱 Ya lleva ' + nDone + ' de ' + mates.length +
+          ' temas del nivel ' + lvId + '.'));
+      }
       if (mates.every(function (t) { return doneMap[ctx.lang + ':' + t.id]; })) {
         var lvCard = el('div', 'note-card level-done');
-        lvCard.appendChild(el('p', 'note-title', '🏅 ¡Terminó el ' + levelInfo(lvId).name + '!'));
+        lvCard.appendChild(el('p', 'note-title', '🏅 ¡' + (myName() ? myName() + ', terminó' : 'Terminó') + ' el ' + levelInfo(lvId).name + '!'));
         var nextLv = LEVELS[LEVELS.indexOf(levelInfo(lvId)) + 1];
         lvCard.appendChild(el('p', null, nextLv && levelsOf(ctx.lang).some(function (g) { return g.info.id === nextLv.id; })
           ? 'Ya puede pasar al ' + nextLv.name + '. Lo encuentra con el botón verde.'
@@ -2387,14 +2609,14 @@
       var passed = right >= TEST_PASS;
       var s = stack(), card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', passed ? '🏅' : '💪'));
-      card.appendChild(el('h2', 'title', passed ? '¡Aprobado!' : '¡Buen intento!'));
+      card.appendChild(el('h2', 'title', passed ? '¡Prueba aprobada' + callName() + '!' : '¡Buen intento' + callName() + '!'));
       card.appendChild(el('p', 'lead', 'Acertó ' + right + ' de ' + qs.length + '.' +
         (passed ? '' : ' Con ' + TEST_PASS + ' se aprueba.')));
       if (passed) {
         var nextLv = LEVELS[LEVELS.indexOf(levelInfo(levelId)) + 1];
         var hasNext = nextLv && levelsOf(lang).some(function (g) { return g.info.id === nextLv.id; });
         card.appendChild(el('p', 'soft', hasNext
-          ? 'Está listo para el ' + nextLv.name + '. Lo encuentra con el botón verde.'
+          ? 'Ya puede pasar al ' + nextLv.name + '. Lo encuentra con el botón verde.'
           : 'Domina todo lo que hay en este nivel. ¡Felicidades!'));
       }
       s.appendChild(card);
@@ -2589,7 +2811,7 @@
       var done = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
-      card.appendChild(el('h2', 'title', '¡Todas las oraciones!'));
+      card.appendChild(el('h2', 'title', '¡Todas las oraciones' + callName() + '!'));
       card.appendChild(el('p', 'lead',
         'Terminó las ' + list.length + ' oraciones de «' + theme.title + '» en ' + L.name + '. Eso ya es formar frases de verdad.'));
       done.appendChild(card);
@@ -2632,7 +2854,7 @@
       var done = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
-      card.appendChild(el('h2', 'title', '¡Crucigrama completo!'));
+      card.appendChild(el('h2', 'title', '¡Crucigrama completo' + callName() + '!'));
       card.appendChild(el('p', 'lead', 'Así quedó el de «' + theme.title + '»:'));
       done.appendChild(card);
       var solvedSet = {};
@@ -2691,7 +2913,7 @@
       var s = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
-      card.appendChild(el('h2', 'title', '¡Muy bien!'));
+      card.appendChild(el('h2', 'title', '¡Muy bien' + callName() + '!'));
       card.appendChild(el('p', 'lead',
         'Repasó ' + queue.length + (queue.length === 1 ? ' palabra' : ' palabras') +
         '. Así, de a poquito, se queda todo.'));
@@ -2958,7 +3180,7 @@
       qc.appendChild(el('h3', 'title', q.q));
       s.appendChild(qc);
       if (solved) {
-        s.appendChild(feedbackNode('good', '🎉 ¡Eso es!', q.answer));
+        s.appendChild(feedbackNode('good', '🎉 ¡Eso es' + callSometimes(qi) + '!', q.answer));
         var last = qi === questions.length - 1;
         s.appendChild(nextButton(last ? null : 'Siguiente pregunta ➜', function () {
           if (last) { ctx.next(); return; }
@@ -3087,7 +3309,7 @@
         var s = stack();
         var card = el('div', 'card celebrate');
         card.appendChild(el('span', 'party', '🎉'));
-        card.appendChild(el('h2', 'title', '¡Lectura terminada!'));
+        card.appendChild(el('h2', 'title', '¡Lectura terminada' + callName() + '!'));
         card.appendChild(el('p', 'lead', 'Entendió «' + part.reading.title + '» en francés.'));
         s.appendChild(card);
         s.appendChild(button('btn btn-green', '📖 Otra lectura', function () { renderReadingList(lang, part.bookId); }));
@@ -3103,14 +3325,14 @@
      guarda en un archivo de texto (que se puede mandar por WhatsApp o
      correo) y lo recupera en otro celular. */
 
-  var STORE_PREFIX = 'poliglota2.';
-
+  // Las claves de la persona que está practicando, con su nombre de
+  // siempre: así una copia sirve para cualquiera y en cualquier celular.
   function ownKeys() {
-    var keys = [];
+    var keys = [], prefix = storePrefix();
     try {
       for (var i = 0; i < window.localStorage.length; i++) {
         var k = window.localStorage.key(i);
-        if (k && k.indexOf(STORE_PREFIX) === 0) keys.push(k);
+        if (k && k.indexOf(prefix) === 0) keys.push(STORE_PREFIX + k.slice(prefix.length));
       }
     } catch (e) { /* nada */ }
     return keys;
@@ -3125,9 +3347,9 @@
     var data = {};
     ownKeys().forEach(function (k) {
       if (k === KEYS.backup) return;
-      try { data[k] = window.localStorage.getItem(k); } catch (e) { /* nada */ }
+      try { data[k] = window.localStorage.getItem(storeKey(k)); } catch (e) { /* nada */ }
     });
-    return { app: 'poliglota-facil', version: 1, date: todayStr(), data: data };
+    return { app: 'poliglota-facil', version: 1, name: myName(), date: todayStr(), data: data };
   }
   function parseBackup(text) {
     var obj;
@@ -3143,7 +3365,11 @@
       n++;
     });
     if (!n) return null;
-    return { date: typeof obj.date === 'string' ? obj.date : '', data: clean };
+    return {
+      date: typeof obj.date === 'string' ? obj.date : '',
+      name: typeof obj.name === 'string' ? cleanName(obj.name) : '',
+      data: clean
+    };
   }
   function knownInBackup(b) {
     var srs = {};
@@ -3154,17 +3380,16 @@
     try {
       // Primero se escribe lo nuevo y después se borra lo que sobra:
       // si algo falla a medias, no se queda sin nada.
-      Object.keys(b.data).forEach(function (k) { window.localStorage.setItem(k, b.data[k]); });
+      Object.keys(b.data).forEach(function (k) { window.localStorage.setItem(storeKey(k), b.data[k]); });
       ownKeys().forEach(function (k) {
-        if (k !== KEYS.backup && !Object.prototype.hasOwnProperty.call(b.data, k)) window.localStorage.removeItem(k);
+        if (k !== KEYS.backup && !Object.prototype.hasOwnProperty.call(b.data, k)) window.localStorage.removeItem(storeKey(k));
       });
     } catch (e) { return false; }
     storeSet(KEYS.backup, todayStr());
+    if (b.name && !myName() && !people.list.length) { addPerson(b.name); }
     migrateProgress(); // la copia puede ser de antes del avance por idioma
     migrateWords();
-    fontLevel = storeGet(KEYS.font, 1);
-    if ([1, 2, 3].indexOf(fontLevel) === -1) fontLevel = 1;
-    applyFont();
+    loadFont();
     return true;
   }
   function downloadText(text, name) {
@@ -3180,7 +3405,8 @@
   // done('shared' | 'downloaded' | 'cancel')
   function saveBackup(done) {
     var text = JSON.stringify(collectBackup());
-    var name = 'poliglota-copia-' + todayStr() + '.txt';
+    var who = myName().toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+    var name = 'poliglota-copia-' + (who ? who + '-' : '') + todayStr() + '.txt';
     var file = null;
     try { file = new File([text], name, { type: 'text/plain' }); } catch (e) { /* nada */ }
     if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -3236,7 +3462,13 @@
         var c = el('div', 'card center');
         c.appendChild(el('h2', 'title', '📥 ¿Recuperar esta copia?'));
         c.appendChild(el('p', 'lead', 'Copia del ' + prettyDate(b.date) + ', con ' + knownInBackup(b) + ' palabras que ya sabía.'));
-        c.appendChild(el('p', 'lead soft', 'Lo que tenga ahora en este celular se cambia por lo de la copia.'));
+        // Que nadie pise el avance del otro sin darse cuenta.
+        if (b.name && myName() && b.name !== myName()) {
+          c.appendChild(el('p', 'lead', '⚠️ Esta copia es de ' + b.name + ', y aquí está practicando ' + myName() + '.'));
+        }
+        c.appendChild(el('p', 'lead soft', people.list.length > 1
+          ? 'El avance de ' + myName() + ' en este celular se cambia por lo de la copia.'
+          : 'Lo que tenga ahora en este celular se cambia por lo de la copia.'));
         s.appendChild(c);
         s.appendChild(button('btn btn-green', '✓ Sí, recuperar mi avance', function () {
           if (applyBackup(b)) { state.restored = true; state.pending = null; }
@@ -3248,12 +3480,15 @@
       }
 
       var intro = el('div', 'card');
-      intro.appendChild(el('h2', 'title', '💾 Una copia de su avance'));
+      intro.appendChild(el('h2', 'title', '💾 Una copia de su avance' + callName()));
       intro.appendChild(el('p', 'lead', 'Su avance vive solo en este celular. Si cambia de teléfono o se borra el navegador, se pierde. Con una copia, lo recupera.'));
       var last = storeGet(KEYS.backup, null);
       intro.appendChild(el('p', 'lead soft', last
         ? 'Última copia: ' + prettyDate(last) + '.'
         : 'Todavía no ha guardado ninguna copia.'));
+      if (people.list.length > 1) {
+        intro.appendChild(el('p', 'lead soft', 'Es solo el avance de ' + myName() + '. Cada persona guarda la suya.'));
+      }
       s.appendChild(intro);
 
       var save = button('btn btn-huge', '📤 Guardar una copia', function () {
@@ -3274,7 +3509,7 @@
         s.appendChild(feedbackNode('soft', 'Todavía no tiene avance que guardar.'));
       } else if (state.saved === 'shared') {
         s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
-          'Déjela en un lugar seguro, por ejemplo en un chat de WhatsApp consigo mismo.'));
+          'Déjela en un lugar seguro, por ejemplo en su propio chat de WhatsApp.'));
       } else if (state.saved === 'downloaded') {
         s.appendChild(feedbackNode('good', '¡Listo! Copia guardada. 💛',
           'Quedó en «Descargas» con el nombre ' + state.fileName + '.'));
@@ -3290,7 +3525,7 @@
 
   /* ------------------------- Arranque ------------------------- */
 
-  applyFont();
+  loadFont();
   migrateProgress();
   migrateWords();
   startHistory();
@@ -3303,7 +3538,7 @@
     s.appendChild(card);
     show(s);
   } else {
-    renderHome();
+    renderStart();
   }
 
   // Pide al navegador que no borre el avance por falta de espacio o por
@@ -3319,12 +3554,17 @@
      quitarle la pantalla a media lección. En la primera visita no hay
      nada que recargar: la página ya es la nueva. */
   function reloadForUpdate() {
+    if (holdReload) return false; // está escribiendo su nombre: se espera
     updateReady = false;
     var RELOAD_KEY = 'poliglota-recarga';
     try {
       // Seguro contra un bucle: nunca dos recargas en 30 segundos.
       if (Date.now() - Number(window.sessionStorage.getItem(RELOAD_KEY) || 0) < 30000) return false;
       window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+      // Tras recargar no se vuelve a preguntar quién es.
+      if (navDepth === 0 && !main.querySelector('.pick-person')) {
+        window.sessionStorage.setItem(SAME_KEY, String(people.cur));
+      }
     } catch (e) { return false; }
     window.location.reload();
     return true;
