@@ -636,6 +636,23 @@
     if (player) { try { player.pause(); } catch (e) { /* nada */ } }
     if (hasTTS) { try { window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   }
+  /* ------------------------- «Bravo» con su nombre -------------------------
+     Si el nombre de la persona está grabado (tools/lumenon-bravo.py), al
+     terminar un tema, crucigrama, lectura… Sylvie y Ben, por turnos, le
+     dicen «Bravo» con su nombre. En audio-index.js los nombres van por
+     hash: aquí no se escriben. */
+  var BRAVO_VOICES = ['sylvie', 'ben'];
+  var bravoTurn = 0;
+  function bravoClip(voice) {
+    var first = myName().split(' ')[0].toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+    return first ? clipFor(voice + ':' + first, 'bravo') : null;
+  }
+  function partySound() {
+    var clip = bravoClip(BRAVO_VOICES[bravoTurn]);
+    bravoTurn = (bravoTurn + 1) % BRAVO_VOICES.length;
+    if (clip) playClip(clip, 1, function () { /* sin internet: se queda callado */ });
+  }
+
   /* Elegir la voz más natural del celular para el idioma. Muchos
      celulares tienen varias: las «mejoradas», «premium», «naturales»
      o las de Google suenan casi humanas; las «compactas» y las voces
@@ -1474,6 +1491,8 @@
 
   function renderHome() {
     holdReload = false;
+    var bravo = bravoClip(BRAVO_VOICES[0]);
+    if (bravo && window.fetch) loadSprite(bravo.url).catch(function () { /* sin internet: solo el sonido */ });
     if (updateReady && navPos === 0 && reloadForUpdate()) return;
     setHeader('Políglota Fácil', '', '', null, 0);
     var s = stack();
@@ -2447,6 +2466,7 @@
   }
 
   function closingStep(ctx) {
+    partySound();
     var s = stack();
     var card = el('div', 'card celebrate');
     card.appendChild(el('span', 'party', '🎉'));
@@ -2607,6 +2627,7 @@
       tests[key] = { tries: (before.tries || 0) + 1, best: Math.max(before.best || 0, right) };
       storeSet(KEYS.tests, tests);
       var passed = right >= TEST_PASS;
+      if (passed) partySound();
       var s = stack(), card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', passed ? '🏅' : '💪'));
       card.appendChild(el('h2', 'title', passed ? '¡Prueba aprobada' + callName() + '!' : '¡Buen intento' + callName() + '!'));
@@ -2807,6 +2828,7 @@
     if (idx >= list.length || sentencesDone(lang, theme.id, list.length)) markFinished('sent', lang, theme.id);
     if (idx >= list.length) {
       sentenceSave(lang, theme.id, list.length);
+      partySound();
       clearProgress(SENT_SLOT);
       var done = stack();
       var card = el('div', 'card celebrate');
@@ -2851,6 +2873,7 @@
 
     if (i >= cross.placements.length) {
       markFinished('cross', lang, theme.id);
+      partySound();
       var done = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
@@ -2910,6 +2933,7 @@
       '🔁', renderHome, 1);
 
     if (i >= queue.length) {
+      partySound();
       var s = stack();
       var card = el('div', 'card celebrate');
       card.appendChild(el('span', 'party', '🎉'));
@@ -3306,6 +3330,7 @@
       next: function () {
         stopSpeaking();
         markFinished('read', lang, part.id);
+        partySound();
         var s = stack();
         var card = el('div', 'card celebrate');
         card.appendChild(el('span', 'party', '🎉'));
