@@ -84,6 +84,7 @@
      quedan plegados tras «Ver nivel A2». Lo que la persona abre se queda
      abierto mientras no cierre la app. */
   var openLevels = {};
+  var themesOpen = null; // idioma con la lista de temas abierta
   function levelCards(lang, group, current, drawTheme) {
     var box = stack();
     function fill(into) { group.themes.forEach(function (t) { into.appendChild(drawTheme(t)); }); }
@@ -783,7 +784,7 @@
     var rest = w ? text.slice(w.at) : text;
     var shifted = follow && {
       onWord: function (i) { follow.onWord(i >= 0 ? i + offset : i); },
-      onMouth: follow.onMouth, onEnd: follow.onEnd
+      onMouth: follow.onMouth, onEnd: follow.onEnd, awake: follow.awake
     };
     var clip = clipFor(text, code);
     if (clip) {
@@ -844,10 +845,31 @@
   function wordSyllables(chunks) {
     return chunks.filter(function (c) { return c.word; }).map(function (c) { return c.syl; });
   }
+  /* La pantalla no se apaga mientras se oye una lectura o una canción.
+     El permiso se pierde al salir de la app: se pide otra vez al volver. */
+  var awakeWanted = false, awakeLock = null, awakeAsking = false;
+  function keepAwake(on) {
+    awakeWanted = on;
+    if (!on) {
+      if (awakeLock) { var l = awakeLock; awakeLock = null; l.release().catch(function () { /* ya estaba suelta */ }); }
+      return;
+    }
+    if (awakeLock || awakeAsking || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    awakeAsking = true;
+    navigator.wakeLock.request('screen').then(function (l) {
+      awakeAsking = false;
+      awakeLock = l;
+      l.addEventListener('release', function () { if (awakeLock === l) awakeLock = null; });
+      if (!awakeWanted) keepAwake(false);
+    }).catch(function () { awakeAsking = false; /* batería baja o sin permiso: se apaga como siempre */ });
+  }
+  document.addEventListener('visibilitychange', function () { if (awakeWanted) keepAwake(true); });
+
   var following = null;
   function endFollow() {
     var f = following;
     following = null;
+    keepAwake(false);
     if (f) { f.follow.onMouth(0); f.follow.onEnd(); }
   }
   // Bucle de dibujo: en cada cuadro pregunta el tiempo (now) y avisa de
@@ -855,6 +877,7 @@
   function runFollow(f) {
     if (following && following !== f) following = null; // el anterior se calla sin avisar
     following = f;
+    keepAwake(!!f.follow.awake);
     var last = -2;
     var startedAt = Date.now();
     function frame() {
@@ -1360,7 +1383,7 @@
   }
 
   function pickCard(icon, name, desc, right, onClick) {
-    var b = el('button', 'pick');
+    var b = el('button', desc ? 'pick' : 'pick pick-line');
     b.type = 'button';
     b.appendChild(el('span', 'big-icon', icon));
     var grow = el('span', 'grow');
@@ -1542,6 +1565,7 @@
   }
 
   function renderHome() {
+    themesOpen = null;
     holdReload = false;
     var bravo = bravoClip(BRAVO_VOICES[0]);
     if (bravo && window.fetch) loadSprite(bravo.url).catch(function () { /* sin internet: solo el sonido */ });
@@ -1670,29 +1694,25 @@
     }
     booksFor(lang).forEach(function (book) {
       var bc = pickCard(book.icon || '📚', 'Su libro: ' + book.title,
-        book.author + ' · Lecturas, crucigramas y oraciones de la historia.',
-        getProgress(bookSlot(book.id)) ? el('span', 'saved-mark', '▶ Va aquí') : el('span', 'arrow', '➜'),
+        '', getProgress(bookSlot(book.id)) ? el('span', 'saved-mark', '▶ Va aquí') : el('span', 'arrow', '➜'),
         function () { renderBook(lang, book.id); });
       bc.className += ' pick-section pick-book';
       s.appendChild(bc);
     });
 
-    // Primero, sin bajar la pantalla: las dos secciones sueltas.
-    var secSent = pickCard('🧩', 'Crear oraciones',
-      'Arme frases tocando palabras, de las fáciles a las completas.',
+    // Solo nombre y dibujo: así todo cabe casi sin bajar la pantalla.
+    var secSent = pickCard('🧩', 'Crear oraciones', '',
       el('span', 'arrow', '➜'),
       function () { renderSectionThemes(lang, 'sentences'); });
     secSent.className += ' pick-section pick-sentences';
     s.appendChild(secSent);
-    var secCross = pickCard('✏️', 'Crucigramas',
-      'Un crucigrama por tema, sin teclado: solo toque la respuesta.',
+    var secCross = pickCard('✏️', 'Crucigramas', '',
       el('span', 'arrow', '➜'),
       function () { renderSectionThemes(lang, 'cross'); });
     secCross.className += ' pick-section pick-cross';
     s.appendChild(secCross);
     if (songsFor(lang)) {
-      var secSongs = pickCard('🎵', 'Aprender con canciones',
-        'Escuche la canción y siga la letra: se va marcando cada palabra.',
+      var secSongs = pickCard('🎵', 'Aprender con canciones', '',
         el('span', 'arrow', '➜'),
         function () { renderSongs(lang); });
       secSongs.className += ' pick-section pick-songs';
@@ -1711,25 +1731,40 @@
         renderLesson(lang, theme.id, isSaved ? progress.step : 0);
       });
     }
-    if (groups.length === 1) {
-      s.appendChild(el('h2', 'title', '📖 Temas paso a paso'));
-      s.appendChild(el('p', 'footer-note',
-        'Cada tema va con calma: palabras con audio, un jueguito, oraciones, una conversación y su crucigrama.'));
-      L.themes.forEach(function (t) { s.appendChild(themeCard(t)); });
-      if (L.themes.every(function (t) { return done[lang + ':' + t.id]; })) s.appendChild(testButton(lang, 'A1'));
-    } else {
-      // Un nivel tras otro; cada uno dice cuántos temas lleva listos.
+    function doneIn(g) { return g.themes.filter(function (t) { return done[lang + ':' + t.id]; }).length; }
+    function levelHead(g) {
+      var n = doneIn(g);
+      var head = el('div', 'level-head');
+      head.appendChild(el('h2', 'title', g.info.icon + ' ' + g.info.name));
+      head.appendChild(el('p', 'level-sub',
+        n === g.themes.length ? '✓ ¡Nivel terminado!' : n + ' de ' + g.themes.length + ' temas listos.'));
+      return head;
+    }
+    // Todos los temas, un nivel tras otro, con su prueba si ya lo terminó.
+    function fillThemes(into) {
       groups.forEach(function (g) {
-        var listos = g.themes.filter(function (t) { return done[lang + ':' + t.id]; }).length;
-        var head = el('div', 'level-head');
-        head.appendChild(el('h2', 'title', g.info.icon + ' ' + g.info.name));
-        head.appendChild(el('p', 'level-sub', g.info.desc + ' ' +
-          (listos === g.themes.length ? '✓ ¡Nivel terminado!' : listos + ' de ' + g.themes.length + ' temas listos.')));
-        s.appendChild(head);
-        s.appendChild(levelCards(lang, g, current, themeCard));
-        if (listos === g.themes.length) s.appendChild(testButton(lang, g.info.id));
+        into.appendChild(levelHead(g));
+        into.appendChild(levelCards(lang, g, current, themeCard));
+        if (doneIn(g) === g.themes.length) into.appendChild(testButton(lang, g.info.id));
       });
     }
+    /* A la vista queda solo el nivel en que va; la lista de temas sale con
+       un botón. Se queda abierta al volver de un tema y se cierra al
+       pasar por Inicio. */
+    var nowHead = levelHead(groups.filter(function (g) { return g.info.id === current; })[0]);
+    var list = stack();
+    var toggle = button('btn btn-level', '', function () { themesOpen = themesOpen === lang ? null : lang; paintThemes(); });
+    function paintThemes() {
+      var open = themesOpen === lang;
+      if (open && !list.childNodes.length) fillThemes(list);
+      list.hidden = !open;
+      nowHead.hidden = open;
+      toggle.textContent = open ? 'Cerrar los temas' : '📖 Ver todos los temas';
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    if (!next) themesOpen = lang; // ya terminó: ahí están las pruebas
+    paintThemes();
+    add(s, nowHead, toggle, list);
     show(s);
   }
 
@@ -2716,6 +2751,34 @@
 
   /* ------------------------- La lección guiada ------------------------- */
 
+  /* Descanso a media lección. No es un paso (los pasos guardados no se
+     recorren): sale al pasar la mitad, donde cambia el tipo de ejercicio.
+     Las lecciones cortas no lo llevan. */
+  var REST_FROM = 16;
+  function restStep(steps) {
+    if (steps.length < REST_FROM) return -1;
+    var half = steps.length / 2, best = -1;
+    for (var i = 1; i < steps.length - 1; i++) {
+      if (steps[i].type === steps[i - 1].type) continue;
+      if (best < 0 || Math.abs(i - half) < Math.abs(best - half)) best = i;
+    }
+    return best;
+  }
+  function renderRest(lang, theme, stepIndex) {
+    // Se guarda ya el paso que sigue: descanse o cierre la app, ahí vuelve.
+    saveProgress(slotFor(lang, theme), lang, theme.id, stepIndex);
+    var s = stack();
+    var card = el('div', 'card center');
+    card.appendChild(el('span', 'party', '☕'));
+    card.appendChild(el('h2', 'title', '¡Va muy bien' + callName() + '!'));
+    card.appendChild(el('p', 'lead', 'Ya va a la mitad y todo quedó guardado.'));
+    s.appendChild(card);
+    // Fijo abajo: con letra grande también se ve sin bajar la pantalla.
+    s.appendChild(nextButton('▶ Seguir', function () { renderLesson(lang, theme.id, stepIndex); }, { done: false }));
+    s.appendChild(button('btn', '🏠 Descansar', renderHome));
+    show(s);
+  }
+
   function renderLesson(lang, themeId, stepIndex) {
     var L = DATA[lang];
     var theme = null;
@@ -2744,7 +2807,11 @@
       lang: lang, L: L, theme: theme,
       cross: derivedFor(lang, theme).crossLesson,
       reader: theme.bookId ? null : '🔊 Lectura en voz alta',
-      next: function () { stopSpeaking(); renderLesson(lang, themeId, stepIndex + 1); }
+      next: function () {
+        stopSpeaking();
+        if (stepIndex + 1 === restStep(steps)) renderRest(lang, theme, stepIndex + 1);
+        else renderLesson(lang, themeId, stepIndex + 1);
+      }
     };
 
     var s = stack();
@@ -3121,6 +3188,7 @@
       paintMouth();
     };
     st.follow = {
+      awake: true,
       onWord: function (i) {
         if (!st.talking) { st.talking = true; if (st.av) st.av.classList.add('talking'); }
         mark(st.cur, false);
