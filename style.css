@@ -594,6 +594,18 @@ html.fs-3 .pick .desc { margin-top: .1rem; }
   .pick .desc { margin-top: .1rem; }
 }
 
+/* Sin explicación debajo: una sola línea. Con letra grande, sin flecha
+   (se ve que es un botón por el color y el borde) para que quepa el nombre. */
+.pick.pick-line {
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "icon name go";
+  min-height: 72px;
+  padding: .7rem 1rem;
+}
+html.fs-2 .pick.pick-line, html.fs-3 .pick.pick-line { grid-template-columns: auto 1fr; grid-template-areas: "icon name"; }
+html.fs-2 .pick.pick-line .arrow, html.fs-3 .pick.pick-line .arrow { display: none; }
+html.fs-3 .pick.pick-line .name { font-size: min(1.4rem, 6.2vw); }
+
 /* Avanzar: fijo abajo de la pantalla en cuanto el ejercicio termina. */
 .next-bar {
   position: sticky;
