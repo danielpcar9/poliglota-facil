@@ -2102,12 +2102,24 @@
     });
   }
 
+  // En francés «!», «?» y «:» van separados por un espacio. Solos no son una
+  // palabra, así que van en la misma ficha que la palabra anterior.
+  function joinSigns(words) {
+    var out = [];
+    words.forEach(function (w) {
+      if (out.length && /^[!?:;.,…»]+$/.test(w)) out[out.length - 1] += ' ' + w;
+      else out.push(w);
+    });
+    return out;
+  }
+
   function sentenceStep(ctx, d, kind, seed) {
-    var tokens = d.words.map(function (t, i) { return { id: i, t: t }; })
-      .concat((d.distractors || []).map(function (t, i) { return { id: d.words.length + i, t: t }; }));
+    var words = joinSigns(d.words);
+    var tokens = words.map(function (t, i) { return { id: i, t: t }; })
+      .concat((d.distractors || []).map(function (t, i) { return { id: words.length + i, t: t }; }));
     var pool = shuffleSeeded(tokens, ctx.lang + '|' + ctx.theme.id + '|' + (seed || kind));
     // Que no salga ya armada de casualidad.
-    if (pool.slice(0, d.words.length).map(function (x) { return x.t; }).join(' ') === d.target && pool.length > 1) {
+    if (pool.slice(0, words.length).map(function (x) { return x.t; }).join(' ') === d.target && pool.length > 1) {
       pool.push(pool.shift());
     }
     var byId = {};
@@ -2128,10 +2140,10 @@
       }
       errors++;
       var prefix = 0;
-      while (prefix < selected.length && prefix < d.words.length &&
-             byId[selected[prefix]].t === d.words[prefix]) prefix++;
+      while (prefix < selected.length && prefix < words.length &&
+             byId[selected[prefix]].t === words[prefix]) prefix++;
       var hint;
-      if (prefix === d.words.length) {
+      if (prefix === words.length) {
         hint = 'La oración ya está, pero sobra alguna palabra. Toque la que sobre para quitarla.';
       } else if (prefix === selected.length) {
         hint = 'Va muy bien, pero todavía faltan palabras.';
@@ -2184,7 +2196,7 @@
       if (feedback) s.appendChild(feedbackNode(feedback.kind, feedback.text, feedback.detail));
       if (helpShown) {
         s.appendChild(el('div', 'tip-card',
-          '🆘 Empieza con «' + d.words[0] + '». Se pronuncia: «' + d.pron + '»'));
+          '🆘 Empieza con «' + words[0] + '». Se pronuncia: «' + d.pron + '»'));
       }
 
       if (solved) {
