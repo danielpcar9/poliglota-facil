@@ -918,3 +918,25 @@ html.fs-3 .cross-step .feedback .detail { font-size: .88rem; }
 .person-1 .big-icon { background: #a03a5e; }
 .person-2 .big-icon { background: #1f6b2a; }
 .person-3 .big-icon { background: #7a4a00; }
+
+/* ---------- ¿Cómo se dice…? (diccionario) ---------- */
+.btn.btn-dict { background: #e3edf8; }
+.dict-form { display: flex; gap: .5rem; align-items: center; }
+.dict-input { flex: 1 1 0; min-width: 0; width: auto; }
+.btn.dict-clear { flex: none; width: auto; min-height: 60px; padding: .3rem .7rem; font-size: min(1.05rem, 5vw); white-space: nowrap; }
+.btn.dict-clear[hidden] { display: none; }
+.dict-title { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
+.dict-pron { display: inline-block; }
+.dict-card { text-align: center; padding: 1rem; }
+.dict-card p { margin: 0 0 .35rem; }
+.dict-card .btn-row { margin-top: .7rem; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .5rem; }
+.dict-card .btn-row.compact .btn,
+html.fs-3 .dict-card .btn-row.compact .btn { font-size: min(1.1rem, 4.2vw); padding: .4rem .3rem; gap: .25rem; }
+.dict-card .pron { font-size: min(1.15rem, 5vw); }
+.dict-lang { font-weight: 700; color: var(--ink-soft); }
+.dict-word { font-size: min(1.7rem, 8.4vw); font-weight: 800; color: var(--navy); line-height: 1.2; overflow-wrap: break-word; }
+.dict-more { margin: .4rem 0 0; font-weight: 700; }
+.btn.dict-row { justify-content: flex-start; text-align: left; font-size: 1.2rem; }
+@media (max-width: 340px) {
+  html.fs-3 .dict-card .btn-row { grid-template-columns: minmax(0, 1fr); }
+}
