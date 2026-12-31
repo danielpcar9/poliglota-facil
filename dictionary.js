@@ -16,11 +16,14 @@ teclado|le clavier=le cla-vié|la tastiera=la tas-tié-ra|keyboard=kí-bord
 ratón (de computadora), mouse|la souris=la su-rí|il mouse=il máus|mouse=máus
 impresora|l'imprimante=lan-pri-mánt|la stampante=la stam-pán-te|printer=prín-ter
 cargador|le chargeur=le shar-yér|il caricabatterie=il ca-ri-ca-bat-te-rí-e|charger=chár-yer
-batería, pila, pilas|la pile=la pil|la batteria=la bat-te-rí-a|battery=bá-te-ri
+batería|la batterie=la bat-rí|la batteria=la bat-te-rí-a|battery=bá-te-ri
+pila, pilas|la pile=la pil|la batteria=la bat-te-rí-a|battery=bá-te-ri
 cable|le câble=le cabl|il cavo=il cá-vo|cable=kéi-bol
 enchufe, contacto de luz, toma de corriente, contacto|la prise=la priz|la presa=la pré-sa|outlet=áut-let
 internet|internet=an-ter-nét|internet=ín-ter-net|internet=ín-ter-net
-wifi, clave del wifi, señal|le wifi=le ui-fí|il wi-fi=il uái-fai|wifi=uái-fai
+wifi|le wifi=le ui-fí|il wi-fi=il uái-fai|wifi=uái-fai
+clave del wifi, contraseña del wifi|le mot de passe du wifi=le mo de pas du ui-fí|la password del wifi=la pás-word del uái-fai|wifi password=uái-fai pás-uerd
+señal|le signal=le si-ñál|il segnale=il se-ñá-le|signal=síg-nal
 contraseña, clave, password|le mot de passe=le mo de pas|la password=la pás-uord|password=pás-uord
 correo electrónico, correo, email, mail|le mail=le mel|l'e-mail=li-méil|email=í-meil
 mensaje, recado|le message=le me-sásh|il messaggio=il mes-sá-yo|message=mé-sech
@@ -71,7 +74,8 @@ terraza|la terrasse=la te-rás|la terrazza=la ter-rát-tsa|terrace=té-ras
 garaje, cochera|le garage=le ga-rásh|il garage=il ga-rásh|garage=ga-rásh
 sótano|la cave=la cav|la cantina=la can-tí-na|basement=béis-ment
 llave (de la puerta), llaves|la clé=la clé|la chiave=la kiá-ve|key=ki
-candado, cerradura|la serrure=la se-rúr|la serratura=la ser-ra-tú-ra|lock=lok
+cerradura, chapa|la serrure=la se-rúr|la serratura=la ser-ra-tú-ra|lock=lok
+candado|le cadenas=le cad-ná|il lucchetto=il luk-két-to|padlock=pád-lok
 timbre|la sonnette=la so-nét|il campanello=il cam-pa-nél-lo|doorbell=dór-bel
 mueble, muebles|le meuble=le mebl|il mobile=il mó-bi-le|furniture=fér-ni-cher
 mesa|la table=la tabl|il tavolo=il tá-vo-lo|table=téi-bol
@@ -133,7 +137,8 @@ olla, cacerola|la casserole=la cas-ról|la pentola=la pén-to-la|pot=pot
 sartén|la poêle=la pual|la padella=la pa-dél-la|frying pan=frái-in pan
 tapa|le couvercle=le cu-vércl|il coperchio=il co-pér-kio|lid=lid
 abrelatas|l'ouvre-boîte=luvr-buát|l'apriscatole=la-pris-cá-to-le|can opener=can óu-pe-ner
-sacacorchos, destapador|le tire-bouchon=le tir-bu-shón|il cavatappi=il ca-va-táp-pi|corkscrew=córk-scru
+sacacorchos|le tire-bouchon=le tir-bu-shón|il cavatappi=il ca-va-táp-pi|corkscrew=córk-scru
+destapador, abrebotellas|l'ouvre-bouteille=luvr-bu-téy|l'apribottiglie=la-pri-bot-tí-lie|bottle opener=bó-tol óu-pe-ner
 popote, pajita|la paille=la pay|la cannuccia=la can-nút-cha|straw=stro
 lata|la boîte de conserve=la buát de con-sérv|la lattina=la lat-tí-na|can=can
 receta de cocina, receta|la recette=la re-sét|la ricetta=la ri-chét-ta|recipe=ré-si-pi
@@ -195,7 +200,8 @@ salsa|la sauce=la sos|la salsa=la sál-sa|sauce=sos
 mayonesa|la mayonnaise=la ma-yo-néz|la maionese=la ma-io-né-se|mayonnaise=méi-o-neis
 mostaza|la moutarde=la mu-tárd|la senape=la sé-na-pe|mustard=más-tard
 harina|la farine=la fa-rín|la farina=la fa-rí-na|flour=fláu-er
-cereal, avena|les céréales=le se-re-ál|i cereali=i che-re-á-li|cereal=sí-ri-al
+cereal|les céréales=le se-re-ál|i cereali=i che-re-á-li|cereal=sí-ri-al
+avena|l'avoine=la-vuán|l'avena=la-vé-na|oats=óuts
 papas fritas|les frites=le frit|le patatine fritte=le pa-ta-tí-ne frít-te|french fries=french fráis
 galleta, galletas|le biscuit=le bis-cuí|il biscotto=il bis-cót-to|cookie=kú-ki
 pastel, torta de cumpleaños|le gâteau=le ga-tó|la torta=la tór-ta|cake=kéik
@@ -232,7 +238,8 @@ pepino|le concombre=le con-cónbr|il cetriolo=il che-trió-lo|cucumber=kiú-cam-
 elote, maíz|le maïs=le ma-ís|il mais=il má-is|corn=corn
 chile, picante, chile picante|le piment=le pi-mán|il peperoncino=il pe-pe-ron-chí-no|chili pepper=chí-li pé-per
 pimiento morrón, morrón, pimiento|le poivron=le pua-vrón|il peperone=il pe-pe-ró-ne|bell pepper=bel pé-per
-calabaza, calabacita|la courgette=la cur-yét|la zucchina=la dzuk-kí-na|zucchini=su-kí-ni
+calabacita, calabacín|la courgette=la cur-yét|la zucchina=la dzuk-kí-na|zucchini=su-kí-ni
+calabaza|la citrouille=la si-trúy|la zucca=la tsúk-ka|pumpkin=pámp-kin
 champiñón, hongo, champiñones, hongos|le champignon=le shan-pi-ñón|il fungo=il fún-go|mushroom=másh-rum
 espinaca, espinacas|les épinards=le ze-pi-nár|gli spinaci=li spi-ná-chi|spinach=spí-nach
 brócoli|le brocoli=le bro-co-lí|i broccoli=i brók-ko-li|broccoli=bró-co-li
@@ -446,7 +453,8 @@ silla de ruedas|le fauteuil roulant=le fo-téy ru-lán|la sedia a rotelle=la sé
 aparato para oír, aparato auditivo|l'appareil auditif=la-pa-réy o-di-tíf|l'apparecchio acustico=lap-pa-rék-kio a-cús-ti-co|hearing aid=jí-rin éid
 dieta|le régime=le re-yím|la dieta=la dié-ta|diet=dái-et
 embarazada|enceinte=an-sánt|incinta=in-chín-ta|pregnant=prég-nant
-mareo, mareado, mareada|le vertige=le ver-tísh|il capogiro=il ca-po-yí-ro|dizziness=dí-si-nes
+mareo|le vertige=le ver-tísh|il capogiro=il ca-po-yí-ro|dizziness=dí-si-nes
+mareado, mareada, estoy mareado, estoy mareada|j'ai la tête qui tourne=ye la tet ki turn|mi gira la testa=mi yí-ra la tés-ta|I'm dizzy=áim dí-si
 descanso, reposo|le repos=le re-pó|il riposo=il ri-pó-so|rest=rest
 ejercicio|l'exercice=leg-zer-sís|l'esercizio=le-ser-chí-tsio|exercise=ék-ser-sais
 # Higiene
@@ -464,7 +472,8 @@ bloqueador solar, protector solar|la crème solaire=la crem so-lér|la crema sol
 rastrillo, navaja de afeitar, rasuradora|le rasoir=le ra-zuár|il rasoio=il ra-só-io|razor=réi-sor
 tijeras|les ciseaux=le si-zó|le forbici=le fór-bi-chi|scissors=sí-sors
 maquillaje|le maquillage=le ma-ki-yásh|il trucco=il trúk-ko|makeup=méik-ap
-peluquero, estética, peluquería, salón de belleza|le coiffeur=le cua-fér|il parrucchiere=il par-ruk-kié-re|hairdresser=jér-dre-ser
+peluquero, peluquera|le coiffeur=le cua-fér|il parrucchiere=il par-ruk-kié-re|hairdresser=jér-dre-ser
+peluquería, estética, salón de belleza|le salon de coiffure=le sa-lón de cua-fúr|il salone di parrucchiere=il sa-ló-ne di par-ruk-kié-re|hair salon=jer sa-lón
 # Ciudad y viaje
 ciudad|la ville=la vil|la città=la chit-tá|city=sí-ti
 pueblo|le village=le vi-lásh|il paese=il pa-é-se|town=táun
@@ -514,7 +523,8 @@ viaje|le voyage=le vua-yásh|il viaggio=il viá-yo|trip=trip
 vacaciones|les vacances=le va-káns|le vacanze=le va-cán-tse|vacation=vei-kéi-shon
 turista|le touriste=le tu-ríst|il turista=il tu-rís-ta|tourist=tú-rist
 guía, guía de turistas|le guide=le guid|la guida=la guí-da|guide=gáid
-maleta, equipaje|la valise=la va-líz|la valigia=la va-lí-ya|suitcase=sút-keis
+maleta|la valise=la va-líz|la valigia=la va-lí-ya|suitcase=sút-keis
+equipaje|les bagages=le ba-gásh|i bagagli=i ba-gá-li|luggage=lá-guish
 pasaporte|le passeport=le pas-pór|il passaporto=il pas-sa-pór-to|passport=pás-port
 visa|le visa=le vi-zá|il visto=il vís-to|visa=ví-sa
 aduana|la douane=la duán|la dogana=la do-gá-na|customs=cás-toms
@@ -541,14 +551,16 @@ bicicleta, bici|le vélo=le ve-ló|la bicicletta=la bi-chi-clét-ta|bicycle=bái
 moto, motocicleta|la moto=la mo-tó|la moto=la mó-to|motorcycle=móu-tor-sai-col
 barco|le bateau=le ba-tó|la nave=la ná-ve|ship=ship
 lancha, bote|la barque=la bark|la barca=la bár-ca|boat=bóut
-llanta, rueda|la roue=la ru|la ruota=la ruó-ta|wheel=uíl
+rueda|la roue=la ru|la ruota=la ruó-ta|wheel=uíl
+llanta, neumático|le pneu=le pne|la gomma=la góm-ma|tire=tái-er
 volante del coche, volante|le volant=le vo-lán|il volante=il vo-lán-te|steering wheel=stí-rin uíl
 freno, frenos|le frein=le fran|il freno=il fré-no|brake=bréik
 licencia de manejo, licencia, licencia de conducir|le permis de conduire=le per-mí de con-duír|la patente=la pa-tén-te|driver's license=drái-vers lái-sens
 accidente, choque|l'accident=lac-si-dán|l'incidente=lin-chi-dén-te|accident=ák-si-dent
 tráfico, tránsito|la circulation=la sir-cu-la-sión|il traffico=il tráf-fi-co|traffic=trá-fic
 retraso, demora|le retard=le re-tár|il ritardo=il ri-tár-do|delay=di-léi
-asiento, lugar|la place=la plas|il posto=il pós-to|seat=sit
+asiento|la place=la plas|il posto=il pós-to|seat=sit
+lugar, sitio|l'endroit=lan-druá|il posto=il pós-to|place=pléis
 fila, cola|la queue=la ke|la fila=la fí-la|line=láin
 dirección, domicilio|l'adresse=la-drés|l'indirizzo=lin-di-rít-tso|address=á-dres
 país|le pays=le pe-í|il paese=il pa-é-se|country=cón-tri
@@ -682,7 +694,8 @@ rosa (flor)|la rose=la roz|la rosa=la ró-sa|rose=róus
 planta, plantas|la plante=la plant|la pianta=la pián-ta|plant=plant
 pasto, césped, hierba|l'herbe=lerb|l'erba=lér-ba|grass=gras
 madera, leña|le bois=le buá|il legno=il lé-ño|wood=uúd
-metal, hierro, fierro|le métal=le me-tál|il metallo=il me-tál-lo|metal=mé-tal
+metal|le métal=le me-tál|il metallo=il me-tál-lo|metal=mé-tal
+hierro, fierro|le fer=le fer|il ferro=il fér-ro|iron=ái-ern
 oro|l'or=lor|l'oro=ló-ro|gold=góuld
 plata (metal)|l'argent=lar-yán|l'argento=lar-yén-to|silver=síl-ver
 vidrio, cristal|le verre=le ver|il vetro=il vé-tro|glass=glas
@@ -718,7 +731,8 @@ ballena|la baleine=la ba-lén|la balena=la ba-lé-na|whale=uéil
 tiburón|le requin=le re-kán|lo squalo=lo scuá-lo|shark=shark
 tortuga|la tortue=la tor-tú|la tartaruga=la tar-ta-rú-ga|turtle=tér-tol
 víbora, serpiente, culebra|le serpent=le ser-pán|il serpente=il ser-pén-te|snake=snéik
-rana, sapo|la grenouille=la gre-núy|la rana=la rá-na|frog=frog
+rana|la grenouille=la gre-núy|la rana=la rá-na|frog=frog
+sapo|le crapaud=le cra-pó|il rospo=il rós-po|toad=tóud
 araña|l'araignée=la-re-ñé|il ragno=il rá-ño|spider=spái-der
 mosca|la mouche=la mush|la mosca=la mós-ca|fly=flái
 mosquito, mosco, zancudo|le moustique=le mus-tík|la zanzara=la dzan-dzá-ra|mosquito=mos-kí-tou
@@ -1313,7 +1327,8 @@ infección|l'infection=lan-fec-sión|l'infezione=lin-fe-tsió-ne|infection=in-f�
 artritis|l'arthrite=lar-trít|l'artrite=lar-trí-te|arthritis=ar-zrái-tis
 colesterol|le cholestérol=le co-les-te-ról|il colesterolo=il co-les-te-ró-lo|cholesterol=co-lés-te-rol
 diarrea|la diarrhée=la dia-ré|la diarrea=la diar-ré-a|diarrhea=dai-a-rí-a
-náusea, náuseas, asco|la nausée=la no-zé|la nausea=la náu-se-a|nausea=nó-sia
+náusea, náuseas|la nausée=la no-zé|la nausea=la náu-se-a|nausea=nó-sia
+asco|le dégoût=le de-gú|il disgusto=il dis-gús-to|disgust=dis-gást
 insomnio|l'insomnie=lan-som-ní|l'insonnia=lin-són-nia|insomnia=in-sóm-nia
 sueño (ganas de dormir)|le sommeil=le so-méy|il sonno=il són-no|sleep=slip
 seguro médico, seguro de gastos médicos|l'assurance santé=la-su-ráns san-té|l'assicurazione sanitaria=las-si-cu-ra-tsió-ne sa-ni-tá-ria|health insurance=jelz in-shú-rans
@@ -1546,12 +1561,17 @@ huelga|la grève=la grev|lo sciopero=lo shó-pe-ro|strike=stráik
 queja, reclamo, reclamación|la réclamation=la re-cla-ma-sión|il reclamo=il re-clá-mo|complaint=com-pléint
 rebajas, ofertas|les soldes=le sold|i saldi=i sál-di|sales=séils
 funeral, entierro|l'enterrement=lan-ter-mán|il funerale=il fu-ne-rá-le|funeral=fiú-ne-ral
-divorcio, divorciado, divorciada|le divorce=le di-vórs|il divorzio=il di-vór-tsio|divorce=di-vórs
+divorcio|le divorce=le di-vórs|il divorzio=il di-vór-tsio|divorce=di-vórs
+divorciado, divorciada|divorcé, divorcée=di-vor-sé, di-vor-sé|divorziato, divorziata=di-vor-tsiá-to, di-vor-tsiá-ta|divorced=di-vórst
 invitación|l'invitation=lan-vi-ta-sión|l'invito=lin-ví-to|invitation=in-vi-téi-shon
 limpieza|le ménage=le me-násh|le pulizie=le pu-li-tsí-e|cleaning=clí-nin
 siesta|la sieste=la siést|il pisolino=il pi-so-lí-no|nap=nap
 dibujo|le dessin=le de-sán|il disegno=il di-sé-ño|drawing=dró-in
-clima (del planeta), medio ambiente|le climat=le cli-má|il clima=il clí-ma|climate=clái-mat
+clima (del planeta)|le climat=le cli-má|il clima=il clí-ma|climate=clái-mat
+medio ambiente, medioambiente, ambiente|l'environnement=lan-vi-ron-mán|l'ambiente=lam-bién-te|environment=en-vái-ron-ment
+calentamiento global|le réchauffement climatique=le re-shof-mán cli-ma-tík|il riscaldamento globale=il ris-cal-da-mén-to glo-bá-le|global warming=glóu-bal uór-min
+cambio climático|le changement climatique=le shansh-mán cli-ma-tík|il cambiamento climatico=il cam-bia-mén-to cli-má-ti-co|climate change=clái-mat chéinch
+contaminación|la pollution=la po-lu-sión|l'inquinamento=lin-kui-na-mén-to|pollution=po-lú-shon
 entonces|alors=a-lór|allora=al-ló-ra|then=den
 además|en plus=an plus|inoltre=i-nól-tre|besides=bi-sáids
 aunque|même si=mem si|anche se=án-ke se|although=ol-dóu
@@ -1668,8 +1688,10 @@ tipo de cambio|le taux de change=le to de shansh|il tasso di cambio=il tás-so d
 criptomoneda, criptomonedas, bitcoin|la cryptomonnaie=la crip-to-mo-né|la criptovaluta=la crip-to-va-lú-ta|cryptocurrency=crip-tou-ké-ren-si
 petróleo|le pétrole=le pe-tról|il petrolio=il pe-tró-lio|oil=óil
 arancel, aranceles|le droit de douane=le druá de duán|il dazio=il dá-tsio|tariff=tá-rif
-importación, importar|l'importation=lan-por-ta-sión|l'importazione=lim-por-ta-tsió-ne|import=ím-port
-exportación, exportar|l'exportation=lec-spor-ta-sión|l'esportazione=les-por-ta-tsió-ne|export=éks-port
+importación|l'importation=lan-por-ta-sión|l'importazione=lim-por-ta-tsió-ne|import=ím-port
+importar (del extranjero)|importer=an-por-té|importare=im-por-tá-re|to import=tu im-pórt
+exportación|l'exportation=lec-spor-ta-sión|l'esportazione=les-por-ta-tsió-ne|export=éks-port
+exportar|exporter=ecs-por-té|esportare=es-por-tá-re|to export=tu eks-pórt
 industria|l'industrie=lan-dus-trí|l'industria=lin-dús-tria|industry=ín-dos-tri
 fábrica|l'usine=lu-zín|la fabbrica=la fáb-bri-ca|factory=fák-to-ri
 desempleo|le chômage=le sho-másh|la disoccupazione=la di-sok-ku-pa-tsió-ne|unemployment=an-em-plói-ment
@@ -1701,10 +1723,12 @@ canal, canal de youtube|la chaîne=la shen|il canale=il ca-ná-le|channel=chá-n
 suscribirse, suscríbete|s'abonner=sa-bo-né|iscriversi=is-crí-ver-si|to subscribe=tu sab-scráib
 subtítulos, subtítulo|les sous-titres=le su-títr|i sottotitoli=i sot-to-tí-to-li|subtitles=sáb-tai-tols
 transmisión en vivo, en vivo, en directo|en direct=an di-réct|in diretta=in di-rét-ta|live=láiv
-buscador, navegador|le moteur de recherche=le mo-tér de re-shérsh|il motore di ricerca=il mo-tó-re di ri-chér-ca|search engine=serch én-yin
+buscador|le moteur de recherche=le mo-tér de re-shérsh|il motore di ricerca=il mo-tó-re di ri-chér-ca|search engine=serch én-yin
+navegador|le navigateur=le na-vi-ga-tér|il browser=il bráu-ser|browser=bráu-ser
 enlace, link, liga de internet|le lien=le lián|il link=il link|link=link
 usuario|l'utilisateur=lu-ti-li-za-tér|l'utente=lu-tén-te|user=iú-ser
-actualización, actualizar|la mise à jour=la miz a yur|l'aggiornamento=lad-yor-na-mén-to|update=áp-deit
+actualización|la mise à jour=la miz a yur|l'aggiornamento=lad-yor-na-mén-to|update=áp-deit
+actualizar|mettre à jour=metr a yur|aggiornare=ad-yor-ná-re|to update=tu ap-déit
 virus, virus de computadora|le virus=le vi-rús|il virus=il ví-rus|virus=vái-ros
 hacker, pirata informático|le pirate informatique=le pi-rát an-for-ma-tík|l'hacker=lá-ker|hacker=já-ker
 estafa, fraude, engaño|l'arnaque=lar-nák|la truffa=la trúf-fa|scam=scam
@@ -1723,7 +1747,8 @@ invento, invención|l'invention=lan-van-sión|l'invenzione=lin-ven-tsió-ne|inve
 descubrimiento|la découverte=la de-cu-vért|la scoperta=la sco-pér-ta|discovery=dis-có-ve-ri
 desarrollo|le développement=le de-ve-lop-mán|lo sviluppo=lo svi-lúp-po|development=di-vé-lop-ment
 energía|l'énergie=le-ner-yí|l'energia=le-ner-yí-a|energy=é-ner-yi
-energía solar, panel solar, paneles solares|l'énergie solaire=le-ner-yí so-lér|l'energia solare=le-ner-yí-a so-lá-re|solar energy=sóu-lar é-ner-yi
+energía solar|l'énergie solaire=le-ner-yí so-lér|l'energia solare=le-ner-yí-a so-lá-re|solar energy=sóu-lar é-ner-yi
+panel solar, paneles solares|le panneau solaire=le pa-nó so-lér|il pannello solare=il pan-nél-lo so-lá-re|solar panel=sóu-lar pá-nel
 energía nuclear|l'énergie nucléaire=le-ner-yí nu-cle-ér|l'energia nucleare=le-ner-yí-a nu-cle-á-re|nuclear power=nú-cli-er páu-er
 pantalla táctil|l'écran tactile=le-crán tac-tíl|lo schermo tattile=lo skér-mo tát-ti-le|touchscreen=tách-scrin
 realidad virtual, lentes de realidad virtual|la réalité virtuelle=la re-a-li-té vir-tuél|la realtà virtuale=la re-al-tá vir-tuá-le|virtual reality=vír-chual ri-á-li-ti
