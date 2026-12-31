@@ -30,6 +30,8 @@
     tests: 'poliglota2.tests',
     // Crucigramas, lecturas del libro y canciones ya terminados.
     finished: 'poliglota2.finished',
+    // Las últimas palabras que buscó en «¿Cómo se dice…?».
+    searches: 'poliglota2.searches',
     // Fecha de la última copia guardada (no viaja dentro de la copia).
     backup: 'poliglota2.lastBackup'
   };
@@ -989,9 +991,11 @@
   }
   // Aviso que aparece solo si falta la voz. Si el navegador todavía no
   // sabe qué voces hay, espera a que avise y entonces decide.
-  function voiceNotice(L) {
+  // «always»: también avisa si el idioma tiene grabaciones (el diccionario usa
+  // la voz del celular).
+  function voiceNotice(L, always) {
     var box = el('div');
-    if (hasRecordedAudio(L.code)) return box; // con audio grabado no hace falta la voz del celular
+    if (!always && hasRecordedAudio(L.code)) return box; // con audio grabado no hace falta la voz del celular
     function fill() {
       if (box.childNodes.length) return;
       var ok = hasVoiceFor(L.code);
@@ -1420,6 +1424,22 @@
     return h >= 5 && h < 12 ? '¡Buenos días' : h >= 12 && h < 19 ? '¡Buenas tardes' : '¡Buenas noches';
   }
 
+  // Un saludo que cambia solo: el celular puede dejar la app abierta desde la
+  // mañana, y al volver en la noche ya no debe decir «Buenos días».
+  function greetingNode(tag, cls, after) {
+    var n = el(tag, cls, greeting() + after);
+    n.greetingAfter = after;
+    n.setAttribute('data-greeting', '');
+    return n;
+  }
+  function refreshGreeting() {
+    var n = document.hidden ? null : main.querySelector('[data-greeting]');
+    if (n && n.textContent !== greeting() + n.greetingAfter) n.textContent = greeting() + n.greetingAfter;
+  }
+  document.addEventListener('visibilitychange', refreshGreeting);
+  window.addEventListener('pageshow', refreshGreeting);
+  setInterval(refreshGreeting, 60000);
+
   // Al abrir la app: si practican dos o más, primero se pregunta quién es.
   function renderStart() {
     if (!people.list.length && !people.skipped) { renderNameForm({ first: true }); return; }
@@ -1431,7 +1451,7 @@
     setHeader('Políglota Fácil', '', '', null, 0);
     var s = stack();
     var hello = el('div', 'home-hello');
-    hello.appendChild(el('h2', 'title', '¡Hola! 👋'));
+    hello.appendChild(greetingNode('h2', 'title', '! 👋'));
     hello.appendChild(el('p', 'lead', '¿Quién va a practicar? Toque su nombre.'));
     s.appendChild(hello);
     people.list.forEach(function (p) {
@@ -1474,6 +1494,11 @@
     setHeader(start ? 'Políglota Fácil' : editing ? 'Corregir nombre' : 'Otra persona', '', '',
       start ? null : renderPeople, start ? 0 : 2);
     var s = stack();
+    if (opts.first) {
+      var hello = el('div', 'home-hello');
+      hello.appendChild(greetingNode('h2', 'title', '! 👋'));
+      s.appendChild(hello);
+    }
     var form = el('form', 'card name-card');
     var label = el('label', 'title', opts.first ? '¿Cómo se llama?'
       : editing ? 'Escriba bien el nombre' : '¿Cómo se llama la otra persona?');
@@ -1580,7 +1605,7 @@
 
     // Un saludo corto y una sola pregunta: nada que leer dos veces.
     var hello = el('div', 'home-hello');
-    hello.appendChild(el('h2', 'title', greeting() + callName() + '! 👋'));
+    hello.appendChild(greetingNode('h2', 'title', callName() + '! 👋'));
     if (!progress) hello.appendChild(el('p', 'lead', '¿Qué idioma quiere practicar? Toque uno.'));
     s.appendChild(hello);
     if (people.list.length > 1) {
@@ -1599,6 +1624,8 @@
         (isSent ? ' · Oración ' : ' · Paso ') + (progress.step + 1) + ' de ' + progress.total));
       s.appendChild(resume);
     }
+
+    s.appendChild(button('btn btn-dict', '🔎 ¿Cómo se dice…?', renderDictionary));
 
     // La primera vez no hay nada que repasar: ni «Repasar» ni contador.
     if (entries.length) {
@@ -1656,6 +1683,238 @@
     // La letra se agranda con «A+ Letra», arriba: un solo botón para eso.
     s.appendChild(el('p', 'footer-note', 'Sin prisas y a su ritmo.'));
     show(s);
+  }
+
+  /* ------------------------- ¿Cómo se dice…? -------------------------
+     Diccionario de español a los tres idiomas (dictionary.js). Todo está
+     guardado en el celular: busca mientras se escribe y sin internet. */
+  var DICT_LANGS = ['fr', 'it', 'en']; // el orden de los renglones del archivo
+  var dictEntries = null;
+  var SMALL_WORDS = /^(una|uno|unos|unas|los|las|del|que|como|con|por|para|sin|mis|sus|muy|mas|este|esta|esto|ese|esa|eso|dice)$/;
+
+  function plain(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  // Como suena, para perdonar faltas: «cosina», «sapato», «ueso», «kilo».
+  function sounds(t) {
+    return t.replace(/ch/g, '1').replace(/h/g, '').replace(/v/g, 'b').replace(/ll/g, 'y')
+      .replace(/qu(?=[ei])/g, 'k').replace(/c(?=[ei])/g, 's').replace(/z/g, 's').replace(/[cq]/g, 'k')
+      .replace(/g(?=[ei])/g, 'j').replace(/x/g, 'ks').replace(/n(?=[bp])/g, 'm').replace(/(.)\1/g, '$1');
+  }
+  function noArticle(t) {
+    return t.replace(/^(el|la|los|las|un|una|unos|unas) (?=.)/, '');
+  }
+  // La palabra y sus formas sin plural ni femenino.
+  function baseForms(q) {
+    var out = [q];
+    if (/ces$/.test(q)) out.push(q.slice(0, -3) + 'z');
+    if (/es$/.test(q)) out.push(q.slice(0, -2));
+    if (/s$/.test(q)) out.push(q.slice(0, -1));
+    out.slice().forEach(function (w) { if (/a$/.test(w)) out.push(w.slice(0, -1) + 'o'); });
+    return out.filter(function (w) { return w.length > 1 || w === q; });
+  }
+  function dictionary() {
+    if (dictEntries) return dictEntries;
+    dictEntries = [];
+    String(window.POLIGLOTA_DICTIONARY || '').split('\n').forEach(function (line) {
+      var cols = line.split('|');
+      if (line.charAt(0) === '#' || cols.length !== 4) return;
+      var names = cols[0].split(', ');
+      var e = { name: names[0], raw: [], es: [], other: [], langs: {} };
+      names.forEach(function (n) {
+        var bare = n.replace(/\s*\([^)]*\)/g, '');
+        e.raw.push(bare.toLowerCase());
+        e.es.push(plain(bare));
+      });
+      e.snd = e.es.map(sounds);
+      DICT_LANGS.forEach(function (lang, i) {
+        var p = cols[i + 1].split('=');
+        e.langs[lang] = { w: p[0], pron: p[1] || '' };
+        p[0].split(', ').forEach(function (f) {
+          e.other.push(plain(f).replace(/^(le|la|les|l|il|lo|i|gli|to) (?=.)/, ''));
+        });
+      });
+      dictEntries.push(e);
+    });
+    return dictEntries;
+  }
+  // ¿A cuántas letras de distancia? Más de «max» da lo mismo cuánto.
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var row = [i];
+      for (j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = row;
+    }
+    return prev[b.length];
+  }
+  /* Devuelve { exact, near }: «exact» es la palabra que escribió (también en
+     plural, en femenino o con una falta que suena igual); «near», parecidas. */
+  function searchDictionary(text) {
+    var typed = String(text || '').toLowerCase().trim();
+    var q = noArticle(plain(text).replace(/^como se dice (?=.)/, ''));
+    var none = { exact: [], near: [], guess: false };
+    if (!q) return none;
+    var forms = baseForms(q), snds = forms.map(sounds);
+    var found = [];
+    dictionary().forEach(function (e, order) {
+      var best = 9;
+      e.es.forEach(function (w, i) {
+        var bare = noArticle(w), score = 9;
+        if (e.raw[i] === typed) score = 0;
+        else if (w === q || bare === q) score = .1;
+        else if (forms.indexOf(w) !== -1 || baseForms(w).indexOf(q) !== -1) score = .3;
+        else if (q.length > 2 && snds.indexOf(e.snd[i]) !== -1) score = .5;
+        else if (w.indexOf(q) === 0) score = 2;
+        else if (q.length > 2 && (' ' + w).indexOf(' ' + q) !== -1) score = 3;
+        if (score < 2) score += Math.min(i, 9) / 100;
+        best = Math.min(best, score);
+      });
+      if (best > 1 && e.other.indexOf(q) !== -1) best = .9;
+      if (best < 9) found.push({ e: e, score: best, len: e.es[0].length, order: order });
+    });
+    if (!found.length && q.length > 3) {
+      var max = q.length > 6 ? 2 : 1, sq = sounds(q);
+      dictionary().forEach(function (e, order) {
+        var d = Math.min.apply(null, e.snd.map(function (w) { return editDistance(sq, w, max); }));
+        if (d <= max) found.push({ e: e, score: 4 + d, len: e.es[0].length, order: order });
+      });
+    }
+    found.sort(function (a, b) { return a.score - b.score || a.len - b.len || a.order - b.order; });
+    var list = function (test) {
+      return found.filter(test).map(function (x) { return x.e; });
+    };
+    return { exact: list(function (x) { return x.score < 1; }), near: list(function (x) { return x.score >= 1; }).slice(0, 6),
+      guess: !!found.length && found[0].score >= 4 };
+  }
+
+  function sayWord(text, code, rate) { stopSpeaking(); speakTTS(text, code, rate); }
+
+  function rememberSearch(name) {
+    var last = storeGet(KEYS.searches, []);
+    last = (Array.isArray(last) ? last : []).filter(function (n) { return n !== name; });
+    last.unshift(name);
+    storeSet(KEYS.searches, last.slice(0, 6));
+  }
+
+  // La palabra encontrada, en los tres idiomas y con su audio.
+  function dictionaryCard(e) {
+    var box = stack();
+    var prog = lastProgress();
+    var langs = DICT_LANGS.filter(function (l) { return DATA[l]; });
+    if (prog) langs.sort(function (a, b) { return (b === prog.lang) - (a === prog.lang); });
+    box.appendChild(el('h2', 'dict-title', '«' + e.name + '» se dice:'));
+    langs.forEach(function (lang) {
+      var L = DATA[lang], t = e.langs[lang];
+      var card = el('div', 'card dict-card');
+      card.appendChild(el('p', 'dict-lang', L.flag + ' ' + L.name));
+      card.appendChild(el('p', 'dict-word', t.w));
+      var pron = el('p', 'pron', 'Se pronuncia: ');
+      pron.appendChild(el('span', 'dict-pron', '«' + t.pron + '»')); // sin partirse a media palabra
+      card.appendChild(pron);
+      if (hasTTS) {
+        var row = el('div', 'btn-row compact');
+        row.appendChild(button('btn btn-primary', '🔊 Escuchar', function () { rememberSearch(e.name); sayWord(t.w, L.code, 0.9); }));
+        row.appendChild(button('btn', '🐢 Lento', function () { rememberSearch(e.name); sayWord(t.w, L.code, 0.6); }));
+        card.appendChild(row);
+      }
+      card.appendChild(voiceNotice(L, true));
+      box.appendChild(card);
+    });
+    return box;
+  }
+
+  function renderDictionary() {
+    setHeader('🔎 ¿Cómo se dice…?', '', '', renderHome, 1);
+    var s = stack();
+    var form = el('form', 'dict-form');
+    var input = el('input', 'name-input dict-input');
+    input.type = 'text';
+    input.placeholder = 'Escriba en español';
+    input.setAttribute('aria-label', 'Escriba una palabra en español');
+    input.autocomplete = 'off';
+    input.maxLength = 60;
+    input.setAttribute('autocapitalize', 'none');
+    input.setAttribute('enterkeyhint', 'search');
+    input.spellcheck = false;
+    form.appendChild(input);
+    var clear = button('btn dict-clear', '✕ Borrar', function () {
+      stopSpeaking();
+      input.value = '';
+      update();
+      input.focus();
+    });
+    form.appendChild(clear);
+    s.appendChild(form);
+    var results = el('div', 'stack');
+    s.appendChild(results);
+    var keep = null; // una palabra que se queda a la vista cuenta como buscada
+
+    function wordRow(name, entry) {
+      return button('btn dict-row', name, function () {
+        input.value = name.replace(/\s*\([^)]*\)/g, '');
+        input.blur();
+        rememberSearch(name);
+        update(entry);
+        window.scrollTo(0, 0);
+      });
+    }
+    function rows(title, entries) {
+      if (!entries.length) return;
+      results.appendChild(el('p', 'lead dict-more', title));
+      entries.forEach(function (e) { results.appendChild(wordRow(e.name, e)); });
+    }
+    function byName(name) {
+      return dictionary().filter(function (e) { return e.name === name; })[0];
+    }
+    function update(chosen) {
+      clearTimeout(keep);
+      results.replaceChildren();
+      clear.hidden = !input.value;
+      var text = input.value.trim();
+      if (!text) {
+        var last = storeGet(KEYS.searches, []);
+        last = (Array.isArray(last) ? last : []).map(byName).filter(Boolean);
+        rows(last.length ? 'Las últimas que buscó:' : 'Por ejemplo:',
+          last.length ? last : ['computadora', 'cuchara', 'farmacia'].map(byName).filter(Boolean));
+        return;
+      }
+      var r = searchDictionary(text);
+      var main1 = chosen || r.exact[0];
+      if (main1) {
+        results.appendChild(dictionaryCard(main1));
+        rows('También puede ser:', r.exact.filter(function (e) { return e !== main1; }).slice(0, 5));
+        keep = setTimeout(function () { if (input.isConnected) rememberSearch(main1.name); }, 2500);
+      } else if (r.near.length && !r.guess) {
+        rows('Toque la que busca:', r.near);
+      } else if (plain(text).length > 2) {
+        // Escribió una frase: se ofrecen las palabras que sí están.
+        var parts = [], words = plain(text).split(' ');
+        if (words.length > 1) words.forEach(function (w) {
+          var hit = w.length > 2 && !SMALL_WORDS.test(w) && searchDictionary(w).exact[0];
+          if (hit && parts.indexOf(hit) === -1) parts.push(hit);
+        });
+        if (parts.length) { rows('Mejor una palabra a la vez. Toque la que busca:', parts.slice(0, 6)); return; }
+        if (r.near.length) { rows('Toque la que busca:', r.near); return; }
+        var no = el('div', 'note-card');
+        no.appendChild(el('p', 'note-title', 'No encontré «' + text + '»'));
+        no.appendChild(el('p', null, 'Revise cómo está escrita, o pruebe con otra palabra que signifique lo mismo.'));
+        results.appendChild(no);
+      }
+    }
+    input.addEventListener('input', function () { stopSpeaking(); update(); });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      input.blur(); // baja el teclado para que se vea la respuesta
+    });
+    update();
+    show(s);
+    input.focus();
   }
 
   /* ------------------------- Temas de un idioma ------------------------- */
