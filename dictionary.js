@@ -1029,6 +1029,7 @@ suave, blando|doux, douce=du, dus|morbido, morbida=mór-bi-do, mór-bi-da|soft=s
 pesado, pesada|lourd, lourde=lur, lurd|pesante=pe-sán-te|heavy=jé-vi
 ligero, ligera|léger, légère=le-yé, le-yér|leggero, leggera=led-yé-ro, led-yé-ra|light=láit
 feliz, contento, contenta, alegre|heureux, heureuse=e-ré, e-réz|felice=fe-lí-che|happy=já-pi
+infeliz, desdichado, desdichada|malheureux, malheureuse=ma-le-ré, ma-le-réz|infelice=in-fe-lí-che|unhappy=an-já-pi
 triste|triste=trist|triste=trís-te|sad=sad
 enojado, enojada, molesto|fâché, fâchée=fa-shé, fa-shé|arrabbiato, arrabbiata=ar-rab-biá-to, ar-rab-biá-ta|angry=án-gri
 cansado, cansada|fatigué, fatiguée=fa-ti-gué, fa-ti-gué|stanco, stanca=stán-co, stán-ca|tired=táird
@@ -1396,6 +1397,57 @@ joya, joyas|le bijou=le bi-yú|il gioiello=il yo-iél-lo|jewel=yú-el
 diamante|le diamant=le dia-mán|il diamante=il dia-mán-te|diamond=dái-mond
 seda|la soie=la suá|la seta=la sé-ta|silk=silk
 cheque|le chèque=le shek|l'assegno=las-sé-ño|check=chek
+# En el avión
+azafata, sobrecargo, aeromoza, auxiliar de vuelo|l'hôtesse de l'air=lo-tés de ler|l'assistente di volo=las-sis-tén-te di vó-lo|flight attendant=fláit a-tén-dant
+azafato, sobrecargo (hombre)|le steward=le sti-uár|l'assistente di volo=las-sis-tén-te di vó-lo|flight attendant=fláit a-tén-dant
+tripulación|l'équipage=le-ki-pásh|l'equipaggio=le-cui-pá-yo|crew=cru
+capitán, comandante|le commandant de bord=le co-man-dán de bor|il comandante=il co-man-dán-te|captain=cáp-ten
+pasajero, pasajera|le passager, la passagère=le pa-sa-yé, la pa-sa-yér|il passeggero, la passeggera=il pas-se-yé-ro, la pas-se-yé-ra|passenger=pá-sen-yer
+aerolínea, línea aérea|la compagnie aérienne=la con-pa-ñí a-e-rién|la compagnia aerea=la com-pa-ñí-a a-é-re-a|airline=ér-lain
+abordar, subir al avión|embarquer=an-bar-ké|imbarcarsi=im-bar-cár-si|to board=tu bord
+bajar del avión|descendre de l'avion=de-sándr de la-vión|scendere dall'aereo=shén-de-re dal-la-é-re-o|to get off the plane=tu guet of da pléin
+despegue|le décollage=le de-co-lásh|il decollo=il de-cól-lo|takeoff=téik-of
+despegar (el avión)|décoller=de-co-lé|decollare=de-col-lá-re|to take off=tu téik of
+aterrizaje|l'atterrissage=la-te-ri-sásh|l'atterraggio=lat-ter-rá-yo|landing=lán-din
+aterrizar|atterrir=a-te-rír|atterrare=at-ter-rá-re|to land=tu land
+turbulencia, turbulencias|les turbulences=le tur-bu-láns|la turbolenza=la tur-bo-lén-tsa|turbulence=tér-biu-lens
+cabina (de pasajeros)|la cabine=la ca-bín|la cabina=la ca-bí-na|cabin=cá-bin
+cabina (del piloto), cabina de mando|le cockpit=le coc-pít|la cabina di pilotaggio=la ca-bí-na di pi-lo-tá-yo|cockpit=cók-pit
+ala, alas|l'aile=lel|l'ala=lá-la|wing=uín
+altura, altitud|l'altitude=lal-ti-túd|l'altitudine=lal-ti-tú-di-ne|altitude=ál-ti-tud
+cinturón de seguridad|la ceinture de sécurité=la san-túr de se-cu-ri-té|la cintura di sicurezza=la chin-tú-ra di si-cu-rét-tsa|seat belt=sit belt
+abrocharse el cinturón, abrochar el cinturón, abrochar|attacher sa ceinture=a-ta-shé sa san-túr|allacciare la cintura=al-lat-chá-re la chin-tú-ra|to fasten your seat belt=tu fá-sen iór sit belt
+desabrocharse el cinturón, desabrochar el cinturón, desabrochar|détacher sa ceinture=de-ta-shé sa san-túr|slacciare la cintura=slat-chá-re la chin-tú-ra|to unfasten your seat belt=tu an-fá-sen iór sit belt
+salida de emergencia|la sortie de secours=la sor-tí de se-cúr|l'uscita di emergenza=lu-shí-ta di e-mer-yén-tsa|emergency exit=i-mér-yen-si ék-sit
+chaleco salvavidas, salvavidas|le gilet de sauvetage=le yi-lé de sov-tásh|il giubbotto di salvataggio=il yub-bót-to di sal-va-tá-yo|life vest=láif vest
+máscara de oxígeno, mascarilla de oxígeno|le masque à oxygène=le mask a oc-si-yén|la maschera dell'ossigeno=la más-ke-ra del-los-sí-ye-no|oxygen mask=ók-si-yen mask
+compartimento de equipaje, compartimiento de equipaje, portaequipaje|le compartiment à bagages=le con-par-ti-mán a ba-gásh|la cappelliera=la cap-pel-lié-ra|overhead bin=óu-ver-jed bin
+equipaje de mano, maleta de mano|le bagage à main=le ba-gásh a man|il bagaglio a mano=il ba-gá-lio a má-no|carry-on bag=ké-ri on bag
+equipaje documentado, maleta documentada, documentar la maleta|le bagage en soute=le ba-gásh an sut|il bagaglio da stiva=il ba-gá-lio da stí-va|checked bag=chekt bag
+entrega de equipaje, recoger la maleta, banda de equipaje|la livraison des bagages=la li-vre-zón de ba-gásh|il ritiro bagagli=il ri-tí-ro ba-gá-li|baggage claim=bá-guish cléim
+asiento de en medio|la place du milieu=la plas du mi-lié|il posto centrale=il pós-to chen-trá-le|middle seat=mí-dol sit
+respaldo|le dossier=le do-sié|lo schienale=lo skie-ná-le|seat back=sit bak
+reclinar el asiento, reclinar|incliner le siège=an-cli-né le siésh|reclinare il sedile=re-cli-ná-re il se-dí-le|to recline the seat=tu ri-cláin da sit
+mesita (del avión)|la tablette=la ta-blét|il tavolino=il ta-vo-lí-no|tray table=tréi téi-bol
+charola, bandeja|le plateau=le pla-tó|il vassoio=il vas-só-io|tray=tréi
+antifaz para dormir, antifaz|le masque de nuit=le mask de nuí|la mascherina per dormire=la mas-ke-rí-na per dor-mí-re|sleep mask=slip mask
+tapones para los oídos, tapones|les bouchons d'oreilles=le bu-shón do-réy|i tappi per le orecchie=i táp-pi per le o-rék-kie|earplugs=ír-plags
+oídos tapados, tengo los oídos tapados, se me taparon los oídos|j'ai les oreilles bouchées=ye le zo-réy bu-shé|ho le orecchie tappate=o le o-rék-kie tap-pá-te|my ears are plugged=mái irs ar plagd
+mareo (en el avión)|le mal de l'air=le mal de ler|il mal d'aria=il mal dá-ria|airsickness=ér-sik-nes
+bolsa (para el mareo), bolsa para vomitar|le sac à vomi=le sac a vo-mí|il sacchetto per il mal d'aria=il sak-két-to per il mal dá-ria|airsickness bag=ér-sik-nes bag
+miedo a volar|la peur de l'avion=la per de la-vión|la paura di volare=la pa-ú-ra di vo-lá-re|fear of flying=fir ov flái-in
+modo avión|le mode avion=le mod a-vión|la modalità aereo=la mo-da-li-tá a-é-re-o|airplane mode=ér-plein móud
+vuelo directo, vuelo sin escalas|le vol direct=le vol di-réct|il volo diretto=il vó-lo di-rét-to|direct flight=di-rékt fláit
+escala|l'escale=les-cál|lo scalo=lo scá-lo|layover=léi-ou-ver
+vuelo de conexión, conexión|la correspondance=la co-res-pon-dáns|la coincidenza=la co-in-chi-dén-tsa|connecting flight=co-nék-tin fláit
+buen vuelo|bon vol=bon vol|buon volo=buon vó-lo|have a good flight=jav a gud fláit
+me da un vaso de agua, me da agua|puis-je avoir un verre d'eau ?=puísh a-vuár an ver do?|posso avere un bicchiere d'acqua?=pós-so a-vé-re un bik-kié-re dák-cua?|can I have a glass of water?=can ái jav a glas ov uó-ter?
+me da una cobija, me da una manta|puis-je avoir une couverture ?=puísh a-vuár un cu-ver-túr?|posso avere una coperta?=pós-so a-vé-re ú-na co-pér-ta?|can I have a blanket?=can ái jav a blán-ket?
+me da una almohada|puis-je avoir un oreiller ?=puísh a-vuár an o-re-yé?|posso avere un cuscino?=pós-so a-vé-re un cu-shí-no?|can I have a pillow?=can ái jav a pí-lou?
+me deja pasar|puis-je passer ?=puísh pa-sé?|posso passare?=pós-so pas-sá-re?|can I get by?=can ái guet bái?
+ese es mi asiento|c'est ma place=se ma plas|quello è il mio posto=cuél-lo e il mí-o pós-to|that's my seat=dats mái sit
+a qué hora llegamos|à quelle heure arrivons-nous ?=a kel er a-ri-von-nú?|a che ora arriviamo?=a ke ó-ra ar-ri-viá-mo?|what time do we arrive?=uát táim du uí a-ráiv?
+me ayuda con mi maleta|pouvez-vous m'aider avec ma valise ?=pu-ve-vú me-dé a-véc ma va-líz?|può aiutarmi con la valigia?=puó a-iu-tár-mi con la va-lí-ya?|can you help me with my suitcase?=can iú jelp mi uíz mái sút-keis?
 # Verbos, segunda parte
 almorzar, comer a mediodía|déjeuner=de-ye-né|pranzare=pran-dzá-re|to have lunch=tu jav lanch
 freír|frire=frir|friggere=fríd-ye-re|to fry=tu frái
