@@ -1122,6 +1122,9 @@ cosa, cosas|la chose=la shoz|la cosa=la có-sa|thing=zin
 kilo, kilogramo|le kilo=le ki-ló|il chilo=il kí-lo|kilo=kí-lou
 litro|le litre=le litr|il litro=il lí-tro|liter=lí-ter
 metro (medida)|le mètre=le metr|il metro=il mé-tro|meter=mí-ter
+kilómetro, km|le kilomètre=le ki-lo-métr|il chilometro=il ki-ló-me-tro|kilometer=ki-ló-mi-ter
+milla|le mille=le mil|il miglio=il mí-lio|mile=máil
+legua, leguas|la lieue=la lié|la lega=la lé-ga|league=lig
 # Palabras chicas
 yo|je=ye|io=í-o|I=ái
 tú, vos|tu=tu|tu=tu|you=iú
